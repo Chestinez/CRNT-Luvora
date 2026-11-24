@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>About you · Luvora</title>
+    <link rel="stylesheet" href="./basics.css" />
+    <script src="./basics.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="Luvora home"
+          ><span aria-hidden="true">♡</span> Luvora</a
+        ><span class="nav-label">Profile setup</span>
+      </nav>
+    </header>
+    <main>
+      <section class="editor" aria-labelledby="title">
+        <h1 id="title">About you</h1>
+        <p id="status" role="status">Loading your profile…</p>
+        <form id="basics" hidden>
+          <fieldset id="fields">
+            <div class="field">
+              <label for="name">Display name</label
+              ><input id="name" autocomplete="nickname" maxlength="80" required />
+            </div>
+            <div class="field">
+              <label for="birthday">Birthday</label
+              ><input
+                id="birthday"
+                type="date"
+                autocomplete="bday"
+                aria-describedby="birthday-note birthday-error"
+                required
+              />
+              <small id="birthday-note">Only your age and zodiac sign appear on your profile.</small
+              ><small id="birthday-error" class="error" aria-live="polite"></small>
+            </div>
+            <div class="pair">
+              <div class="field">
+                <label for="gender">Gender</label>
+                <select id="gender" required>
+                  <option value="" disabled>Select your gender</option>
+                  <option value="woman">Woman</option>
+                  <option value="man">Man</option>
+                  <option value="non-binary">Non-binary</option>
+                  <option value=":custom:">Self-describe…</option>
+                </select>
+                <div id="custom-field" hidden>
+                  <label for="custom-gender">Your gender, in your words</label>
+                  <input id="custom-gender" maxlength="40" disabled />
+                </div>
+              </div>
+              <div class="field">
+                <label for="pronouns">Pronouns <span>(optional)</span></label
+                ><input id="pronouns" placeholder="e.g. she/her" maxlength="40" />
+              </div>
+            </div>
+            <button class="primary" type="submit">
+              Save and continue <span aria-hidden="true">→</span>
+            </button>
+          </fieldset>
+        </form>
+        <section id="saved" hidden>
+          <h2>Your basics are saved</h2>
+          <a class="primary" href="/compatibility/">Continue to compatibility questions →</a
+          ><button id="edit" class="secondary" type="button">Edit my basics</button>
+        </section>
+        <p id="error" class="error" role="alert"></p>
+        <button id="reload" class="secondary" type="button" hidden>Reload saved profile</button>
+      </section>
+      <aside id="preview" aria-labelledby="preview-label" hidden>
+        <h2 id="preview-label">Profile preview</h2>
+        <article class="card">
+          <div class="cover" aria-hidden="true">
+            <div class="orbit"></div>
+            <div id="avatar">♡</div>
+          </div>
+          <div class="details">
+            <h3 id="identity">Your name</h3>
+            <p id="byline" hidden></p>
+            <span id="sign" hidden></span>
+          </div>
+        </article>
+      </aside>
+    </main>
+  </body>
+</html>

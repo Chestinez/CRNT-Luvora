@@ -10,6 +10,8 @@ const discoveryRouter = require('./routes/discovery/discovery.routes');
 const personalityRouter = require('./routes/personality/personality.routes');
 const compatibilityRouter = require('./routes/compatibility/compatibility.routes');
 
+const profileSetupRouter = require('./routes/profile-setup/profile-setup.routes');
+
 const app = express();
 
 // Parse incoming JSON request bodies (e.g. from POST/PUT requests)
@@ -31,6 +33,7 @@ app.use(['/api/posts', '/api/discovery'], (_req, res, next) => {
 });
 app.use('/api/posts', postRouter);
 app.use('/api/discovery', discoveryRouter);
+app.use('/api/profile-setup', profileSetupRouter);
 app.use('/api/personality', personalityRouter);
 app.use('/api/compatibility', compatibilityRouter);
 
@@ -46,7 +49,7 @@ app.use((req, res, next) => {
 // this as an error handler. 'next' is not used here, so we disable the ESLint rule.
 // eslint-disable-next-line no-unused-vars
 app.use((error, req, res, next) => {
-  if (/^\/api\/(posts|discovery)(\/|$)/i.test(req.path)) {
+  if (/^\/api\/(posts|discovery|profile-setup)(\/|$)/i.test(req.path)) {
     const status = error.status || 500;
     const message = error.expose ? error.message : 'Could not complete the request.';
     if (!error.expose) console.error('Luvora API request failed', error.code || status);
