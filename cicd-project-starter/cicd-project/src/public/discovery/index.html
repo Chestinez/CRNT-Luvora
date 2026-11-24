@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="./discovery.css" />
     <link rel="stylesheet" href="./feed.css" />
     <script src="./discovery.js" defer></script>
+    <link rel="stylesheet" href="/notifications/notifications.css" />
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/notifications/notifications.js" defer></script>
   </head>
   <body class="feed-page">
     <header class="masthead">
@@ -14,7 +17,10 @@
         <a class="wordmark" href="./"
           >Luvora<span aria-hidden="true"> &#9825;</span></a
         >
-        <nav class="feed-header-actions" aria-label="Member navigation"><a class="manage-link" href="./my-posts.html">My couple stories</a><a class="manage-link" href="/chat/">Messages</a></nav>
+        <nav class="feed-header-actions" aria-label="Member navigation">
+          <a class="manage-link" href="./my-posts.html">My couple stories</a
+          ><a class="manage-link" href="/chat/">Messages</a>
+        </nav>
       </div>
     </header>
 
@@ -226,4 +232,3 @@
     </template>
   </body>
 </html>
-

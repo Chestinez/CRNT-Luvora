@@ -603,5 +603,6 @@ function refreshVisibleConnections() {
 }
 document.addEventListener('visibilitychange', refreshVisibleConnections);
 window.addEventListener('focus', refreshVisibleConnections);
-window.setInterval(refreshVisibleConnections, 10000);
+window.addEventListener('luvora:changed', refreshVisibleConnections);
 activateTab(tabs[0]);
+

@@ -40,6 +40,10 @@ app.use(["/api/posts", "/api/discovery"], (_req, res, next) => {
 app.use("/api/posts", postRouter);
 app.use("/api/discovery", discoveryRouter);
 app.use("/api/chat", require("./routes/chat/chat.routes"));
+app.use(
+  "/api/notifications",
+  require("./routes/notifications/notifications.routes"),
+);
 
 // 404 handler — if no route above matched the request,
 // create a 404 error and pass it to the error handler below.
@@ -53,7 +57,7 @@ app.use((req, res, next) => {
 // this as an error handler. 'next' is not used here, so we disable the ESLint rule.
 // eslint-disable-next-line no-unused-vars
 app.use((error, req, res, next) => {
-  if (/^\/api\/(posts|discovery|chat)(\/|$)/i.test(req.path)) {
+  if (/^\/api\/(posts|discovery|chat|notifications)(\/|$)/i.test(req.path)) {
     const status = error.status || 500;
     const message = error.expose
       ? error.message

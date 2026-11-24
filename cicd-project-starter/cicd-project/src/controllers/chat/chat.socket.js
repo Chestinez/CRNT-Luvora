@@ -32,8 +32,15 @@ function attachChat(server, { authenticate } = {}) {
   // HTTP reads; revoked/blocked membership cannot receive private message bodies.
   const changed = () => io.emit("chat:changed");
   events.on("changed", changed);
-  server.once("close", () => events.off("changed", changed));
+  const read = (viewerId) =>
+    io.to("user:" + viewerId).emit("notifications:changed");
+  events.on("notifications-read", read);
+  server.once("close", () => {
+    events.off("changed", changed);
+    events.off("notifications-read", read);
+  });
   io.on("connection", (socket) => {
+    socket.join("user:" + socket.data.viewerId);
     socket.on("chat:send", async (payload, acknowledge) => {
       if (typeof acknowledge !== "function") return;
       try {

@@ -54,3 +54,15 @@ To enable uploaded photos:
 GET /api/chat/:id/photo checks the signed-in viewer and uses a narrowly scoped database function to find only the other member's photo. Current and ended conversations may show photos while can_read_conversation allows access; blocking still denies access. The server proxies the image and sends Cache-Control: no-store; it never sends storage credentials or signed URLs to the browser. A missing photo or inaccessible conversation returns 404. JPEG, PNG and WebP up to 8 MiB are supported.
 
 Photo-access unit tests mock storage; the browser smoke check verified avatars and missing-image fallback. Live storage and the new SQL migration still need testing against the team's development Supabase project.
+
+## In-app notifications
+
+Notifications are available from the header on Discovery and Chat. The My couple stories page does not display the notification button. The unread badge and toast update through the shared Socket.IO connection. The notification list persists in PostgreSQL, so activity received while away appears when the user returns. Notifications link directly to Connections or the relevant conversation. Use Mark shown as read or open an individual item to clear its unread state; read state synchronizes across connected tabs.
+
+Apply db_Schema_Change_log/06_notifications/001_notifications.sql on other development or deployment databases. It creates recipient-only RLS policies and transactional triggers for new messages, incoming requests, accepted matches, and ended connections. Retries do not create duplicate notifications. The migration has been installed in the currently configured development database. Existing activity is not backfilled.
+
+The API is GET /api/notifications and PATCH /api/notifications/read with a JSON ids array (1–100 UUIDs). The signed-in viewer is determined by the server; clients cannot select a recipient. Chat notification titles show the sender name and up to 160 characters of the actual message. Previews are read from messages through the existing RLS permissions, so blocked/inaccessible conversations show Message unavailable and deleted messages show Message deleted. Text is rendered as plain text. No browser notification permission is needed for these in-app notifications.
+
+Restart npm run demo after updating the files, then refresh both accounts. New requests and accepted connections now also refresh Discovery through socket events. The existing production authentication integration requirement still applies.
+
+Verification on 24 November 2026: the read-only demo check passed. A database transaction verified request creation, idempotent request retries, acceptance, automatic chat creation, match/message notifications, recipient RLS isolation, retained history after unmatching, and rejection of messages after unmatching. All test changes were rolled back. Browser checks verified unread counts, notification links, real-time toast updates, marking read, Escape dismissal, and mobile panel width. Tests use the existing demo accounts without leaving test requests, messages or matches behind.

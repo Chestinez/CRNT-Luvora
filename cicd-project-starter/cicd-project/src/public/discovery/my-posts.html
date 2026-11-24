@@ -24,11 +24,19 @@
           ></label>
           <label>Title <input name="title" maxlength="120" required /></label>
           <label
-            >Caption <textarea name="caption" rows="5" maxlength="10000" required></textarea>
+            >Caption
+            <textarea
+              name="caption"
+              rows="5"
+              maxlength="10000"
+              required
+            ></textarea>
           </label>
           <div class="post-actions">
             <button type="submit">Save draft</button>
-            <button id="cancel-edit" type="button" class="secondary" hidden>Cancel edit</button>
+            <button id="cancel-edit" type="button" class="secondary" hidden>
+              Cancel edit
+            </button>
           </div>
         </form>
         <section class="post-panel" aria-labelledby="review-heading">
@@ -38,7 +46,9 @@
         </section>
         <section class="post-panel" aria-labelledby="saved-heading">
           <h2 id="saved-heading">Your recent stories</h2>
-          <button id="reload" type="button" class="secondary">Reload stories</button>
+          <button id="reload" type="button" class="secondary">
+            Reload stories
+          </button>
           <p id="empty" hidden>No stories yet.</p>
           <div id="post-list"></div>
         </section>
