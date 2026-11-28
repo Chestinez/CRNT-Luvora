@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your Discovery profile · Luvora</title>
+    <link rel="stylesheet" href="/auth/auth.css" />
+    <link rel="stylesheet" href="/auth/profile.css" />
+    <link rel="stylesheet" href="/theme.css" />
+    <script src="/theme.js"></script>
+    <script src="/auth/profile.js" defer></script>
+  </head>
+  <body>
+    <main class="account-shell">
+      <section class="account-card" aria-labelledby="profile-title">
+        <a href="/auth/account.html">Back to your account</a>
+        <h1 id="profile-title">Your Discovery profile</h1>
+        <form id="details-form">
+          <fieldset id="profile-fields" disabled>
+            <div class="field">
+              <label for="display-name">Display name</label>
+              <input
+                id="display-name"
+                name="display_name"
+                autocomplete="nickname"
+                maxlength="80"
+                required
+              />
+            </div>
+            <div class="field" id="birth-field" hidden>
+              <label for="birth-date">Date of birth</label>
+              <input
+                id="birth-date"
+                type="date"
+                name="date_of_birth"
+                autocomplete="bday"
+                disabled
+              />
+              <p class="hint">Only your age appears in Discovery.</p>
+            </div>
+            <div class="field">
+              <label for="bio">About me</label>
+              <textarea id="bio" name="bio" rows="4" maxlength="2000"></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="gender">Gender</label>
+                <input id="gender" name="gender" maxlength="40" />
+              </div>
+              <div class="field">
+                <label for="pronouns">Pronouns</label>
+                <input id="pronouns" name="pronouns" maxlength="40" />
+              </div>
+              <div class="field">
+                <label for="region">Region code</label>
+                <input id="region" name="region_code" maxlength="40" placeholder="SG" />
+              </div>
+              <div class="field">
+                <label for="goal">Relationship goal</label>
+                <input
+                  id="goal"
+                  name="relationship_goal"
+                  maxlength="80"
+                  list="relationship-goals"
+                />
+                <datalist id="relationship-goals">
+                  <option value="long-term"></option>
+                  <option value="getting to know people"></option>
+                </datalist>
+              </div>
+            </div>
+            <button type="submit" class="primary-button">Save profile</button>
+          </fieldset>
+        </form>
+        <p id="profile-notice" role="status">Loading your profile…</p>
+        <p><a href="/auth/settings.html#privacy-heading">Manage Discovery visibility</a></p>
+        <p><a href="/discovery/">Back to Discovery</a></p>
+      </section>
+    </main>
+  </body>
+</html>
