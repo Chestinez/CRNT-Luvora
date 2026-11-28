@@ -310,6 +310,21 @@ development Supabase database and open the quiz from your signed-in account page
 to a dedicated Playwright test database and set `PORT=3001`. The Playwright
 setup resets and seeds the starter `Person` and `Something` tables there.
 
+### Profile setup and demo data
+
+Apply `db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql` to install
+the shared interest choices. Then open **My profile** from Discovery or the
+signed-in account page. Profile details and interests are saved to the same
+tables Browse uses. Saving completes profile setup. Discovery visibility is
+managed in Settings, and the current matching rules still require approved face verification.
+
+On an existing development database, run
+`scripts/preview-retire-demo-profiles.sql` to list visible profiles that still
+have a known seed identity and synthetic approval. Review the list before
+switching the script to apply mode. Applying it turns off Discovery visibility
+for the listed demo profiles. The returned user IDs identify which individual
+visibility settings to restore if needed.
+
 ---
 
 ## CI/CD Pipeline
