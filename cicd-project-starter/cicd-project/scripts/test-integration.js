@@ -10,6 +10,7 @@ const sqlFiles = [
   'db_Schema_Change_log/01_StartupSchema/Luvora_Supabase_Fresh_Database.sql',
   'db_Schema_Change_log/03_profile_actions_table/001_profile_browse_actions.sql',
   'db_Schema_Change_log/04_connections/001_connections.sql',
+  'db_Schema_Change_log/05_personality/001_personality_assessments.sql',
   'db_Schema_Change_log/05_compatibility/001_structured_compatibility.sql',
   'db_Schema_Change_log/05_compatibility/002_compatibility_filters.sql',
   'db_Schema_Change_log/05_compatibility/003_compatibility_explanations.sql',

@@ -302,7 +302,10 @@ applies the Luvora migrations in order, and drops the database after the run.
 The SQL fixtures simulate the authenticated database role and JWT claims.
 
 `npm run test:sql` runs the SQL suite only. `npm run test:integration` also
-runs the existing HTTP route suite against the disposable database. For
+runs the HTTP routes and signed-in personality assessment against the disposable database.
+The personality test uses a simulated Supabase Auth response. To try the quiz in the app,
+apply `db_Schema_Change_log/05_personality/001_personality_assessments.sql` to your
+development Supabase database and open the quiz from your signed-in account page. For
 `npm run test:e2e` or the full `npm test`, also set `DATABASE_URL` in `.env.test`
 to a dedicated Playwright test database and set `PORT=3001`. The Playwright
 setup resets and seeds the starter `Person` and `Something` tables there.
