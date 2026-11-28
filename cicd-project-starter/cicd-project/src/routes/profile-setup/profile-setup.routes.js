@@ -5,7 +5,7 @@ const { getViewerId } = require('../../controllers/viewer');
 
 const router = express.Router();
 const columns = `display_name, to_char(date_of_birth, 'YYYY-MM-DD') AS birthday,
-  gender, pronouns, zodiac_sign, extract(year FROM age(current_date, date_of_birth))::int AS age,
+  gender, pronouns, bio, zodiac_sign, extract(year FROM age(current_date, date_of_birth))::int AS age,
   to_char(current_date - interval '18 years', 'YYYY-MM-DD') AS latest_birthday,
   to_char(current_date, 'YYYY-MM-DD') AS today, updated_at::text AS revision`;
 
@@ -22,10 +22,17 @@ function clean(value, label, limit) {
 }
 
 function basics(body) {
-  const fields = ['display_name', 'birthday', 'gender', 'pronouns', 'revision'];
+  const fields = ['display_name', 'birthday', 'gender', 'pronouns', 'bio', 'revision'];
   if (!body || Object.keys(body).some((key) => !fields.includes(key))) {
     throw createError(400, 'Send only your profile basics.');
   }
+  if (
+    body.bio !== undefined &&
+    (typeof body.bio !== 'string' ||
+      Array.from(body.bio.trim()).length > 150 ||
+      /\p{Cc}/u.test(body.bio.replace(/\r?\n/g, '')))
+  )
+    throw createError(400, 'Use up to 150 characters for your bio.');
   const dob = body.birthday;
   const parsed = new Date(typeof dob === 'string' ? dob + 'T00:00:00Z' : NaN);
   if (
@@ -40,6 +47,7 @@ function basics(body) {
   return {
     name: clean(body.display_name, 'display name', 80),
     dob,
+    bio: body.bio?.trim().replace(/\r\n/g, '\n'),
     gender: clean(body.gender, 'gender', 40),
     pronouns:
       body.pronouns == null || body.pronouns === '' ? null : clean(body.pronouns, 'pronouns', 40),
@@ -79,9 +87,9 @@ router.patch('/me/basics', async (req, res) => {
       throw createError(409, 'Your profile changed. Reload to edit the latest version.');
     const { rows } = await db.query(
       `UPDATE public.profiles SET display_name = $2, date_of_birth = $3::date,
-         gender = $4, pronouns = $5, updated_at = clock_timestamp()
+         gender = $4, pronouns = $5, bio = NULLIF(COALESCE($6, bio), ''), updated_at = clock_timestamp()
        WHERE user_id = $1 RETURNING ${columns}`,
-      [id, input.name, input.dob, input.gender, input.pronouns],
+      [id, input.name, input.dob, input.gender, input.pronouns, input.bio ?? null],
     );
     return rows[0];
   });

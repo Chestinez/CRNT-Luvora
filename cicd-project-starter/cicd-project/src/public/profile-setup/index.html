@@ -58,6 +58,16 @@
                 ><input id="pronouns" placeholder="e.g. she/her" maxlength="40" />
               </div>
             </div>
+            <div class="field">
+              <label for="bio">Bio <span>(optional)</span></label>
+              <textarea
+                id="bio"
+                rows="3"
+                aria-describedby="bio-count"
+                placeholder="Sunday café hunts and long walks by the water."
+              ></textarea>
+              <small id="bio-count">0 / 150</small>
+            </div>
             <button class="primary" type="submit">
               Save and continue <span aria-hidden="true">→</span>
             </button>
@@ -99,6 +109,7 @@
           <div class="details">
             <h3 id="identity">Your name</h3>
             <p id="byline" hidden></p>
+            <p id="preview-bio" hidden></p>
             <span id="sign" hidden></span>
           </div>
         </article>

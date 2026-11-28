@@ -87,6 +87,7 @@ label span {
   font-weight: 400;
 }
 input,
+textarea,
 select {
   display: block;
   width: 100%;
@@ -103,6 +104,16 @@ small {
   display: block;
   margin-top: 0.45rem;
   font-size: 0.82rem;
+}
+textarea {
+  resize: vertical;
+}
+#bio-count {
+  text-align: right;
+}
+#preview-bio {
+  white-space: pre-line;
+  color: var(--text);
 }
 .pair {
   display: grid;

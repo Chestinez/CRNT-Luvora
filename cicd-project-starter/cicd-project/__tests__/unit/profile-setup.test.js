@@ -44,6 +44,7 @@ beforeEach(() => {
             birthday: params[2],
             gender: params[3],
             pronouns: params[4],
+            bio: (params[5] ?? row.bio) || null,
             revision: 'new',
           });
         }
@@ -75,10 +76,19 @@ test.each([
   { birthday: '2008-02-30' },
   { birthday: 'invalid' },
   { display_name: ' ' },
+  { bio: 'x'.repeat(151) },
+  { bio: 123 },
   { gender: ' ' },
   { user_id: ethan },
   { is_discoverable: true },
 ])('rejects invalid input %j', async (change) => {
   expect((await save({ ...basics, ...change })).status).toBe(400);
   expect(records.get(maya).revision).toBe('original');
+});
+
+test('saves a multiline bio, preserves it when omitted, and clears it on request', async () => {
+  const bio = 'Coffee walks ☕\nAsk me about my playlist.';
+  expect((await save({ ...basics, bio })).body.profile.bio).toBe(bio);
+  expect((await save({ ...basics, revision: 'new' })).body.profile.bio).toBe(bio);
+  expect((await save({ ...basics, revision: 'new', bio: '' })).body.profile.bio).toBeNull();
 });

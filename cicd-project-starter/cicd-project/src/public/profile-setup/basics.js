@@ -70,6 +70,17 @@
       .join(' · ');
     el('byline').textContent = byline;
     el('byline').hidden = !byline;
+    const field = el('bio');
+    const bio = field.value.trim();
+    const length = Array.from(bio).length;
+    field.setCustomValidity(
+      length > 150 && bio !== (profile.bio ?? '').trim()
+        ? 'Shorten your bio to 150 characters.'
+        : '',
+    );
+    el('bio-count').textContent = length + ' / 150';
+    el('preview-bio').textContent = bio;
+    el('preview-bio').hidden = !bio;
     el('sign').textContent = sign || '';
     el('sign').hidden = !sign;
     el('preview').hidden = false;
@@ -86,6 +97,7 @@
   }
   function showForm() {
     el('name').value = profile.display_name ?? '';
+    el('bio').value = profile.bio ?? '';
     el('birthday').max = profile.latest_birthday;
     el('birthday').value = profile.birthday ?? '';
     const savedGender = profile.gender ?? '';
@@ -130,6 +142,9 @@
           birthday: el('birthday').value,
           gender: genderValue(),
           pronouns: el('pronouns').value.trim(),
+          ...(el('bio').value.trim() !== (profile.bio ?? '').trim()
+            ? { bio: el('bio').value.trim() }
+            : {}),
           revision: profile.revision,
         }),
       });
