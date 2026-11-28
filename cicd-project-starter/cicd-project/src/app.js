@@ -8,6 +8,7 @@ const personRouter = require('./routers/Person.router');
 const postRouter = require('./routes/posts/posts.routes');
 const discoveryRouter = require('./routes/discovery/discovery.routes');
 const personalityRouter = require('./routes/personality/personality.routes');
+const profileRouter = require('./routes/profiles/profile.routes');
 const createAuthRouter = require('./auth/auth.routes');
 const { authenticate, sameOrigin } = require('./auth/session');
 
@@ -29,14 +30,18 @@ app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 app.use('/somethings', somethingRouter);
 app.use('/persons', personRouter);
-// Supabase-verified identity supplies the social and personality routes with req.user.id.
-app.use(['/api/posts', '/api/discovery', '/api/personality'], (_req, res, next) => {
-  res.set('Cache-Control', 'no-store');
-  next();
-});
+// Supabase-verified identity supplies the app routes with req.user.id.
+app.use(
+  ['/api/posts', '/api/discovery', '/api/personality', '/api/profiles'],
+  (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  },
+);
 app.use('/api/posts', sameOrigin, authenticate, postRouter);
 app.use('/api/discovery', sameOrigin, authenticate, discoveryRouter);
 app.use('/api/personality', sameOrigin, authenticate, personalityRouter);
+app.use('/api/profiles', sameOrigin, profileRouter);
 
 // 404 handler — if no route above matched the request,
 // create a 404 error and pass it to the error handler below.
@@ -50,7 +55,7 @@ app.use((req, res, next) => {
 // this as an error handler. 'next' is not used here, so we disable the ESLint rule.
 // eslint-disable-next-line no-unused-vars
 app.use((error, req, res, next) => {
-  if (/^\/api\/(auth|posts|discovery|personality)(\/|$)/i.test(req.path)) {
+  if (/^\/api\/(auth|posts|discovery|personality|profiles)(\/|$)/i.test(req.path)) {
     const status = error.status || 500;
     const message = error.expose ? error.message : 'Could not complete the request.';
     if (!error.expose) console.error('Luvora API request failed', error.code || status);
