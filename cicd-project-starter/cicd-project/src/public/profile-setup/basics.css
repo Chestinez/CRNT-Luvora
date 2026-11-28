@@ -254,3 +254,28 @@ select {
 #custom-field {
   margin-top: 0.8rem;
 }
+#primary-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+#photo-file::file-selector-button {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-right: 0.75rem;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+}
+#photo-status {
+  color: var(--muted);
+}
+#photo-status:empty,
+#photo-error:empty {
+  display: none;
+}

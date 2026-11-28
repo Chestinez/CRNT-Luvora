@@ -12,6 +12,8 @@ const compatibilityRouter = require('./routes/compatibility/compatibility.routes
 
 const profileSetupRouter = require('./routes/profile-setup/profile-setup.routes');
 
+const profilePhotoRouter = require('./routes/profile-setup/profile-photo.routes');
+
 const app = express();
 
 // Parse incoming JSON request bodies (e.g. from POST/PUT requests)
@@ -33,6 +35,7 @@ app.use(['/api/posts', '/api/discovery'], (_req, res, next) => {
 });
 app.use('/api/posts', postRouter);
 app.use('/api/discovery', discoveryRouter);
+app.use('/api/profile-setup/me/photos', profilePhotoRouter);
 app.use('/api/profile-setup', profileSetupRouter);
 app.use('/api/personality', personalityRouter);
 app.use('/api/compatibility', compatibilityRouter);

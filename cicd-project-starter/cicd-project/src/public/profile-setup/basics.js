@@ -136,7 +136,7 @@
       updatePreview();
       el('basics').hidden = true;
       el('saved').hidden = false;
-      el('saved').querySelector('a').focus();
+      document.dispatchEvent(new Event('luvora:basics-saved'));
     } catch (error) {
       el('error').textContent = error.message;
       el('reload').hidden = error.status !== 409;

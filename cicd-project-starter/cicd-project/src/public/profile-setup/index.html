@@ -6,6 +6,7 @@
     <title>About you · Luvora</title>
     <link rel="stylesheet" href="./basics.css" />
     <script src="./basics.js" defer></script>
+    <script src="./photos.js" defer></script>
   </head>
   <body>
     <header>
@@ -63,9 +64,26 @@
           </fieldset>
         </form>
         <section id="saved" hidden>
-          <h2>Your basics are saved</h2>
-          <a class="primary" href="/compatibility/">Continue to compatibility questions →</a
-          ><button id="edit" class="secondary" type="button">Edit my basics</button>
+          <h2>Profile photo</h2>
+          <form id="photo-form" hidden>
+            <label for="photo-file">Choose your primary photo</label>
+            <input
+              id="photo-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-describedby="photo-help"
+              required
+            />
+            <small id="photo-help">JPEG, PNG or WebP · up to 8 MiB</small>
+            <button class="primary" type="submit" id="upload-photo">Upload photo</button>
+          </form>
+          <p id="photo-status" role="status"></p>
+          <p id="photo-error" class="error" role="alert"></p>
+          <button id="retry-photo" class="secondary" type="button" hidden>Check saved photo</button>
+          <a id="photo-continue" class="primary" href="/compatibility/" hidden
+            >Continue to compatibility questions →</a
+          >
+          <button id="edit" class="secondary" type="button">Edit my basics</button>
         </section>
         <p id="error" class="error" role="alert"></p>
         <button id="reload" class="secondary" type="button" hidden>Reload saved profile</button>
@@ -76,6 +94,7 @@
           <div class="cover" aria-hidden="true">
             <div class="orbit"></div>
             <div id="avatar">♡</div>
+            <img id="primary-photo" alt="" hidden />
           </div>
           <div class="details">
             <h3 id="identity">Your name</h3>

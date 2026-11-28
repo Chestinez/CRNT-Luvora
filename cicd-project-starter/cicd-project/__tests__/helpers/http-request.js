@@ -19,10 +19,10 @@ module.exports = function request(app, method, url, body, headers = {}) {
     req.method = method;
     req.url = url;
     req.headers = { host: 'localhost', ...headers };
-    const text = body === undefined ? '' : JSON.stringify(body);
+    const text = Buffer.isBuffer(body) ? body : body === undefined ? '' : JSON.stringify(body);
     if (body !== undefined)
       Object.assign(req.headers, {
-        'content-type': 'application/json',
+        'content-type': headers['content-type'] || 'application/json',
         'content-length': String(Buffer.byteLength(text)),
       });
     const res = new ServerResponse(req);
