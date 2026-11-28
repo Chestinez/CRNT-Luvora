@@ -16,6 +16,7 @@ const sqlFiles = [
   'db_Schema_Change_log/05_compatibility/003_compatibility_explanations.sql',
   'db_Schema_Change_log/06_profile_learning/001_profile_learning.sql',
   'db_Schema_Change_log/06_profile_learning/002_profile_learning_ranking.sql',
+  'db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql',
   '__tests__/sql/profile-learning.sql',
 ];
 
