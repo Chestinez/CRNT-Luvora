@@ -15,6 +15,7 @@
       <section class="account-card" aria-labelledby="profile-title">
         <a href="/auth/account.html">Back to your account</a>
         <h1 id="profile-title">Your Discovery profile</h1>
+        <p id="profile-visibility" class="hint"></p>
         <form id="details-form">
           <fieldset id="profile-fields" disabled>
             <div class="field">
@@ -69,6 +70,10 @@
                 </datalist>
               </div>
             </div>
+            <fieldset class="field profile-interests">
+              <legend>Interests</legend>
+              <div id="interest-options"></div>
+            </fieldset>
             <button type="submit" class="primary-button">Save profile</button>
           </fieldset>
         </form>
