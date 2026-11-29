@@ -4,6 +4,11 @@ const profileLists = {
     path: '/compatibility',
     empty: 'No eligible profiles match both people’s requirements.',
   },
+  recommendations: {
+    heading: 'Compatibility recommendations',
+    endpoint: '/api/compatibility/recommendations',
+    empty: 'No scored recommendations yet. Complete your compatibility questions and preferences.',
+  },
   saved: {
     heading: 'Liked profiles',
     path: '/saved',
@@ -418,6 +423,15 @@ function renderProfileDetails(card, profile, listName) {
   const summary = fit.querySelector('#profile-match');
   const directions = fit.querySelector('#profile-fit-directions');
   const common = fit.querySelector('#profile-common');
+  if (listName === 'recommendations') {
+    const { score, breakdown } = profile.compatibility;
+    summary.textContent = score + '% questionnaire alignment';
+    for (const category of breakdown) {
+      if (Number.isInteger(category.score))
+        addFact(directions, category.label, category.score + '%');
+    }
+    return;
+  }
   setLoading(summary, 'Loading compatibility.');
   void loadProfileCompatibility(profile, summary, directions, common);
 }
@@ -1094,7 +1108,7 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
   const profileView = profileLists[listName];
   const isCompatibility = listName === 'compatibility';
   const isSearch = isCompatibility && Boolean(profileSearchQuery);
-  const url = feed.url + (isSearch ? '/search' : profileView.path);
+  const url = profileView.endpoint ?? feed.url + (isSearch ? '/search' : profileView.path);
   const status = document.querySelector('#profiles-status');
   const retry = document.querySelector('[data-retry="profiles"]');
 

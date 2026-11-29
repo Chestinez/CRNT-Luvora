@@ -3,7 +3,7 @@ const request = require('supertest');
 const app = require('../../src/app');
 const pool = require('../../src/db/pool');
 const supabase = require('../../src/auth/supabase');
-const { questions } = require('../../src/public/personality/personality-data');
+const { dimensions, questions } = require('../../src/public/personality/personality-data');
 
 const assessmentPath = '/api/personality/assessment';
 const firstUser = randomUUID();
@@ -40,7 +40,16 @@ test('a signed-in user can publish and remove their type while answers stay priv
   const started = await request(app).post(assessmentPath).set('Cookie', firstSession).expect(201);
   expect(started.body.assessment.user_id).toBe(firstUser);
 
-  const answers = Object.fromEntries(questions.map(({ id }) => [id, 0]));
+  const preferred = new Set('INFJ');
+  const directions = new Map(
+    dimensions.map(({ key, positive }) => [key, preferred.has(positive) ? 1 : -1]),
+  );
+  const answers = Object.fromEntries(
+    questions.map(({ id, dimension, direction }) => [
+      id,
+      2 * direction * directions.get(dimension),
+    ]),
+  );
   const published = await request(app)
     .put(assessmentPath)
     .set('Cookie', firstSession)
@@ -48,7 +57,6 @@ test('a signed-in user can publish and remove their type while answers stay priv
       action: 'publish',
       revision: started.body.assessment.revision,
       answers,
-      resolutions: { EI: 'I', SN: 'N', TF: 'F', JP: 'J' },
     })
     .expect(200);
   expect(published.body.assessment.result.type).toBe('INFJ');

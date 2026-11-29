@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your preferences · Luvora</title>
+    <link rel="stylesheet" href="./compatibility.css" />
+    <script src="./compatibility.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span>♡</span> Luvora</div>
+      <a href="./enhance.html">My preferences</a>
+    </header>
+    <main>
+      <p id="loading" role="status">Loading your preferences…</p>
+      <p id="notice" role="alert"></p>
+      <button id="retry" type="button" hidden>Reload saved progress</button>
+      <section id="quiz" hidden>
+        <div class="eyebrow" id="category"></div>
+        <p class="muted" id="position"></p>
+        <progress id="progress" max="15" value="0" aria-label="Saved answers"></progress>
+        <h1 id="question" tabindex="-1"></h1>
+        <form id="answer-form">
+          <fieldset id="choices" aria-labelledby="question">
+            <legend id="instruction"></legend>
+            <div id="options"></div>
+          </fieldset>
+          <fieldset id="preferences" class="preferences">
+            <legend>What works for you in a partner?</legend>
+            <label class="check"
+              ><input id="use-preference" type="checkbox" />Set a preference for this
+              question</label
+            >
+            <p class="muted small">
+              Optional. Without a preference, matching compares your answers. Preferences are
+              private.
+            </p>
+            <div id="preference-fields" hidden>
+              <p id="partner-label">Acceptable partner answers — choose any that work for you.</p>
+              <div id="partner-options" role="group" aria-labelledby="partner-label"></div>
+              <label for="importance">How much does this matter?</label>
+              <select id="importance">
+                <option value="0">Does not matter</option>
+                <option value="1" selected>Somewhat important</option>
+                <option value="3">Very important</option>
+              </select>
+              <label class="check"
+                ><input id="dealbreaker" type="checkbox" />This is a dealbreaker</label
+              >
+              <p class="muted small">
+                A dealbreaker excludes recommendations with incompatible or unanswered preferences.
+                Choose at least some importance.
+              </p>
+            </div>
+          </fieldset>
+          <p class="muted" id="save-status" role="status">Answers save automatically.</p>
+          <div class="actions">
+            <button id="back" type="button">Back</button
+            ><button id="next" class="primary" type="submit">Continue</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

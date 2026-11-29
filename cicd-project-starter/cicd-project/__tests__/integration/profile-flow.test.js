@@ -4,7 +4,7 @@ const app = require('../../src/app');
 const pool = require('../../src/db/pool');
 const supabase = require('../../src/auth/supabase');
 
-const profilePath = '/api/profiles/me';
+const profilePath = '/api/profile-setup/me';
 const browsePath = '/api/discovery/profiles';
 const memberId = randomUUID();
 const viewerId = randomUUID();
@@ -45,36 +45,49 @@ async function approveVerification(userId) {
   );
 }
 
-test('a signed-in profile becomes eligible for live Browse after approval and opt-in', async () => {
+test('Browse uses saved profile details after onboarding, opt-in and approval', async () => {
   await request(app).get(profilePath).expect('Cache-Control', 'no-store').expect(401);
   const read = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
   expect(read.body.profile).toMatchObject({
     display_name: 'Profile Member',
-    has_date_of_birth: false,
+    birthday: null,
     onboarding_complete: false,
-    is_discoverable: false,
   });
-  expect(read.body.interestCatalog).toContainEqual({ slug: 'hiking', label: 'Hiking' });
-
-  const details = { display_name: 'Updated Name', bio: 'Weekend trails', interests: ['hiking'] };
-  const save = (body) => request(app).put(profilePath).set('Cookie', memberSession).send(body);
-  await save(details).expect(409);
-  await save({ ...details, date_of_birth: '1998-01-01', interests: ['missing_interest'] }).expect(
-    400,
-  );
-  await save({ ...details, date_of_birth: '1998-01-01', is_discoverable: true, user_id: viewerId })
-    .expect(200)
-    .expect(({ body }) => {
-      expect(body.profile).toMatchObject({
-        ...details,
-        has_date_of_birth: true,
-        onboarding_complete: true,
-        is_discoverable: false,
-      });
-    });
+  expect(read.body.profile.interest_catalog).toContainEqual({ slug: 'hiking', label: 'Hiking' });
+  const details = {
+    display_name: 'Updated Name',
+    gender: 'woman',
+    bio: 'Weekend trails',
+    region_code: 'SG',
+    relationship_goal: 'long-term',
+    interests: ['hiking'],
+  };
+  const change = { ...details, birthday: '1998-01-01', revision: read.body.profile.revision };
+  const save = (body) =>
+    request(app).patch(`${profilePath}/basics`).set('Cookie', memberSession).send(body);
+  await save({ ...change, interests: ['missing_interest'] }).expect(400);
+  await save({ ...change, user_id: viewerId }).expect(400);
+  const saved = await save(change).expect(200);
+  expect(saved.body.profile).toMatchObject({ ...details, onboarding_complete: false });
+  await save(change).expect(409);
 
   await approveVerification(viewerId);
   const browse = () => request(app).get(browsePath).set('Cookie', viewerSession);
+  await browse().expect(200, []);
+  await pool.query(
+    `INSERT INTO public.profile_photos (user_id, storage_path, is_primary)
+     VALUES ($1::uuid, $1::text || '/primary.webp', true)`,
+    [memberId],
+  );
+  let own = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
+  expect(own.body.profile.onboarding_complete).toBe(false);
+  await pool.query(
+    `INSERT INTO public.compatibility_assessments (user_id, core_completed_at)
+     VALUES ($1, now())`,
+    [memberId],
+  );
+  own = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
+  expect(own.body.profile.onboarding_complete).toBe(true);
   await browse().expect(200, []);
   await pool.query('UPDATE public.profiles SET is_discoverable = true WHERE user_id = $1', [
     memberId,
@@ -85,6 +98,7 @@ test('a signed-in profile becomes eligible for live Browse after approval and op
   const visible = await browse().expect(200);
   expect(visible.body).toEqual([expect.objectContaining({ user_id: memberId, ...details })]);
   expect(visible.body[0]).not.toHaveProperty('date_of_birth');
+  expect(visible.body[0]).not.toHaveProperty('interest_catalog');
   const ranked = await request(app)
     .get(`${browsePath}/compatibility`)
     .set('Cookie', viewerSession)
@@ -93,7 +107,21 @@ test('a signed-in profile becomes eligible for live Browse after approval and op
     expect.objectContaining({ user_id: memberId, ...details }),
   ]);
 
-  await save({ ...details, interests: [] }).expect(200);
+  own = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
+  const basicsOnly = {
+    display_name: 'Updated Name',
+    birthday: change.birthday,
+    gender: details.gender,
+    revision: own.body.profile.revision,
+  };
+  const unchangedExtras = await save(basicsOnly).expect(200);
+  expect(unchangedExtras.body.profile).toMatchObject(details);
+  await save({
+    ...basicsOnly,
+    revision: unchangedExtras.body.profile.revision,
+    region_code: '',
+    interests: [],
+  }).expect(200);
   const updated = await browse().expect(200);
-  expect(updated.body[0].interests).toEqual([]);
+  expect(updated.body[0]).toMatchObject({ interests: [], region_code: null });
 });

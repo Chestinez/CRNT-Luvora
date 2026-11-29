@@ -67,7 +67,11 @@ test('login recovers from a rejected attempt, shows account safely and logs out'
     }),
   );
   await page.route('**/api/auth/logout', (route) => route.fulfill({ status: 204 }));
-  await page.goto('/login');
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Join Luvora' })).toHaveAttribute(
+    'href',
+    '/auth/signup.html',
+  );
   await page.getByLabel('Email address', { exact: true }).fill('alex@example.com');
   await page.getByLabel('Password', { exact: true }).fill('oldpassword');
   await page.getByRole('button', { name: 'Log in', exact: true }).click();

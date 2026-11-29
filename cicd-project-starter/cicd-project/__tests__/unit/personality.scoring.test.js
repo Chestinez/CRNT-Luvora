@@ -63,7 +63,7 @@ test('uniform agreement remains balanced despite unequal item counts', () => {
   expect(calculateResult(answers).type).toBe('XXXX');
 });
 
-test('close preferences can be selected explicitly', () => {
+test('legacy manual preferences cannot change a tied answer score', () => {
   const answers = Object.fromEntries(
     questions.map((question) => [question.id, 0]),
   );
@@ -75,7 +75,7 @@ test('close preferences can be selected explicitly', () => {
     JP: 'J',
   });
 
-  expect(result.type).toBe('INFJ');
+  expect(result.type).toBe('XXXX');
   expect(result.breakdown.every((item) => item.close)).toBe(true);
 });
 
@@ -97,8 +97,10 @@ test('rejects unknown question IDs', () => {
   expect(() => calculateResult(answers)).toThrow('Unknown question');
 });
 
-test('rejects invalid preference selections', () => {
-  expect(() =>
-    calculateResult(answersFor('INFJ'), { EI: 'N' }),
-  ).toThrow('Invalid preference');
+test('a slight preference follows the answers even with a contrary legacy selection', () => {
+  const answers = Object.fromEntries(questions.map(q => [q.id, 0]));
+  const question = questions.find(q => q.dimension === 'EI');
+  answers[question.id] = question.direction;
+  const [axis] = calculateResult(answers, { EI: 'I' }).breakdown;
+  expect(axis).toMatchObject({ letter: 'E', close: true });
 });
