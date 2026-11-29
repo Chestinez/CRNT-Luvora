@@ -1,8 +1,17 @@
 const profileFields = `p.user_id, p.display_name, p.age_years, p.bio, p.gender, p.pronouns,
-  p.mbti_type, p.zodiac_sign, p.region_code, p.relationship_goal, p.interests`;
+  p.mbti_type, p.zodiac_sign, p.region_code, p.relationship_goal, p.interests,
+  p.primary_photo_path IS NOT NULL AS has_primary_photo`;
 
 function browsingState(db) {
   return db.query('SELECT public.profile_browsing_state() AS state');
+}
+
+function profilePhotoPath(db, profileId) {
+  return db.query(
+    `SELECT primary_photo_path FROM public.discoverable_profiles
+     WHERE user_id = $1 AND user_id <> auth.uid()`,
+    [profileId],
+  );
 }
 
 function listProfiles(db, viewerId, limit) {
@@ -192,6 +201,7 @@ function endConnection(db, connectionId, requestId) {
 }
 
 module.exports = {
+  profilePhotoPath,
   browsingState,
   listProfiles,
   listCompatibleProfiles,

@@ -2,6 +2,7 @@ const createError = require('http-errors');
 const withViewer = require('../../db/with-viewer');
 const model = require('../../models/discovery/discovery.model');
 const { rankInterestSearch } = require('./interest-search');
+const { isOwnedPhotoPath, requestStorage, storageFailure } = require('../profile-photo-storage');
 
 const pageSize = 30;
 
@@ -22,6 +23,24 @@ function listProfiles(viewerId) {
     const { rows } = await model.listProfiles(db, viewerId, pageSize);
     return rows;
   });
+}
+
+async function getPrimaryPhoto(viewerId, profileId) {
+  const { rows } = await withViewer(viewerId, (db) => model.profilePhotoPath(db, profileId));
+  const path = rows[0]?.primary_photo_path;
+  if (!isOwnedPhotoPath(profileId, path)) throw createError(404, 'Profile photo unavailable.');
+
+  const photo = await requestStorage('preview', (photos) =>
+    photos.download(path, {}, { signal: AbortSignal.timeout(8000) }),
+  );
+  if (
+    !photo?.size ||
+    photo.size > 8 * 1024 * 1024 ||
+    !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type)
+  ) {
+    throw storageFailure('preview');
+  }
+  return photo;
 }
 
 async function listCompatibleProfiles(viewerId, snapshotId, position, options) {
@@ -151,6 +170,7 @@ function listCoupleStories(viewerId) {
 
 module.exports = {
   listProfiles,
+  getPrimaryPhoto,
   listCompatibleProfiles,
   manageProfileLearning,
   searchProfiles,

@@ -1,5 +1,8 @@
 const { randomUUID } = require('node:crypto');
 const request = require('supertest');
+const sharp = require('sharp');
+jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
+const { createClient } = require('@supabase/supabase-js');
 const app = require('../../src/app');
 const pool = require('../../src/db/pool');
 const supabase = require('../../src/auth/supabase');
@@ -10,8 +13,19 @@ const memberId = randomUUID();
 const viewerId = randomUUID();
 const memberSession = 'luvora_access=member-session';
 const viewerSession = 'luvora_access=viewer-session';
+const photoPath = `${browsePath}/${memberId}/photo`;
+const download = jest.fn();
 
 beforeAll(async () => {
+  process.env.SUPABASE_URL = 'https://storage.example.test';
+  process.env.SUPABASE_SECRET_KEY = 'test-only';
+  const photo = await sharp({
+    create: { width: 2, height: 2, channels: 3, background: 'black' },
+  })
+    .webp()
+    .toBuffer();
+  download.mockResolvedValue({ data: new Blob([photo], { type: 'image/webp' }) });
+  createClient.mockReturnValue({ storage: { from: () => ({ download }) } });
   await pool.query(
     `INSERT INTO auth.users (id, email, raw_user_meta_data)
      VALUES ($1, 'profile-member@example.test', '{"display_name":"Profile Member"}'),
@@ -47,6 +61,8 @@ async function approveVerification(userId) {
 
 test('Browse uses saved profile details after onboarding, opt-in and approval', async () => {
   await request(app).get(profilePath).expect('Cache-Control', 'no-store').expect(401);
+  await request(app).get(photoPath).expect(401);
+  const photo = () => request(app).get(photoPath).set('Cookie', viewerSession);
   const read = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
   expect(read.body.profile).toMatchObject({
     display_name: 'Profile Member',
@@ -101,22 +117,37 @@ test('Browse uses saved profile details after onboarding, opt-in and approval', 
     is_discoverable: false,
   });
   await browse().expect(200, []);
+  await photo().expect(404);
   await pool.query('UPDATE public.profiles SET is_discoverable = true WHERE user_id = $1', [
     memberId,
   ]);
   await browse().expect(200, []);
+  await photo().expect(404);
+  expect(download).not.toHaveBeenCalled();
 
   await approveVerification(memberId);
   const visible = await browse().expect(200);
   expect(visible.body).toEqual([expect.objectContaining({ user_id: memberId, ...details })]);
   expect(visible.body[0]).not.toHaveProperty('date_of_birth');
   expect(visible.body[0]).not.toHaveProperty('interest_catalog');
+  expect(visible.body[0]).not.toHaveProperty('primary_photo_path');
+  expect(visible.body[0].has_primary_photo).toBe(true);
+  await photo()
+    .expect('Content-Type', 'image/webp')
+    .expect('Cache-Control', 'private, no-store')
+    .expect('Cross-Origin-Resource-Policy', 'same-origin')
+    .expect(200);
+  expect(download.mock.calls[0][0]).toBe(`${memberId}/primary.webp`);
+  await request(app)
+    .get(`${browsePath}/${viewerId}/photo`)
+    .set('Cookie', memberSession)
+    .expect(404);
   const ranked = await request(app)
     .get(`${browsePath}/compatibility`)
     .set('Cookie', viewerSession)
     .expect(200);
   expect(ranked.body.profiles).toEqual([
-    expect.objectContaining({ user_id: memberId, ...details }),
+    expect.objectContaining({ user_id: memberId, has_primary_photo: true, ...details }),
   ]);
 
   own = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
@@ -140,4 +171,11 @@ test('Browse uses saved profile details after onboarding, opt-in and approval', 
   }).expect(200);
   const updated = await browse().expect(200);
   expect(updated.body[0]).toMatchObject({ interests: [], region_code: null });
+
+  await pool.query('INSERT INTO public.blocks (blocker_id, blocked_id) VALUES ($1, $2)', [
+    memberId,
+    viewerId,
+  ]);
+  await photo().expect(404);
+  expect(download).toHaveBeenCalledTimes(1);
 });

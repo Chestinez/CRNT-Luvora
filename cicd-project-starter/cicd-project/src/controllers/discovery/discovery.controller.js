@@ -7,6 +7,19 @@ async function listProfiles(req, res) {
   res.json(await discovery.listProfiles(getViewerId(req)));
 }
 
+async function getPrimaryPhoto(req, res) {
+  const photo = await discovery.getPrimaryPhoto(getViewerId(req), requireId(req.params.profileId));
+  const body = Buffer.from(await photo.arrayBuffer());
+  res.set({
+    'Content-Type': photo.type,
+    'Content-Length': body.length,
+    'Cache-Control': 'private, no-store',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(body);
+}
+
 async function listCompatibleProfiles(req, res) {
   const viewerId = getViewerId(req);
   const { snapshot, after, order, minScore, sharedOnly, minAge, maxAge, mode } = req.query;
@@ -144,6 +157,7 @@ async function changeProfileAction(req, res) {
 
 module.exports = {
   listProfiles,
+  getPrimaryPhoto,
   listCompatibleProfiles,
   manageProfileLearning,
   searchProfiles,

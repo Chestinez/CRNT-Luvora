@@ -10,6 +10,7 @@ router
   .put(controller.manageProfileLearning)
   .delete(controller.manageProfileLearning);
 router.post('/profiles/search', controller.searchProfiles);
+router.get('/profiles/:profileId/photo', controller.getPrimaryPhoto);
 router.get('/profiles/:profileId/compatibility', controller.profileCompatibility);
 router.get('/profiles/saved', controller.listSavedProfiles);
 router.get('/profiles/hidden', controller.listHiddenProfiles);

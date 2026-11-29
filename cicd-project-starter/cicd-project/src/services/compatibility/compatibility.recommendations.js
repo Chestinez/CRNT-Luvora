@@ -27,6 +27,7 @@ function rankCandidates(rows) {
           region_code: p.region_code,
           relationship_goal: p.relationship_goal,
           interests: p.interests,
+          has_primary_photo: Boolean(p.primary_photo_path),
           compatibility,
         },
       ];
