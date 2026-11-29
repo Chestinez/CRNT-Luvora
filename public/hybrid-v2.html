@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Luvora Hybrid V2</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/laboratory.css">
+</head>
+<body>
+  <header><div class="brand">Luvora <span>research</span></div><p>Feature review and category matching</p></header>
+  <main class="lab">
+    <a href="/laboratory.html">Back to Algorithm Laboratory</a>
+    <h1>Hybrid V2</h1>
+    <section>
+      <h2>Interpret a profile sentence</h2>
+      <p>Choose the topic to check. The model can abstain or suggest a feature with its source sentence.</p>
+      <form id="extract-form">
+        <label>Topic <select id="extract-topic" name="topic" required><option value="keeping a dog">Keeping a dog · lifestyle</option></select></label>
+        <label>Intended section <select name="role"><option>self</option><option>desired</option></select></label>
+        <label>Description <textarea name="text" rows="2" maxlength="600" required>I don't mind sharing a home with a dog.</textarea></label>
+        <button>Run local extraction</button>
+      </form>
+      <div id="review" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>Compare embedding models</h2>
+      <form id="compare-form">
+        <label>Desired description <textarea name="desired" rows="2" maxlength="600" required>I want a partner who loves visiting museums.</textarea></label>
+        <label>Candidate descriptions, one per line <textarea name="candidates" rows="4" required>I lose track of time wandering through exhibitions.
+I find museums boring and never go.
+I go when an exhibit interests me.</textarea></label>
+        <button>Rank with all three models</button>
+      </form>
+      <div id="embedding-results" class="lab-grid" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>Reciprocal rankings</h2>
+      <p id="research-status" role="status">Loading measured research data…</p>
+      <div class="lab-controls">
+        <label>Synthetic viewer <select id="hybrid-query"></select></label>
+        <label>Population seed <select id="hybrid-seed"></select></label>
+      </div>
+      <p id="hybrid-prompt"></p>
+      <div id="hybrid-matches" class="lab-grid"></div>
+    </section>
+    <section>
+      <h2>Measured research dashboard</h2>
+      <div id="hybrid-dashboard"></div>
+    </section>
+  </main>
+  <script type="module" src="/hybrid-v2.js"></script>
+</body>
+</html>
