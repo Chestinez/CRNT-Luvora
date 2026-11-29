@@ -188,13 +188,11 @@ function renderProfile(profile, listName) {
 }
 
 function profilePhotos(profile) {
-  // The gallery takes displayable URLs when the profile API supplies them.
+  const primary = profile.has_primary_photo
+    ? `${feeds.profiles.url}/${encodeURIComponent(profile.user_id)}/photo`
+    : profile.primary_photo_url || profile.photo_url;
   const attached = Array.isArray(profile.photos) ? profile.photos : [];
-  const ordered = [
-    profile.primary_photo_url || profile.photo_url,
-    ...attached.filter((photo) => photo?.is_primary),
-    ...attached,
-  ];
+  const ordered = [primary, ...attached.filter((photo) => photo?.is_primary), ...attached];
   const urls = new Set();
   for (const photo of ordered) {
     const source = typeof photo === 'string' ? photo : photo?.url;
@@ -219,6 +217,7 @@ function profilePhotos(profile) {
 function setupProfileGallery(card, profile) {
   const urls = profilePhotos(profile);
   const image = card.querySelector('.profile-photo');
+  const monogram = card.querySelector('.profile-monogram');
   const progress = card.querySelector('.photo-progress');
   const announcement = card.querySelector('.photo-announcement');
   const loading = card.querySelector('.photo-loading');
@@ -233,6 +232,7 @@ function setupProfileGallery(card, profile) {
   next.hidden = urls.length < 2;
   function showPhoto() {
     image.hidden = true;
+    monogram.hidden = false;
     if (!urls.length) {
       announcement.textContent = 'No profile photos available.';
       return;
@@ -255,6 +255,7 @@ function setupProfileGallery(card, profile) {
     loading.hidden = true;
     delete loading.dataset.loading;
     image.hidden = image.naturalWidth === 0;
+    monogram.hidden = !image.hidden;
     if (image.hidden) announcement.textContent += ' could not be loaded.';
   }
   function movePhoto(direction) {

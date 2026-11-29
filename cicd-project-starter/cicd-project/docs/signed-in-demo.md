@@ -109,9 +109,9 @@ database regression suite and accepts loopback database and API URLs.
    in a normal and private window. Sign in with the configured demo password.
 
 The local profiles have a clearly marked verification fixture to exercise the
-eligibility filter. The portraits are for profile display. My Profile shows
-the saved photo. The Discovery card still uses the monogram until the viewer
-photo integration is complete.
+eligibility filter. The saved portrait appears in My Profile and fills the front
+of an eligible Discovery card. The card shows the member’s initial when a photo
+is missing or cannot be loaded.
 
 ## Hosted photo upload status
 

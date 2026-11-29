@@ -334,6 +334,15 @@
   background: linear-gradient(0deg, #170e1bee, #170e1b63 23%, #18101c00 52%, #170e1b63);
 }
 
+.profile-photo:not([hidden]) ~ .profile-media-shade {
+  background: linear-gradient(0deg, #170e1beb, #170e1bb8 21%, #18101c00 56%, #170e1b70);
+}
+
+.profile-monogram[hidden],
+.photo-progress[hidden] {
+  display: none;
+}
+
 .photo-loading {
   position: absolute;
   inset-block-start: 50%;
