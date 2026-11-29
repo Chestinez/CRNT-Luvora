@@ -87,7 +87,7 @@ test('autosaves, resumes, edits preferences, completes 15 questions and deletes'
   await expect(page).toHaveURL(`${base}/compatibility/enhance.html`);
   await expect(page.locator('#status')).toHaveText('Your core preferences are saved.');
   await expect(page.getByRole('link', { name: /five more/i })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /Explore my personality/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /optional MBTI quiz/i })).toHaveAttribute(
     'href',
     '/personality/',
   );
