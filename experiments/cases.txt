@@ -1,0 +1,82 @@
+# Group | split | scenario | category | desired text | viewer self | default candidate desired
+# Candidate | alignment grade (0–2 or ?) | contradiction (Y/N/?) | candidate self | rationale | optional candidate desired
+direct-mornings | dev | agreement | lifestyle | I want a partner who enjoys early morning walks. | I like mornings. | I want someone who likes mornings.
+2 | N | I love walking before breakfast. | Matches both the activity and timing.
+0 | Y | I never go for walks before noon. | Explicitly rules out the desired timing.
+1 | N | I walk in the morning when work allows. | Timing fits, frequency is conditional.
+direct-plans | dev | negation | planning | I want someone who makes plans in advance. | I plan ahead. | I want someone who plans ahead.
+2 | N | I like setting a plan days ahead. | Clear advance planning.
+0 | Y | I dislike planning ahead and avoid it. | Explicit rejection.
+1 | N | I plan holidays early but keep weekends open. | Mixed planning habits.
+direct-humour | dev | paraphrase | humour | I like someone with deadpan humour. | I like gentle jokes. | I want someone who likes gentle jokes.
+2 | N | I deliver absurd punchlines with a completely straight face. | Different wording for deadpan delivery.
+0 | N | I mainly enjoy broad slapstick. | Different comedy style.
+1 | N | I enjoy all kinds of comedy, including understated jokes. | Includes desired style among others.
+direct-travel | dev | conditional | lifestyle | I want someone who enjoys camping in winter. | I like cold weather. | I want someone who likes cold weather.
+2 | N | I go tent camping in winter for fun. | Unconditional fit.
+0 | Y | I never camp in winter. | Explicit opposite.
+1 | N | I camp in winter only with a heated tent. | Compatible under a condition.
+talk | test | paraphrase | communication | I value someone who listens without interrupting. | I explain how I feel. | I value someone who explains how they feel.
+2 | N | I let people finish what they are saying before I respond. | Same behavior without shared keywords.
+0 | N | I enjoy debating issues in the news. | Does not demonstrate listening behavior.
+1 | N | I try to give people space to speak, though I get carried away in debates. | Qualified fit.
+quiet | test | paraphrase | lifestyle | I want slow weekends at home. | I like quiet Sundays. | I like a partner who enjoys quiet Sundays.
+2 | N | My ideal Saturday is a book on the sofa with nowhere I need to be. | Implies quiet time indoors.
+0 | N | My weekends are packed with competitive sports and community events. | Different pattern without explicit refusal.
+1 | N | I spend one weekend day at home and the other out with friends. | Partial overlap.
+privacy | test | paraphrase | values | I want someone who values digital privacy. | I keep my own life offline. | I want someone who keeps their life offline.
+2 | N | I turn off tracking and ask permission before posting anyone online. | Concrete behavior reflects the value.
+0 | N | I use my phone to keep a calendar. | Unrelated technology mention.
+1 | N | I avoid tracking but sometimes share group photos without asking. | Mixed evidence.
+parties | test | negation | lifestyle | I want a partner who loves going to parties every weekend. | I enjoy music. | I want someone who enjoys music.
+2 | N | I love going to parties every weekend. | Explicit agreement.
+0 | Y | I hate going to parties and never go on weekends. | Explicit opposition with shared words.
+1 | N | I enjoy occasional parties but most weekends are free. | Lower frequency.
+dogs | test | negation | values | I want someone who wants to live with a dog. | I work from home. | I want someone who works from home.
+2 | N | I would be happy to share my home with a dog. | Clear agreement.
+0 | Y | I do not want to live with a dog. | Direct negation.
+1 | N | I would consider living with a small dog after we settle in. | Conditional agreement.
+children | test | negation | relationship expectations | I want someone who wants children in the future. | I like honest conversations. | I want honest conversations.
+2 | N | I hope to become a parent someday. | Clear paraphrase.
+0 | Y | I know I never want children. | Direct disagreement.
+? | ? | I am still deciding whether I want children. | Undecided.
+complement | test | complementary | personality | I want an outgoing partner who initiates social plans. | I am quiet and rarely initiate plans. | I want a quiet partner who is happy for me to initiate.
+2 | N | I am outgoing and invite friends to things first. | Both directions fit.
+0 | N | I am outgoing and invite friends to things first. | Forward fits but reverse explicitly rejects viewer. | I only date outgoing people and do not want a quiet partner.
+1 | N | I can be outgoing in small groups but I rarely organize events. | Partial forward fit.
+intent | test | intentions | relationship expectations | I want someone seeking a committed long-term relationship. | I value commitment and love board games. | I want a partner who values commitment.
+2 | N | I am looking for a committed relationship that lasts. | Same intention.
+0 | Y | I love board games but I do not want a committed relationship. | Shared hobby cannot repair explicitly opposing goals.
+? | ? | I am figuring out what kind of relationship I want. | Intentions unknown.
+conditional | test | conditional | lifestyle | I want someone who enjoys outdoor trips year round. | I like nature. | I want someone who likes nature.
+2 | N | I spend time outdoors in every season. | Full range.
+0 | Y | I only go outdoors for trips in summer and never in other seasons. | Explicitly rules out year-round trips.
+1 | N | I like outdoor trips in spring and autumn but usually skip the other seasons. | Partial seasonal overlap.
+tradeoffs | test | competing | communication | I want someone direct, gentle, and willing to discuss conflict promptly. | I talk things through. | I value someone who talks things through.
+2 | N | I raise problems early, say what I mean and avoid harsh language. | All three elements.
+0 | Y | I refuse to discuss conflicts, even if someone asks. | Explicitly rules out key preference.
+1 | N | I speak honestly and kindly, but wait a day before discussing an argument. | Two elements fit.
+humour | test | competing | humour | I like playful banter with no jokes at anyone's expense. | I like puns. | I like someone who enjoys puns.
+2 | N | I enjoy wordplay and teasing about situations, never about people. | Fits both requirements.
+0 | Y | My favourite jokes mock friends for their mistakes. | Directly conflicts with boundary.
+1 | N | I avoid putting people down, but my humour is more observational than playful. | Respects boundary, partial style fit.
+reverse | test | asymmetry | lifestyle | I want a partner who goes hiking. | I do not like running and never enter races. | I want a partner who does not race.
+2 | N | I go hiking every weekend. | Both directions fit.
+0 | N | I go hiking every weekend. | Forward fits, reverse explicitly fails. | I only want to date someone who enters running races.
+1 | N | I hike once or twice a year. | Partial forward fit.
+missing | stress | missing | communication | I want someone who checks in after arguments. | I like calm discussions. | I like calm discussions.
+2 | N | I check in after a disagreement to see how we are doing. | Clear relevant behavior.
+? | ? |  | No description.
+? | ? | I have a red bicycle. | No evidence about communication.
+length | stress | long | lifestyle | I want someone who enjoys weekday evening walks. | I like evening walks. | I want someone who likes evening walks.
+2 | N | On weekdays I take a long walk after dinner. | Direct evidence.
+0 | Y | I keep a busy schedule and often meet friends for dinner. On weekends I read cookbooks and go to the market. My kitchen is full of jars with hand written labels, and I keep a notebook of recipes that need another try. I like listening to old radio interviews while washing dishes, especially the ones where the host lets the conversation wander. My friends and I take turns choosing a film, and afterward we usually spend more time talking about the soundtrack than the plot. I am slowly learning to repair clothes with a sewing kit my aunt gave me. I keep spare buttons in a small tin beside the window. I also take care of several houseplants, including a fern that is particularly difficult to keep alive. I dislike weekday evening walks and never take them. | The decisive contradiction is at the end of a description longer than the model limit.
+1 | N | Some weekday evenings I walk after dinner, depending on work. | Conditional fit.
+overlap | stress | agreement | interests | I want someone who likes both jazz and cooking. | I like cooking. | I want someone who likes cooking.
+2 | N | I cook regularly with jazz playing in the kitchen. | Both fit.
+0 | Y | I dislike jazz and never cook. | Both explicitly conflict.
+1 | N | I cook most days but usually put on folk music. | One fit, second unknown.
+few | stress | asymmetry | values | I want someone who values independence. | I need regular time to myself. | I want someone who respects time alone.
+2 | N | I value independent schedules and respect time alone. | Mutual fit.
+0 | N | I value independent schedules for myself. | Reverse preference rejects viewer. | I only date people who spend all their free time with me.
+1 | N | I like some independence but usually spend weekends with a partner. | Partial forward fit.

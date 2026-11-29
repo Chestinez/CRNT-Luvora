@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Luvora Algorithm Laboratory</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/laboratory.css">
+</head>
+<body>
+  <header><div class="brand">Luvora <span>research</span></div><p>Compare the same synthetic matches across scoring methods</p></header>
+  <main class="lab">
+    <a href="/">Back to discovery</a>
+    <a href="/hybrid-v2.html">Hybrid V2 research</a>
+    <a href="/onboarding.html">V3 Profile Onboarding</a>
+    <a href="/discovery-lab.html">Adaptive Discovery Lab</a>
+    <h1>Algorithm laboratory</h1>
+    <p id="status" role="status">Loading experiment…</p>
+    <div class="toolbar lab-controls">
+      <label>Run <select id="run"><option value="latest">Latest</option></select></label>
+      <label>Compare with <select id="compare"><option value="">None</option></select></label>
+      <label>Population seed <select id="seed"></select></label>
+      <label>Challenge <select id="group"></select></label>
+    </div>
+    <section><h2>Challenge ranking</h2><p id="prompt"></p><div id="rankings" class="lab-grid"></div></section>
+    <section><h2>Semantic weight</h2><label>Algorithm B text weight <select id="weight"></select></label>
+      <p id="sweep"></p></section>
+    <section>
+      <h2>Rank as semantic weight changes</h2>
+      <div class="lab-controls">
+        <label>Blend <select id="graph-strategy">
+          <option value="original">Original global cosine</option>
+          <option value="scaled">Scaled global</option>
+          <option value="category">Shared category budget</option>
+          <option value="budget">Budget-matched global</option>
+        </select></label>
+        <label>Semantic weight <input id="graph-weight" type="range" min="0" max="6" value="2" step="1">
+          <output id="graph-weight-value" for="graph-weight">20%</output></label>
+      </div>
+      <p id="graph-status" role="status">Loading the saved weight study…</p>
+      <svg id="rank-graph" viewBox="0 0 640 245" role="img" aria-label="Full-pool reciprocal rank at each semantic weight"></svg>
+      <ul id="graph-legend"></ul>
+    </section>
+    <section><h2>Run measurements</h2><pre id="measurements"></pre></section>
+  </main>
+  <script type="module" src="/laboratory.js"></script>
+</body>
+</html>
