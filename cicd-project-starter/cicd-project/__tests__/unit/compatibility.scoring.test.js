@@ -254,3 +254,54 @@ test('For You changes tied order using learned fit while retaining the questionn
   };
   expect(rankCandidates(candidates, signals).map(({ user_id }) => user_id)).toEqual(['b']);
 });
+
+test('chosen interests boost a matching profile once and preserve its displayed score', () => {
+  const viewer = member();
+  const first = member('b');
+  const second = member('c');
+  second.profile.interests = ['hiking', 'climbing'];
+  const candidates = [first, second].map((candidate) => ({ viewer, candidate }));
+  const rank = (selectedInterests) =>
+    rankCandidates(candidates, [], { selectedInterests }).map(({ user_id, compatibility }) => [
+      user_id,
+      compatibility.score,
+    ]);
+  expect(rank([])).toEqual([
+    ['b', 100],
+    ['c', 100],
+  ]);
+  expect(rank(['hiking', 'climbing'])).toEqual([
+    ['c', 100],
+    ['b', 100],
+  ]);
+  second.assessment.answers['goals-02'] = ['steady'];
+  expect(rank(['hiking', 'climbing'])).toEqual([
+    ['b', 100],
+    ['c', 95],
+  ]);
+});
+
+test('near-tie variety exposes a different interest once without changing the first four or eligibility', () => {
+  const viewer = member();
+  const candidates = 'bcdefghij'.split('').map((id) => {
+    const candidate = member(id);
+    candidate.profile.interests = id < 'g' ? ['hiking', 'coffee'] : ['reading', 'art'];
+    return { viewer, candidate };
+  });
+  const [, , , , , varied, excluded, distant] = candidates;
+  excluded.candidate.assessment.partner_preferences['goals-01'] = {
+    accepted: ['casual'],
+    importance: 3,
+    dealbreaker: true,
+  };
+  distant.candidate.assessment.answers['goals-02'] = ['steady'];
+  distant.candidate.profile.interests = ['cooking'];
+  const ids = (rank) => rank.map(({ user_id }) => user_id).join('');
+  expect(ids(rankCandidates(candidates))).toBe('bcdefgji');
+  const learning = [{ candidate_id: 'f', forward: true, affinity: 0.4 }];
+  expect(ids(rankCandidates(candidates, learning))).toBe('bcdefgji');
+  expect(ids(rankCandidates(candidates, learning, { variety: true }))).toBe('bcdegfji');
+  varied.candidate.assessment.answers['goals-02'] = ['steady'];
+  candidates.at(-1).candidate.profile.interests = [];
+  expect(ids(rankCandidates(candidates, learning, { variety: true })).slice(0, 5)).toBe('bcdef');
+});

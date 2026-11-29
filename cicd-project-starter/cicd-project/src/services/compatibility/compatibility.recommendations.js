@@ -10,8 +10,7 @@ const {
   profileMatchContext,
 } = require('./compatibility.scoring');
 
-function personalizedOrder(score, directions, signals) {
-  if (!signals) return score;
+function personalizedOrder(score, directions, signals = [], interestBoost) {
   const adjusted = directions.map((base, index) => {
     const affinity = signals[index] ?? 0;
     const available = affinity >= 0 ? 1 - base : base;
@@ -19,17 +18,52 @@ function personalizedOrder(score, directions, signals) {
   });
   // Apply only the learned change, preserving the displayed-score ordering at cold start.
   const change = 100 * (reciprocalFit(...adjusted) - reciprocalFit(...directions));
-  return score + Math.max(-10, Math.min(10, change));
+  return score + Math.max(-10, Math.min(10, change + interestBoost));
 }
 
-function rankCandidates(rows, learning = []) {
+function averageOverlap(tags, recent) {
+  return (
+    recent.reduce((sum, earlier) => {
+      const shared = [...tags].filter((tag) => earlier.has(tag)).length;
+      return sum + shared / (tags.size + earlier.size - shared);
+    }, 0) / recent.length
+  );
+}
+
+function addNearTieVariety(ranked) {
+  // Reserve at most one slot after the four strongest recommendations.
+  const slot = 4;
+  const anchor = ranked[slot];
+  if (!anchor?.interests.size) return;
+  const recent = ranked
+    .slice(0, slot)
+    .map(({ interests }) => interests)
+    .filter((tags) => tags.size);
+  if (recent.length < 2) return;
+  let bestOverlap = averageOverlap(anchor.interests, recent) - 0.2;
+  let winner = slot;
+  for (let index = slot + 1; index < Math.min(10, ranked.length); index++) {
+    const candidate = ranked[index];
+    if (anchor.orderScore - candidate.orderScore > 3) break;
+    if (!candidate.interests.size) continue;
+    const overlap = averageOverlap(candidate.interests, recent);
+    if (overlap <= bestOverlap && (winner === slot || overlap < bestOverlap)) {
+      winner = index;
+      bestOverlap = overlap;
+    }
+  }
+  if (winner !== slot) ranked.splice(slot, 0, ...ranked.splice(winner, 1));
+}
+
+function rankCandidates(rows, learning = [], { selectedInterests = [], variety = false } = {}) {
+  const selected = new Set(selectedInterests);
   const byCandidate = new Map();
   for (const row of learning) {
     const signals = byCandidate.get(row.candidate_id) ?? [];
     signals[row.forward ? 0 : 1] = row.affinity;
     byCandidate.set(row.candidate_id, signals);
   }
-  return rows
+  const ranked = rows
     .flatMap(({ viewer, candidate }) => {
       if (!reciprocalEligibility(viewer, candidate)) return [];
       const { compatibility, directions } = calculatePairFit(
@@ -43,13 +77,17 @@ function rankCandidates(rows, learning = []) {
       );
       // Explicit public field allowlist. Never serialize a database snapshot.
       const p = candidate.profile;
+      const interests = new Set(p.interests ?? []);
+      const topicBoost = [...interests].some((interest) => selected.has(interest)) ? 3 : 0;
       return [
         {
+          interests,
           interestOverlap,
           orderScore: personalizedOrder(
             compatibility.score,
             directions,
             byCandidate.get(p.user_id),
+            topicBoost,
           ),
           profile: {
             is_saved: candidate.is_saved === true,
@@ -77,32 +115,50 @@ function rankCandidates(rows, learning = []) {
         b.orderScore - a.orderScore ||
         b.interestOverlap - a.interestOverlap ||
         a.profile.user_id.localeCompare(b.profile.user_id),
-    )
-    .slice(0, 30)
-    .map(({ profile }) => profile);
+    );
+  if (variety) addNearTieVariety(ranked);
+  return ranked.slice(0, 30).map(({ profile }) => profile);
 }
 
-async function recommendations(userId, personalize = false) {
+async function recommendations(userId, personalize = false, withDeck = false) {
   if (!process.env.DATABASE_URL) throw createError(503, 'Database is not configured.');
   const client = await pool.connect();
   let discard = false;
   try {
-    await client.query('BEGIN READ ONLY');
+    await client.query(withDeck ? 'BEGIN' : 'BEGIN READ ONLY');
     // This connection is backend-only. Never ship DATABASE_URL to a browser.
     await client.query('SET LOCAL ROLE service_role');
     await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [userId]);
     await applyFaceVerificationOverride(client);
     const { rows } = await client.query('SELECT * FROM public.compatibility_candidate_snapshots()');
     let signals = [];
+    let state;
     if (personalize && rows.length) {
-      const result = await client.query('SELECT * FROM public.questionnaire_learning_signals($1)', [
-        rows.map(({ candidate }) => candidate.profile.user_id),
-      ]);
-      signals = result.rows;
+      const feedback = await client.query('SELECT * FROM public.profile_interest_feedback_state()');
+      state = feedback.rows[0];
+      if (state?.enabled) {
+        const result = await client.query(
+          'SELECT * FROM public.questionnaire_learning_signals($1)',
+          [rows.map(({ candidate }) => candidate.profile.user_id)],
+        );
+        signals = result.rows;
+      }
     }
-    const results = rankCandidates(rows, signals);
+    const selectedInterests = state?.interests ?? [];
+    const variety = signals.some(({ affinity }) => affinity !== 0) || selectedInterests.length > 0;
+    const profiles = rankCandidates(rows, signals, { selectedInterests, variety });
+    let deck = null;
+    if (withDeck && state?.enabled && profiles.length) {
+      const issued = await client.query(
+        'SELECT public.issue_profile_recommendation_deck($1, $2) AS deck',
+        [profiles.map(({ user_id }) => user_id), variety],
+      );
+      deck = issued.rows[0].deck;
+    }
     await client.query('COMMIT');
-    return results;
+    return withDeck
+      ? { profiles, feedback: deck ? { deck, interests: selectedInterests } : null }
+      : profiles;
   } catch (error) {
     try {
       await client.query('ROLLBACK');

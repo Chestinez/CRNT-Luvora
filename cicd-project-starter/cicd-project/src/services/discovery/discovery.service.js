@@ -81,6 +81,25 @@ async function manageProfileLearning(viewerId, enabled, reset) {
   }
 }
 
+async function changeInterestFeedback(viewerId, targetId, slug, enabled) {
+  try {
+    await withProfileBrowsing(viewerId, (db) =>
+      model.changeInterestFeedback(db, targetId, slug, enabled),
+    );
+  } catch (error) {
+    if (error.code === 'LV403') throw createError(403, error.message);
+    if (error.code === 'LV404') throw createError(404, error.message);
+    if (error.code === '42883') throw createError(503, 'Interest feedback is unavailable.');
+    throw error;
+  }
+}
+
+function recordRecommendationView(viewerId, deckId, targetId) {
+  return withProfileBrowsing(viewerId, (db) =>
+    model.recordRecommendationView(db, deckId, targetId),
+  );
+}
+
 async function searchProfiles(viewerId, query) {
   const candidates = await withProfileBrowsing(viewerId, async (db) => {
     const { rows } = await model.searchCandidates(db, viewerId, query, 120);
@@ -144,9 +163,9 @@ function listConnections(viewerId) {
   return withViewer(viewerId, async (db) => (await model.listConnections(db, viewerId)).rows[0]);
 }
 
-async function sendConnectionRequest(viewerId, targetId) {
+async function sendConnectionRequest(viewerId, targetId, deckId) {
   const { rows } = await runConnectionChange(viewerId, (db) =>
-    model.sendConnectionRequest(db, viewerId, targetId),
+    model.sendConnectionRequest(db, viewerId, targetId, deckId),
   );
   return rows[0];
 }
@@ -173,6 +192,8 @@ module.exports = {
   getPrimaryPhoto,
   listCompatibleProfiles,
   manageProfileLearning,
+  changeInterestFeedback,
+  recordRecommendationView,
   searchProfiles,
   profileCompatibility,
   listActionProfiles,

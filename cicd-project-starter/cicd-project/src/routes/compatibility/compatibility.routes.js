@@ -53,11 +53,14 @@ router.use((req, res, next) => {
 });
 
 router.get('/recommendations', async (req, res) => {
-  const { mode } = req.query;
+  const { mode, deck } = req.query;
   if (mode !== undefined && mode !== 'for-you') {
     throw createError(400, 'Choose a valid recommendation mode.');
   }
-  res.json(await recommendations(res.locals.viewerId, mode === 'for-you'));
+  if (deck !== undefined && (deck !== '1' || mode !== 'for-you')) {
+    throw createError(400, 'Choose a valid recommendation deck.');
+  }
+  res.json(await recommendations(res.locals.viewerId, mode === 'for-you', deck === '1'));
 });
 
 // Read the question bank.

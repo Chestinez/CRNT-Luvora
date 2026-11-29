@@ -60,6 +60,27 @@ async function manageProfileLearning(req, res) {
   res.json(await discovery.manageProfileLearning(viewerId, enabled, reset));
 }
 
+async function changeInterestFeedback(req, res) {
+  const viewerId = getViewerId(req);
+  const targetId = requireId(req.params.profileId);
+  requireJson(req);
+  const slug = req.body?.interest;
+  if (typeof slug !== 'string' || !/^[a-z][a-z0-9_]{0,47}$/.test(slug)) {
+    throw createError(400, 'Choose an interest from the profile.');
+  }
+  await discovery.changeInterestFeedback(viewerId, targetId, slug, req.method === 'PUT');
+  res.status(204).end();
+}
+
+async function recordRecommendationView(req, res) {
+  const viewerId = getViewerId(req);
+  requireJson(req);
+  const deckId = requireId(req.body?.deckId);
+  const targetId = requireId(req.body?.targetId);
+  await discovery.recordRecommendationView(viewerId, deckId, targetId);
+  res.status(204).end();
+}
+
 async function listSavedProfiles(req, res) {
   res.json(await discovery.listActionProfiles(getViewerId(req), 'saved'));
 }
@@ -110,7 +131,8 @@ async function sendConnectionRequest(req, res) {
   const viewerId = getViewerId(req);
   requireJson(req);
   const targetId = requireId(req.body?.targetId);
-  res.json(await discovery.sendConnectionRequest(viewerId, targetId));
+  const deckId = req.body?.deckId === undefined ? null : requireId(req.body.deckId);
+  res.json(await discovery.sendConnectionRequest(viewerId, targetId, deckId));
 }
 
 async function respondToConnectionRequest(req, res) {
@@ -160,6 +182,8 @@ module.exports = {
   getPrimaryPhoto,
   listCompatibleProfiles,
   manageProfileLearning,
+  changeInterestFeedback,
+  recordRecommendationView,
   searchProfiles,
   profileCompatibility,
   listSavedProfiles,

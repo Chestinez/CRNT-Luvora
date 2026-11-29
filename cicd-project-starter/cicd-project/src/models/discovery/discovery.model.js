@@ -46,6 +46,18 @@ function manageProfileLearning(db, enabled, reset) {
   return db.query('SELECT public.manage_profile_learning($1, $2) AS enabled', [enabled, reset]);
 }
 
+function changeInterestFeedback(db, targetId, slug, enabled) {
+  return db.query('SELECT public.set_profile_interest_feedback($1, $2, $3)', [
+    targetId,
+    slug,
+    enabled,
+  ]);
+}
+
+function recordRecommendationView(db, deckId, targetId) {
+  return db.query('SELECT public.record_profile_recommendation_view($1, $2)', [deckId, targetId]);
+}
+
 const searchableProfile = `p.age_years BETWEEN 18 AND 120
   AND public.can_match_users($1, p.user_id)
   AND NOT EXISTS (
@@ -181,11 +193,14 @@ function listConnections(db, viewerId) {
   );
 }
 
-function sendConnectionRequest(db, viewerId, targetId) {
+function sendConnectionRequest(db, viewerId, targetId, deckId) {
+  const source = deckId
+    ? 'public.send_recommended_match_request($2, $3)'
+    : 'public.send_match_request($2)';
   return db.query(
     `SELECT request.id, CASE WHEN request.sender_id = $1 THEN 'sent' ELSE 'received' END AS direction
-     FROM public.send_match_request($2) AS request`,
-    [viewerId, targetId],
+     FROM ${source} AS request`,
+    deckId ? [viewerId, targetId, deckId] : [viewerId, targetId],
   );
 }
 
@@ -206,6 +221,8 @@ module.exports = {
   listProfiles,
   listCompatibleProfiles,
   manageProfileLearning,
+  changeInterestFeedback,
+  recordRecommendationView,
   searchCandidates,
   listSearchResults,
   profileCompatibility,
