@@ -617,6 +617,11 @@
   background: var(--feed-panel);
 }
 
+#profiles-status-action:not([hidden]) {
+  display: inline-block;
+  margin-block: 0.5rem 1rem;
+}
+
 #profiles-page-status:empty,
 #connections-status:empty {
   display: none;

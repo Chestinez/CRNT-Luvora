@@ -31,6 +31,7 @@ const searchStatus = document.querySelector('#search-status');
 const searchBlocked = document.querySelector('#search-blocked');
 const editProfileSearch = document.querySelector('#edit-profile-search');
 const reloadProfiles = document.querySelector('#reload-profiles');
+const profilesStatusAction = document.querySelector('#profiles-status-action');
 const profileSearch = document.querySelector('#profile-search');
 const profileQuery = document.querySelector('#profile-query');
 const clearProfileQuery = document.querySelector('#clear-profile-query');
@@ -968,6 +969,23 @@ async function readBrowseMode(signal) {
   return 'compatibility';
 }
 
+async function readProfileSetupHint(signal) {
+  try {
+    const response = await fetch('/api/profile-setup/me', { signal });
+    if (response.ok) return window.LuvoraProfileReadiness((await response.json()).profile);
+  } catch {
+    // Keep the empty feed usable if the profile status cannot be loaded.
+  }
+  return null;
+}
+
+function showProfilesAction(action) {
+  profilesStatusAction.hidden = !action?.href;
+  if (!action?.href) return;
+  profilesStatusAction.href = action.href;
+  profilesStatusAction.textContent = action.label;
+}
+
 function syncProfileNavigation() {
   const loading = Boolean(feeds.profiles.request);
   const previous = profileStage.querySelector('[data-step="-1"]');
@@ -1059,6 +1077,7 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
   if (append) setLoading(profilePageStatus, 'Loading more profiles.');
   reloadProfiles.hidden = true;
   retry.hidden = true;
+  showProfilesAction();
   if (!append) {
     profilesLoaded = false;
     profileRows = [];
@@ -1121,18 +1140,25 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
       nextCompatibilityPage = null;
       showProfileAt(0);
       status.hidden = false;
-      status.textContent =
-        response.status === 401
-          ? 'Sign in to view profiles.'
-          : error?.error || 'Could not load profiles.';
+      const needsLogin = response.status === 401;
+      const needsMfa = error?.code === 'MFA_REQUIRED';
+      status.textContent = needsLogin
+        ? 'Sign in to view profiles.'
+        : error?.error || 'Could not load profiles.';
+      if (needsLogin) showProfilesAction({ label: 'Sign in', href: '/login' });
+      if (needsMfa) showProfilesAction({ label: 'Finish signing in', href: '/auth/security.html' });
       profilePageStatus.textContent = '';
-      if (response.status === 403 && !changingConnection && !connectionRead) {
+      if (response.status === 403 && !needsMfa && !changingConnection && !connectionRead) {
         void loadConnections({ quiet: true });
       }
       return;
     }
     if (!response.ok) throw new Error('Profile request failed');
     const result = await response.json();
+    const hint =
+      !append && isCompatibility && !isSearch && !result.profiles.length
+        ? await readProfileSetupHint(request.signal)
+        : null;
     if (request.signal.aborted) return;
     profileRows.push(...(isCompatibility ? result.profiles : result));
     nextCompatibilityPage = isCompatibility && !isSearch ? result.next : null;
@@ -1146,7 +1172,8 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
     status.hidden = Boolean(profileRows.length);
     status.textContent = isSearch
       ? 'No profiles match this interest or description.'
-      : profileView.empty;
+      : hint?.text || profileView.empty;
+    showProfilesAction(hint);
     if (isSearch && result.mode === 'keywords') {
       searchStatus.hidden = false;
       searchStatus.textContent =

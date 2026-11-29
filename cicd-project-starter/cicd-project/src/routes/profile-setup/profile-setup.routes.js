@@ -8,7 +8,14 @@ const columns = `display_name, to_char(date_of_birth, 'YYYY-MM-DD') AS birthday,
   gender, pronouns, bio, zodiac_sign, extract(year FROM age(current_date, date_of_birth))::int AS age,
   to_char(current_date - interval '18 years', 'YYYY-MM-DD') AS latest_birthday,
   to_char(current_date, 'YYYY-MM-DD') AS today, updated_at::text AS revision,
-  region_code, relationship_goal, onboarding_completed_at IS NOT NULL AS onboarding_complete,
+  region_code, relationship_goal, is_discoverable,
+  onboarding_completed_at IS NOT NULL AS onboarding_complete,
+  EXISTS (SELECT 1 FROM public.profile_photos
+      WHERE user_id = p.user_id AND is_primary) AS has_primary_photo,
+  EXISTS (SELECT 1 FROM public.compatibility_assessments
+      WHERE user_id = p.user_id AND core_completed_at IS NOT NULL) AS compatibility_complete,
+  (SELECT status FROM public.face_verifications WHERE user_id = p.user_id
+      ORDER BY submitted_at DESC, id DESC LIMIT 1) AS verification_status,
   ARRAY(SELECT i.slug FROM public.user_interests ui JOIN public.interests i ON i.id = ui.interest_id
       WHERE ui.user_id = p.user_id ORDER BY i.slug) AS interests,
   (SELECT coalesce(json_agg(json_build_object('slug', i.slug, 'label', i.label) ORDER BY i.label, i.slug), '[]')

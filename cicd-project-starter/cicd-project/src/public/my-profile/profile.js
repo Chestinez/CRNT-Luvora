@@ -97,6 +97,16 @@ async function loadProfile() {
       profile.relationship_goal ||
       interests.length
     );
+    const readiness = window.LuvoraProfileReadiness(profile);
+    if (readiness) {
+      el('discovery-readiness-text').textContent = readiness.text;
+      if (readiness.href) {
+        el('discovery-readiness-action').href = readiness.href;
+        el('discovery-readiness-action').textContent = readiness.label;
+        el('discovery-readiness-action').hidden = false;
+      }
+      el('discovery-readiness').hidden = false;
+    }
     el('profile').hidden = false;
     el('status').hidden = true;
     await Promise.all([loadPhoto(), loadPersonality()]);

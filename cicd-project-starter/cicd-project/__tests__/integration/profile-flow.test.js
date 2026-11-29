@@ -52,6 +52,10 @@ test('Browse uses saved profile details after onboarding, opt-in and approval', 
     display_name: 'Profile Member',
     birthday: null,
     onboarding_complete: false,
+    is_discoverable: false,
+    has_primary_photo: false,
+    compatibility_complete: false,
+    verification_status: null,
   });
   expect(read.body.profile.interest_catalog).toContainEqual({ slug: 'hiking', label: 'Hiking' });
   const details = {
@@ -80,14 +84,22 @@ test('Browse uses saved profile details after onboarding, opt-in and approval', 
     [memberId],
   );
   let own = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
-  expect(own.body.profile.onboarding_complete).toBe(false);
+  expect(own.body.profile).toMatchObject({
+    has_primary_photo: true,
+    compatibility_complete: false,
+    onboarding_complete: false,
+  });
   await pool.query(
     `INSERT INTO public.compatibility_assessments (user_id, core_completed_at)
      VALUES ($1, now())`,
     [memberId],
   );
   own = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
-  expect(own.body.profile.onboarding_complete).toBe(true);
+  expect(own.body.profile).toMatchObject({
+    compatibility_complete: true,
+    onboarding_complete: true,
+    is_discoverable: false,
+  });
   await browse().expect(200, []);
   await pool.query('UPDATE public.profiles SET is_discoverable = true WHERE user_id = $1', [
     memberId,
@@ -108,6 +120,10 @@ test('Browse uses saved profile details after onboarding, opt-in and approval', 
   ]);
 
   own = await request(app).get(profilePath).set('Cookie', memberSession).expect(200);
+  expect(own.body.profile).toMatchObject({
+    verification_status: 'approved',
+    is_discoverable: true,
+  });
   const basicsOnly = {
     display_name: 'Updated Name',
     birthday: change.birthday,

@@ -134,11 +134,13 @@ h3 {
   margin-block: 1.7rem 2rem;
 }
 #about,
-#personality {
+#personality,
+#discovery-readiness {
   border-top: 1px solid var(--line, #55445c);
   padding-top: 1.3rem;
 }
-#personality {
+#personality,
+#discovery-readiness {
   margin-top: 1.5rem;
 }
 .personality-result {
