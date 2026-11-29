@@ -1,8 +1,10 @@
 # Signed-in profile demo
 
 The roster contains six fictional profiles with varied compatibility answers.
-Each profile has a portrait and all 15 answers. Three profiles also have a
+Each profile needs a portrait and has all 15 answers. Three profiles also have a
 published MBTI result. The script submits both questionnaires through the app.
+Keep the test portraits in a local folder outside the checkout. Use PNG filenames
+matching the email prefixes in the roster, such as `nisha.png`.
 
 | Account              | MBTI    | Profile interests             |
 | -------------------- | ------- | ----------------------------- |
@@ -19,6 +21,8 @@ published MBTI result. The script submits both questionnaires through the app.
    addresses above in **Authentication → Users**. Use the same dedicated test
    password for those six accounts.
 2. In the app folder, run `npm.cmd start`. The regular app uses `.env.dev`.
+   Upload a primary photo through each account, or set
+   `LUVORA_DEMO_PORTRAITS_DIR` before running the loader.
 3. In a second PowerShell 7 window in the app folder, run:
 
    ```powershell
@@ -94,6 +98,7 @@ database regression suite and accepts loopback database and API URLs.
    SUPABASE_SECRET_KEY=<local secret or service-role key>
    APP_ORIGIN=http://127.0.0.1:3020
    LUVORA_DEMO_PASSWORD=<local test password>
+   LUVORA_DEMO_PORTRAITS_DIR=<absolute path to the six local PNG portraits>
    ```
 
    Use a password of at least 12 characters with uppercase, lowercase, a

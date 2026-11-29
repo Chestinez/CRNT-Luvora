@@ -313,9 +313,8 @@ setup resets and seeds the starter `Person` and `Something` tables there.
 ### Profile setup and demo data
 
 1. Complete [the local Auth setup](AUTH_SETUP.md) against your development
-   Supabase project. Apply the numbered schema migrations, including
-   [the interest catalog](db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql).
-   You can apply the catalog to an existing schema without changing user profiles.
+   Supabase project. Follow the [Discovery upgrade guide](docs/development-discovery-upgrade.md)
+   for the migration order on an existing or fresh database.
 2. Start the app and sign in. Choose **Set up my profile** on the Account page.
    Save your profile details and interests, upload a primary photo, and finish the
    15-question compatibility questionnaire to complete onboarding. The separate
@@ -353,45 +352,11 @@ for individual demo profiles later. This preserves the accounts and their linked
 
 ## CI/CD Pipeline
 
-The CI/CD pipeline runs on every push and pull request to `main`.
-
-### Pipeline Flow
-
-```
-Push / PR to main
-       │
-       ├── lint       (ESLint + Prettier)
-       │
-       └── test       (unit + integration + E2E)
-              │
-              │  ── main push only ──
-              │
-              ├── report   (QA report + artifacts)
-              │
-              └── pages    (publish reports to GitHub Pages)
-```
-
-| Job      | Triggers       | Description                         |
-| -------- | -------------- | ----------------------------------- |
-| `lint`   | All            | ESLint + Prettier check             |
-| `test`   | All            | Unit + integration + E2E            |
-| `report` | Main push only | Generate reports + upload artifacts |
-| `pages`  | Main push only | Deploy reports to GitHub Pages      |
-
-### Required GitHub Secrets
-
-Set these in **Settings → Secrets and variables → Actions**:
-
-| Secret         | Example Value                                                          |
-| -------------- | ---------------------------------------------------------------------- |
-| `DATABASE_URL` | `postgresql://user:password@host/dbname?sslmode=require` |
-| `APP_PORT`     | `3001`                                                                 |
-
-### GitHub Pages Setup
-
-1. Go to **Settings → Pages**
-2. Set **Source** to **GitHub Actions**
-3. Reports will be available at `https://<username>.github.io/<repo>/`
+The **Compatibility checks** workflow runs on pull requests and pushes to
+`main`, `feature/**`, and `feat/**`. It installs dependencies, runs unit tests,
+verifies the development database upgrade and HTTP integration in a disposable
+PostgreSQL service, and runs the app and Auth Playwright suites. The database
+service uses its own test credentials.
 
 ---
 
@@ -405,5 +370,3 @@ After running `npm run report`, the following reports are generated:
 | `reports/eslint-report.html`   | ESLint lint analysis       |
 | `coverage-report/index.html`   | HTML code coverage report  |
 | `playwright-report/index.html` | Playwright E2E test report |
-
-On push to `main`, these reports are automatically published to GitHub Pages.

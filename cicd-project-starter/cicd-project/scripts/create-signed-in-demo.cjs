@@ -3,7 +3,7 @@ const { once } = require('node:events');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { Client } = require('pg');
-const migrations = require('./luvora-migrations.cjs');
+const { developmentBaseline, discoveryUpgrade } = require('./luvora-migrations.cjs');
 const fixtures = require('./signed-in-demo-roster.cjs');
 const { dimensions, questions } = require('../src/public/personality/personality-data');
 const privacyRoute = '/api/auth/privacy';
@@ -26,15 +26,20 @@ async function prepareSchema(db) {
     rows: [schema],
   } = await db.query(
     `SELECT to_regclass('public.profiles') IS NOT NULL AS installed,
-            to_regprocedure('public.profile_onboarding_ready(uuid,text,date,text)') IS NOT NULL AS ready`,
+            to_regclass('public.profile_learning_evidence') IS NOT NULL
+            AND to_regprocedure('public.profile_onboarding_ready(uuid,text,date,text)') IS NOT NULL AS ready`,
   );
   if (schema.installed && !schema.ready) {
-    throw new Error('An incomplete Luvora schema is present. Use a fresh local Supabase project.');
+    throw new Error(
+      'Apply the Discovery upgrade guide first or start with a fresh local Supabase project.',
+    );
   }
-  const refreshFrom = migrations.indexOf(
+  const refreshFrom = discoveryUpgrade.indexOf(
     'db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql',
   );
-  const files = schema.installed ? migrations.slice(refreshFrom) : migrations;
+  const files = schema.installed
+    ? discoveryUpgrade.slice(refreshFrom)
+    : [...developmentBaseline, ...discoveryUpgrade];
   for (const file of files) {
     try {
       await db.query(await readFile(path.resolve(__dirname, '..', file), 'utf8'));
@@ -115,7 +120,16 @@ async function assessment(send, route, payload) {
   ).data.assessment;
 }
 
-async function setupProfile(send, fixture) {
+async function loadPortraits() {
+  const directory = process.env.LUVORA_DEMO_PORTRAITS_DIR;
+  if (!directory) return new Map();
+  const portraits = await Promise.all(
+    fixtures.map(async ({ image }) => [image, await readFile(path.resolve(directory, image))]),
+  );
+  return new Map(portraits);
+}
+
+async function setupProfile(send, fixture, portrait) {
   const setup = '/api/profile-setup/me';
   const { data } = await send(setup);
   await send(`${setup}/basics`, {
@@ -137,7 +151,7 @@ async function setupProfile(send, fixture) {
     await send(photos, {
       method: 'POST',
       statuses: [200, 201],
-      photo: await readFile(path.join(__dirname, 'demo-portraits', fixture.image)),
+      photo: portrait,
     });
   }
   const signedPhoto = (await send(photos)).data.photo;
@@ -208,8 +222,19 @@ async function updateExistingAccounts(origin, password, visibilityOnly) {
     }
     return;
   }
+  const portraits = await loadPortraits();
   for (const { send, fixture } of members) {
-    await setupProfile(send, fixture);
+    if (
+      !portraits.has(fixture.image) &&
+      !(await send('/api/profile-setup/me/photos/primary')).data.photo
+    ) {
+      throw new Error(
+        `Upload a primary photo for ${fixture.email} or set LUVORA_DEMO_PORTRAITS_DIR.`,
+      );
+    }
+  }
+  for (const { send, fixture } of members) {
+    await setupProfile(send, fixture, portraits.get(fixture.image));
     console.log(`${fixture.email} is ready. Verified sign-in, photo, and profile setup.`);
   }
 }
@@ -229,6 +254,9 @@ async function main() {
   }
 
   if (!appOrigin.port) throw new Error('APP_ORIGIN needs a dedicated demo port, such as 3020.');
+  const portraits = await loadPortraits();
+  if (!portraits.size)
+    throw new Error('Set LUVORA_DEMO_PORTRAITS_DIR to the six local demo portraits.');
   const database = localUrl(process.env.DATABASE_URL, 'DATABASE_URL', ['postgresql:', 'postgres:']);
   localUrl(process.env.SUPABASE_URL, 'SUPABASE_URL', ['http:', 'https:']);
   process.env.APP_ORIGIN = appOrigin.origin;
@@ -245,7 +273,7 @@ async function main() {
     const members = [];
     for (const fixture of fixtures) {
       const member = await signIn(appOrigin.origin, fixture, password, true);
-      await setupProfile(member.send, fixture);
+      await setupProfile(member.send, fixture, portraits.get(fixture.image));
       await enableDiscovery(member.send);
       // An approved fixture exercises Discovery eligibility on this local stack.
       await db.query(

@@ -3,12 +3,15 @@ const { randomUUID } = require('node:crypto');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { Client } = require('pg');
-const migrations = require('./luvora-migrations.cjs');
+const { developmentBaseline, discoveryUpgrade } = require('./luvora-migrations.cjs');
 
 const project = path.resolve(__dirname, '..');
 const sqlFiles = [
   '__tests__/sql/supabase-fixture.sql',
-  ...migrations,
+  ...developmentBaseline,
+  '__tests__/sql/development-before-discovery.sql',
+  ...discoveryUpgrade,
+  '__tests__/sql/development-after-discovery.sql',
   '__tests__/sql/profile-learning.sql',
   '__tests__/sql/face-verification-override.sql',
 ];
@@ -28,7 +31,7 @@ async function runSqlFiles(connectionString, database) {
         });
       }
     }
-    console.log('Profile learning and Discovery verification SQL assertions passed.');
+    console.log('Development upgrade, profile learning, and Discovery verification SQL passed.');
   } finally {
     await client.end();
   }
