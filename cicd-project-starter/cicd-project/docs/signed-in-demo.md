@@ -36,6 +36,30 @@ primary photos. This mode uses only the app APIs and leaves face verification
 and Discovery visibility to the normal app rules. No second environment file is
 needed for this mode.
 
+### Test Discovery while face verification is unfinished
+
+Apply [the Discovery override migration](../db_Schema_Change_log/08_dev_discovery/001_face_verification_override.sql)
+once to the development database after the other Luvora migrations. Start the
+app from PowerShell with the temporary override enabled:
+
+```powershell
+$env:LUVORA_DEV_SKIP_FACE_VERIFICATION = '1'
+npm.cmd start
+```
+
+Use the app on this computer. The override binds the app to loopback, is ignored
+in production, and applies only to transactions from this instance. It does not
+write verification records. Each account still needs completed onboarding and
+must turn on Discovery visibility in Settings.
+
+To require approval again, stop the app with Ctrl+C and restart it after
+removing the flag from that PowerShell window:
+
+```powershell
+Remove-Item Env:LUVORA_DEV_SKIP_FACE_VERIFICATION
+npm.cmd start
+```
+
 ## Start the local demo
 
 Use a fresh local Supabase project. This mode uses the same migrations as the

@@ -1,6 +1,7 @@
 const express = require('express');
 const createError = require('http-errors');
 const withViewer = require('../../db/with-viewer');
+const { skipFaceVerification } = require('../../db/dev-face-verification');
 const { getViewerId } = require('../../controllers/viewer');
 
 const router = express.Router();
@@ -16,6 +17,7 @@ const columns = `display_name, to_char(date_of_birth, 'YYYY-MM-DD') AS birthday,
       WHERE user_id = p.user_id AND core_completed_at IS NOT NULL) AS compatibility_complete,
   (SELECT status FROM public.face_verifications WHERE user_id = p.user_id
       ORDER BY submitted_at DESC, id DESC LIMIT 1) AS verification_status,
+  ${skipFaceVerification ? 'public.face_verification_required()' : 'true'} AS verification_required,
   ARRAY(SELECT i.slug FROM public.user_interests ui JOIN public.interests i ON i.id = ui.interest_id
       WHERE ui.user_id = p.user_id ORDER BY i.slug) AS interests,
   (SELECT coalesce(json_agg(json_build_object('slug', i.slug, 'label', i.label) ORDER BY i.label, i.slug), '[]')

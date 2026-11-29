@@ -30,7 +30,7 @@ window.LuvoraProfileReadiness = (profile) => {
       href: '/auth/settings.html#privacy-heading',
     };
   }
-  if (profile.verification_status !== 'approved') {
+  if (profile.verification_required !== false && profile.verification_status !== 'approved') {
     return {
       text:
         profile.verification_status === 'pending'

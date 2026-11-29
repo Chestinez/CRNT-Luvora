@@ -1,5 +1,6 @@
 const createError = require('http-errors');
 const pool = require('./pool');
+const { applyFaceVerificationOverride } = require('./dev-face-verification');
 
 async function withViewer(viewerId, run) {
   if (!process.env.DATABASE_URL) {
@@ -17,6 +18,7 @@ async function withViewer(viewerId, run) {
               set_config('request.jwt.claims', $2, true)`,
       [viewerId, JSON.stringify({ sub: viewerId, role: 'authenticated' })],
     );
+    await applyFaceVerificationOverride(client);
     const result = await run(client);
     await client.query('COMMIT');
     return result;

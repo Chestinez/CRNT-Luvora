@@ -2,6 +2,7 @@
 
 const createError = require('http-errors');
 const pool = require('../../db/pool');
+const { applyFaceVerificationOverride } = require('../../db/dev-face-verification');
 const { calculateCompatibility, reciprocalEligibility } = require('./compatibility.scoring');
 
 function rankCandidates(rows) {
@@ -45,6 +46,7 @@ async function recommendations(userId) {
     // This connection is backend-only. Never ship DATABASE_URL to a browser.
     await client.query('SET LOCAL ROLE service_role');
     await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [userId]);
+    await applyFaceVerificationOverride(client);
     const { rows } = await client.query('SELECT * FROM public.compatibility_candidate_snapshots()');
     const results = rankCandidates(rows);
     await client.query('COMMIT');

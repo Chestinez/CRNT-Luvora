@@ -10,6 +10,7 @@ const sqlFiles = [
   '__tests__/sql/supabase-fixture.sql',
   ...migrations,
   '__tests__/sql/profile-learning.sql',
+  '__tests__/sql/face-verification-override.sql',
 ];
 
 async function runSqlFiles(connectionString, database) {
@@ -27,7 +28,7 @@ async function runSqlFiles(connectionString, database) {
         });
       }
     }
-    console.log('Profile learning SQL assertions passed.');
+    console.log('Profile learning and Discovery verification SQL assertions passed.');
   } finally {
     await client.end();
   }
