@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Profile onboarding · Luvora</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/laboratory.css">
+  <link rel="stylesheet" href="/onboarding.css">
+</head>
+<body>
+<header><div class="brand">Luvora <span>profile lab</span></div><p>Describe yourself in your own words.</p></header>
+<main class="lab onboarding">
+  <a href="/laboratory.html">Back to Algorithm Laboratory</a>
+  <h1>Set up your profile</h1>
+  <p id="notice" role="status"></p>
+  <form id="session-form"><label>Demo persona <select name="persona" required></select></label><button>Open profile</button></form>
+  <div id="profile" hidden>
+    <section aria-labelledby="words-title">
+      <h2 id="words-title">In your own words</h2>
+      <p>Each section is optional. Save a draft, analyze it in the background, or continue with direct entry.</p>
+      <label>Analysis method <select id="analysis-method"><option value="rules">Explicit phrase checks</option><option value="qwen">Local Qwen preview</option></select></label>
+      <div id="sections"></div>
+      <a href="#preferences">Skip to direct entry</a> · <a href="#preview">Continue to matching preview</a>
+    </section>
+    <section aria-labelledby="review-title">
+      <h2 id="review-title">Review suggestions</h2>
+      <div id="suggestions"></div>
+    </section>
+    <section id="preferences" aria-labelledby="preferences-title">
+      <h2 id="preferences-title">Confirmed preferences</h2>
+      <div id="confirmed"></div>
+      <form id="manual-form" class="lab-result">
+        <h3>Add or change a preference</h3>
+        <label for="manual-topic">Topic</label>
+        <select id="manual-topic" name="featureKey" aria-label="Topic" required></select>
+        <label>Applies to <select name="role"><option value="self">Myself</option><option value="desired">My ideal partner</option></select></label>
+        <label for="manual-value">Value</label>
+        <select id="manual-value" name="value" aria-label="Value"><option value="yes">Yes</option><option value="no">No</option><option value="conditional">Conditional</option></select>
+        <label>Strength <select name="strength"><option value="ordinary">Ordinary</option><option value="strong">Strong</option><option value="required">Required (record only)</option></select></label>
+        <label>Condition <input name="condition" maxlength="1200"></label>
+        <button>Save preference</button>
+      </form>
+      <form id="bounds-form" class="lab-result">
+        <h3>Age preference</h3>
+        <label>Minimum age <input type="number" name="min" min="18" max="100" required></label>
+        <label>Maximum age <input type="number" name="max" min="18" max="100" required></label>
+        <label class="check"><input type="checkbox" name="hard"> Enforce as an eligibility rule</label>
+        <button>Save age preference</button>
+      </form>
+    </section>
+    <section id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Matching preview</h2>
+      <p>Explore scores from stated preferences. Category embeddings are optional in this preview.</p>
+      <label>Text evidence <select id="preview-model"><option value="none">Structured only</option><option value="bge">BGE</option><option value="e5">E5</option></select></label>
+      <button id="preview-button" type="button">Refresh matching preview</button>
+      <div id="matches"></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="/onboarding.js"></script>
+</body>
+</html>

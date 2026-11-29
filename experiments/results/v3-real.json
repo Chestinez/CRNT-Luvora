@@ -1,0 +1,172 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "<local-home>\\Documents\\Codex\\2026-11-04\\ok-soo-this-is-my-plan-3\\outputs\\luvora-prototype\\node_modules\\@playwright\\test\\cli.js",
+      "test"
+    ],
+    "configFile": "<local-home>\\Documents\\Codex\\2026-11-04\\ok-soo-this-is-my-plan-3\\outputs\\luvora-prototype\\playwright.config.js",
+    "rootDir": "<local-home>/Documents/Codex/2026-11-04/ok-soo-this-is-my-plan-3/outputs/luvora-prototype/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<local-home>/Documents/Codex/2026-11-04/ok-soo-this-is-my-plan-3/outputs/luvora-prototype/test-results/v3-real",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "<local-home>/Documents/Codex/2026-11-04/ok-soo-this-is-my-plan-3/outputs/luvora-prototype/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/real.spec.js"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<local-home>\\Documents\\Codex\\2026-11-04\\ok-soo-this-is-my-plan-3\\outputs\\luvora-prototype\\test-results\\v3-real",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "<local-home>\\Documents\\Codex\\2026-11-04\\ok-soo-this-is-my-plan-3\\outputs\\luvora-prototype\\tests\\e2e",
+        "snapshotDir": "<local-home>\\Documents\\Codex\\2026-11-04\\ok-soo-this-is-my-plan-3\\outputs\\luvora-prototype\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/real.spec.js",
+        "timeout": 120000,
+        "use": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.18 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "baseURL": "http://127.0.0.1:3198",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report/v3-real",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "experiments/results/v3-real.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "real.spec.js",
+      "file": "real.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "real Qwen suggestion can be corrected and stored with real BGE and E5 vectors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21730,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-06T06:17:45.874Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "http-timings",
+                      "contentType": "application/json",
+                      "body": "W3sicGF0aCI6Ii9hcGkvb25ib2FyZGluZy9wZXJzb25hcyIsIm1ldGhvZCI6IkdFVCIsInN0YXR1cyI6MjAwLCJtcyI6Ni44NzYyMDAwMDAwMDA2MDh9LHsicGF0aCI6Ii9hcGkvb25ib2FyZGluZy9zdGF0ZSIsIm1ldGhvZCI6IkdFVCIsInN0YXR1cyI6NDAxLCJtcyI6My45NDkzMDAwMDAwMDAyMjF9LHsicGF0aCI6Ii9hcGkvb25ib2FyZGluZy9zZXNzaW9uIiwibWV0aG9kIjoiUE9TVCIsInN0YXR1cyI6MjAwLCJtcyI6NzEuNDYyODAwMDAwMDAxMTV9LHsicGF0aCI6Ii9hcGkvb25ib2FyZGluZy9zdGF0ZSIsIm1ldGhvZCI6IkdFVCIsInN0YXR1cyI6MjAwLCJtcyI6NjguNTUwMDAwMDAwMDAxMDl9LHsicGF0aCI6Ii9hcGkvb25ib2FyZGluZy9kZXNjcmlwdGlvbnMvYWJvdXQiLCJtZXRob2QiOiJQVVQiLCJzdGF0dXMiOjIwMCwibXMiOjM0LjM0MjY5OTk5OTk5OTI0fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvc3RhdGUiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjIxLjczMDk5OTk5OTk5OTc2N30seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2Rlc2NyaXB0aW9ucy9hYm91dC9hbmFseXNpcyIsIm1ldGhvZCI6IlBPU1QiLCJzdGF0dXMiOjIwMiwibXMiOjIyLjUyOTIwMDAwMDAwMDg1Nn0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2pvYnMvOmlkIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjo2Ljg3Mzc5OTk5OTk5OTM5Mn0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2Rlc2NyaXB0aW9ucy9leHBlY3RhdGlvbnMiLCJtZXRob2QiOiJQVVQiLCJzdGF0dXMiOjIwMCwibXMiOjMxLjk0NTc5OTk5OTk5OTUwOH0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2pvYnMvOmlkIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjo1Ljc5OTg5OTk5OTk5OTk4fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjQuNjMxNTAwMDAwMDAxMzI0fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjcuMTA2Nzk5OTk5OTk5NTY2fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjcuNTQ1ODk5OTk5OTk5MTY1fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjkuNDA5MTAwMDAwMDAwNzYzfSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjQuMDgwODAwMDAwMDAxNTQ1fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjcuNTg4NDAwMDAwMDAwNTQ3fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjg0LjAyMjEwMDAwMDAwMDE0fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjYuNjAxMTk5OTk5OTk5MTUzfSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjguOTgwMjAwMDAwMDAxNzg3fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjQuOTQ3Njk5OTk5OTk2OTg1fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjMzLjE4OTkwMDAwMDAwMTIyfSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjguMTI4NDk5OTk5OTk4ODk0fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjguMDAxMDAwMDAwMDAwMjA0fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjEwLjUwNzI5OTk5OTk5NzQ4NX0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2pvYnMvOmlkIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjoxMC4xODQzMDAwMDAwMDA4MDN9LHsicGF0aCI6Ii9hcGkvb25ib2FyZGluZy9qb2JzLzppZCIsIm1ldGhvZCI6IkdFVCIsInN0YXR1cyI6MjAwLCJtcyI6NC45OTUxMDAwMDAwMDAwOTN9LHsicGF0aCI6Ii9hcGkvb25ib2FyZGluZy9qb2JzLzppZCIsIm1ldGhvZCI6IkdFVCIsInN0YXR1cyI6MjAwLCJtcyI6MTguNjMxMDk5OTk5OTk4Njk2fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjQuOTExNDk5OTk5OTk4MzQxfSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjQuNzI4ODAwMDAwMDAwNzc0fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjQuOTIzMDAwMDAwMDAyNTAzfSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjUuOTAwMDk5OTk5OTk4OTI5fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjQuNDYxNjAwMDAwMDAyMzYzfSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjUuNTYxNjAwMDAwMDAwOTA4fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjExLjI2MTgwMDAwMDAwMDIyMX0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2pvYnMvOmlkIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjo3LjE3OTU5OTk5OTk5OTQ4Mn0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2pvYnMvOmlkIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjo0LjM0OTMwMDAwMDAwMTY3Nn0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2pvYnMvOmlkIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjo0Ljg2NDYwMDAwMDAwMDc5Mn0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL2pvYnMvOmlkIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjo1LjkyMjM5OTk5OTk5OTQ3fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjMuNTQ0Nzk5OTk5OTk5NjY4fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvam9icy86aWQiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjUuMDA5Nzk5OTk5OTk5ODE0fSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvc3RhdGUiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjMxLjgzMzA5OTk5OTk5OTgzfSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvc3VnZ2VzdGlvbnMvOmlkIiwibWV0aG9kIjoiUEFUQ0giLCJhY3Rpb24iOiJjb3JyZWN0ZWQiLCJzdGF0dXMiOjIwMCwibXMiOjM5LjE0NTQ5OTk5OTk5ODcyfSx7InBhdGgiOiIvYXBpL29uYm9hcmRpbmcvc3RhdGUiLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjE4LjQyOTcwMDAwMDAwMDU5NH0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL3BlcnNvbmFzIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjo1LjUxMjI5OTk5OTk5ODUwNH0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL3N0YXRlIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjo0My4yMzkwOTk5OTk5OTg4N30seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL3N0YXRlIiwibWV0aG9kIjoiR0VUIiwic3RhdHVzIjoyMDAsIm1zIjozNC44NjQxMDAwMDAwMDI1MX0seyJwYXRoIjoiL2FwaS9vbmJvYXJkaW5nL3ByZXZpZXciLCJtZXRob2QiOiJHRVQiLCJzdGF0dXMiOjIwMCwibXMiOjg2LjQ1NjA5OTk5OTk5OTQyfV0="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1fa097cc9e51ab73e65e-6c9e5d1ed64b7616a593",
+          "file": "real.spec.js",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-06T06:17:44.605Z",
+    "duration": 24146.044,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
