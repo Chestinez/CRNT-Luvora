@@ -1,0 +1,123 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "<local-home>\\OneDrive\\Documents\\ChatGPT\\luvora matching algorithm test\\review-scratch-ee815d9bb6\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "playwright.discovery.config.js"
+    ],
+    "configFile": "<local-home>\\OneDrive\\Documents\\ChatGPT\\luvora matching algorithm test\\review-scratch-ee815d9bb6\\playwright.discovery.config.js",
+    "rootDir": "<local-home>/OneDrive/Documents/ChatGPT/luvora matching algorithm test/review-scratch-ee815d9bb6/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<local-home>/OneDrive/Documents/ChatGPT/luvora matching algorithm test/review-scratch-ee815d9bb6/test-results/discovery",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "",
+        "name": "",
+        "testDir": "<local-home>/OneDrive/Documents/ChatGPT/luvora matching algorithm test/review-scratch-ee815d9bb6/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "discovery.spec.js"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<local-home>\\OneDrive\\Documents\\ChatGPT\\luvora matching algorithm test\\review-scratch-ee815d9bb6\\test-results\\discovery",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "",
+        "testDir": "<local-home>\\OneDrive\\Documents\\ChatGPT\\luvora matching algorithm test\\review-scratch-ee815d9bb6\\tests\\e2e",
+        "snapshotDir": "<local-home>\\OneDrive\\Documents\\ChatGPT\\luvora matching algorithm test\\review-scratch-ee815d9bb6\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "discovery.spec.js",
+        "timeout": 45000,
+        "use": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.18 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "baseURL": "http://127.0.0.1:3191",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "launchOptions": {
+            "executablePath": "<local-home>\\Documents\\Codex\\2026-11-04\\ok-soo-this-is-my-plan-3\\outputs\\luvora-prototype\\node_modules\\playwright-core\\.local-browsers\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe"
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "experiments/results/discovery-e2e.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node tests/e2e/discovery-server.js",
+      "url": "http://127.0.0.1:3191/discovery-lab.html",
+      "timeout": 90000
+    }
+  },
+  "suites": [],
+  "errors": [
+    {
+      "message": "Error: Process from config.webServer was not able to start. Exit code: 1",
+      "stack": "Error: Process from config.webServer was not able to start. Exit code: 1"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-11-09T06:04:14.676Z",
+    "duration": 8567.35,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

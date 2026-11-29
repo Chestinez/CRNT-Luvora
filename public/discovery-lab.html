@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discovery Lab · Luvora</title>
+  <link rel="stylesheet" href="/discovery-lab.css">
+  <script type="module" src="/discovery-lab.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/laboratory.html">Matching laboratory</a>
+      <p class="eyebrow">LUVORA RESEARCH · SYNTHETIC DATA</p>
+      <h1>Discovery Lab</h1>
+      <p>Explore how feedback shapes a feed of fictional stories, date ideas, and community posts.</p>
+    </header>
+    <section class="controls" aria-label="Feed settings">
+      <label>Viewer <select id="persona"></select></label>
+      <label>Ranker <select id="model">
+        <option value="P0">P0 · Freshness</option><option value="P1">P1 · Topics</option>
+        <option value="P2">P2 · Embeddings</option><option value="P3">P3 · Hybrid</option>
+        <option value="P4" selected>P4 · Hybrid and diversity</option>
+      </select></label>
+      <button id="refresh">Refresh feed</button>
+      <label class="check"><input type="checkbox" id="personalise" checked> Personalise content</label>
+    </section>
+    <p id="status" role="status"></p>
+    <div class="columns">
+      <section aria-labelledby="feed-title">
+        <h2 id="feed-title">For you</h2><p id="measurements"></p>
+        <div id="feed"></div><button id="next" hidden>Load more</button>
+      </section>
+      <aside>
+        <section class="panel" aria-labelledby="topics-title">
+          <h2 id="topics-title">Learned interests</h2>
+          <p id="last-update"></p><div id="interests"></div>
+          <label>Content topic <select id="topic"></select></label>
+          <div class="actions">
+            <button id="follow">Follow topic</button><button id="less">Show less</button>
+            <button id="reset">Reset learned interests</button>
+          </div>
+          <details><summary>Recent feedback</summary><ol id="history"></ol></details>
+        </section>
+        <section class="panel" aria-labelledby="comparison-title">
+          <h2 id="comparison-title">Ranking comparison</h2>
+          <p>Top five from the same eligible pool. Rank change is relative to P0.</p>
+          <div id="comparison"></div>
+        </section>
+        <section class="panel">
+          <h2>Held-out experiment</h2>
+          <p id="experiment"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,4707 @@
+{
+  "model": {
+    "status": "available",
+    "model": "Xenova/bge-small-en-v1.5",
+    "version": "ea104dacec62c0de699686887e3f920caeb4f3e3:q8:512:document-v1",
+    "inferenceMs": 596.5762,
+    "loadMs": 925.0222000000001
+  },
+  "corpusSize": 48,
+  "fixedNow": "2026-11-06T12:00:00.000Z",
+  "splitSize": 16,
+  "summary": {
+    "P0": {
+      "ndcg5": 0.1437220136115735,
+      "ndcg10": 0.2940466397088346,
+      "precision5": 0.19999999999999998,
+      "recall5": 0.25,
+      "pairwise": 0.40934065934065933,
+      "topicCoverage5": 5,
+      "novelTopicRate5": 0.8666666666666667,
+      "repeatRate5": 0,
+      "intraListCosine5": 0.5196833112238344,
+      "rankMsP50": 0.10289999999991374,
+      "rankMsP95": 0.16631111111099825
+    },
+    "P1": {
+      "ndcg5": 0.9511432155891405,
+      "ndcg10": 0.965880317579152,
+      "precision5": 0.5428571428571428,
+      "recall5": 0.6785714285714286,
+      "pairwise": 0.8021978021978022,
+      "topicCoverage5": 4,
+      "novelTopicRate5": 0.6000000000000001,
+      "repeatRate5": 0.044444444444444446,
+      "intraListCosine5": 0.5068361581808375,
+      "rankMsP50": 0.026699999999891588,
+      "rankMsP95": 0.04957777777761092
+    },
+    "P2": {
+      "ndcg5": 0.455949285015468,
+      "ndcg10": 0.5166856108661729,
+      "precision5": 0.4285714285714285,
+      "recall5": 0.5357142857142857,
+      "pairwise": 0.6378205128205128,
+      "topicCoverage5": 4.888888888888889,
+      "novelTopicRate5": 0.7555555555555554,
+      "repeatRate5": 0.022222222222222223,
+      "intraListCosine5": 0.533059661159695,
+      "rankMsP50": 1.0907999999999953,
+      "rankMsP95": 1.6465111111111683
+    },
+    "P3": {
+      "ndcg5": 0.9299417496988129,
+      "ndcg10": 0.9559719946140418,
+      "precision5": 0.5142857142857142,
+      "recall5": 0.6428571428571429,
+      "pairwise": 0.8186813186813188,
+      "topicCoverage5": 4.111111111111111,
+      "novelTopicRate5": 0.6222222222222222,
+      "repeatRate5": 0.044444444444444446,
+      "intraListCosine5": 0.5134708256709538,
+      "rankMsP50": 2.118855555555557,
+      "rankMsP95": 2.8582444444445576
+    },
+    "P4": {
+      "ndcg5": 0.7801661318134595,
+      "ndcg10": 0.8714977670415305,
+      "precision5": 0.42857142857142855,
+      "recall5": 0.5357142857142857,
+      "pairwise": 0.7458791208791208,
+      "topicCoverage5": 4.444444444444445,
+      "novelTopicRate5": 0.6888888888888888,
+      "repeatRate5": 0.022222222222222223,
+      "intraListCosine5": 0.5142356712391812,
+      "rankMsP50": 2.380988888888927,
+      "rankMsP95": 2.977966666666463
+    }
+  },
+  "adaptation": [
+    {
+      "step": 0,
+      "gaming": {
+        "short": 0.04515311689983255,
+        "long": 1.880401940437252,
+        "positive": 2,
+        "negative": 0,
+        "affinity": 0.22523434484977098
+      },
+      "outdoorsTop5": 0
+    },
+    {
+      "step": 1,
+      "gaming": {
+        "short": 0.04515311689983255,
+        "long": 1.880401940437252,
+        "positive": 2,
+        "negative": 0,
+        "affinity": 0.22523434484977098
+      },
+      "outdoors": {
+        "short": 0.6597539553864471,
+        "long": 0.9548416039104165,
+        "positive": 1,
+        "negative": 0,
+        "affinity": 0.24899854448377484
+      },
+      "outdoorsTop5": 2
+    },
+    {
+      "step": 2,
+      "gaming": {
+        "short": 0.04515311689983255,
+        "long": 1.880401940437252,
+        "positive": 2,
+        "negative": 0,
+        "affinity": 0.22523434484977098
+      },
+      "outdoors": {
+        "short": 1.417612238641646,
+        "long": 1.9245047485571345,
+        "positive": 2,
+        "negative": 0,
+        "affinity": 0.4866603305935572
+      },
+      "outdoorsTop5": 2
+    },
+    {
+      "step": 3,
+      "gaming": {
+        "short": 0.04515311689983255,
+        "long": 1.880401940437252,
+        "positive": 2,
+        "negative": 0,
+        "affinity": 0.22523434484977098
+      },
+      "outdoors": {
+        "short": 2.28816280193777,
+        "long": 2.909219501491566,
+        "positive": 3,
+        "negative": 0,
+        "affinity": 0.6832463183490964
+      },
+      "outdoorsTop5": 2
+    },
+    {
+      "step": 4,
+      "gaming": {
+        "short": 0.04515311689983255,
+        "long": 1.880401940437252,
+        "positive": 2,
+        "negative": 0,
+        "affinity": 0.22523434484977098
+      },
+      "outdoors": {
+        "short": 3.28816280193777,
+        "long": 3.909219501491566,
+        "positive": 4,
+        "negative": 0,
+        "affinity": 0.8237942095283772
+      },
+      "outdoorsTop5": 2
+    }
+  ],
+  "splits": {
+    "validation": {
+      "stable": {
+        "P0": {
+          "ndcg5": 0.03488054677206807,
+          "ndcg10": 0.2368253903510767,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.4230769230769231,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.28039999999964493,
+          "rankMsP95": 2.7952000000000226,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9534736558388129,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7692307692307693,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.526810580981196,
+          "rankMsP50": 0.07169999999996435,
+          "rankMsP95": 0.34639999999990323,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000102",
+              "title": "The arcade rematch",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.2834654253028414,
+          "ndcg10": 0.47619445653585535,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.5192307692307693,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5509615101259484,
+          "rankMsP50": 1.4221999999999753,
+          "rankMsP95": 2.4203999999999724,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000173",
+              "title": "We took separate classes",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9516210996420823,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7307692307692307,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.526810580981196,
+          "rankMsP50": 2.7148999999999432,
+          "rankMsP95": 15.74770000000035,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000102",
+              "title": "The arcade rematch",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.598262106472065,
+          "ndcg10": 0.8002069500510736,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6730769230769231,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5046502065833594,
+          "rankMsP50": 3.568300000000363,
+          "rankMsP95": 8.955500000000029,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        }
+      },
+      "shifted": {
+        "P0": {
+          "ndcg5": 0,
+          "ndcg10": 0.20769603430077996,
+          "precision5": 0,
+          "recall5": 0,
+          "pairwise": 0.2692307692307692,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.15390000000024884,
+          "rankMsP95": 2.720100000000002,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.996450709094314,
+          "ndcg10": 0.996450709094314,
+          "precision5": 0.8,
+          "recall5": 1,
+          "pairwise": 0.9807692307692307,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 0.2,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.4975733628569383,
+          "rankMsP50": 0.06769999999960419,
+          "rankMsP95": 0.10359999999991487,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000112",
+              "title": "We started with the flat route",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000113",
+              "title": "A map with two routes home",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000102",
+              "title": "The arcade rematch",
+              "topics": [
+                "gaming"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0,
+          "ndcg10": 0.20322722686086525,
+          "precision5": 0,
+          "recall5": 0,
+          "pairwise": 0.3076923076923077,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.4947864919481938,
+          "rankMsP50": 1.29950000000008,
+          "rankMsP95": 5.189600000000155,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9651194532279319,
+          "ndcg10": 0.9921161603996311,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.9423076923076923,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.4,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.486591937177423,
+          "rankMsP50": 4.069500000000062,
+          "rankMsP95": 5.824399999999969,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000112",
+              "title": "We started with the flat route",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000113",
+              "title": "A map with two routes home",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.8621937554194022,
+          "ndcg10": 0.8621937554194022,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8269230769230769,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.4,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.486591937177423,
+          "rankMsP50": 4.003999999999905,
+          "rankMsP95": 5.676500000000033,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000112",
+              "title": "We started with the flat route",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000113",
+              "title": "A map with two routes home",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        }
+      },
+      "mixed": {
+        "P0": {
+          "ndcg5": 0.44149241373678083,
+          "ndcg10": 0.554337555085716,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6666666666666666,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.0990999999999076,
+          "rankMsP95": 0.46450000000004366,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "precision5": 0.8,
+          "recall5": 1,
+          "pairwise": 1,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 0.2,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.559878073270709,
+          "rankMsP50": 0.037400000000161526,
+          "rankMsP95": 0.24080000000003565,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000132",
+              "title": "Tasting as we went",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.75369761125927,
+          "ndcg10": 0.8712137160156972,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8541666666666666,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.4,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.6095298848802235,
+          "rankMsP50": 1.209100000000035,
+          "rankMsP95": 1.8566000000000713,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000162",
+              "title": "Helping on interview day",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "precision5": 0.8,
+          "recall5": 1,
+          "pairwise": 1,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 0.2,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.559878073270709,
+          "rankMsP50": 4.208999999999833,
+          "rankMsP95": 8.383700000000317,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000132",
+              "title": "Tasting as we went",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.8048099750039491,
+          "ndcg10": 0.9349366583346497,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.9166666666666666,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.4,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5360910049835639,
+          "rankMsP50": 3.7224999999998545,
+          "rankMsP95": 4.441100000000006,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        }
+      },
+      "negative": {
+        "P0": {
+          "ndcg5": 0.35769354186470026,
+          "ndcg10": 0.5485700169009836,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.5384615384615384,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.10429999999996653,
+          "rankMsP95": 0.20230000000037762,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9516210996420823,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.75,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5360910049835639,
+          "rankMsP50": 0.027700000000095315,
+          "rankMsP95": 0.03580000000010841,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.8852768226805924,
+          "ndcg10": 0.9086882180898187,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8461538461538461,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.6066103539446073,
+          "rankMsP50": 2.979899999999816,
+          "rankMsP95": 6.043700000000172,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000162",
+              "title": "Helping on interview day",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9534736558388129,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7884615384615384,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5360910049835639,
+          "rankMsP50": 3.871399999999994,
+          "rankMsP95": 4.303699999999935,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9534736558388129,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7884615384615384,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5360910049835639,
+          "rankMsP50": 3.7814000000003034,
+          "rankMsP95": 7.317600000000311,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        }
+      },
+      "cold": {
+        "P0": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.11089999999967404,
+          "rankMsP95": 0.16220000000021173,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.03540000000020882,
+          "rankMsP95": 0.11220000000002983,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.0261000000000422,
+          "rankMsP95": 0.044100000000071304,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.02790000000004511,
+          "rankMsP95": 0.03429999999980282,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.12069999999994252,
+          "rankMsP95": 0.1453999999998814,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        }
+      },
+      "contradictory": {
+        "P0": {
+          "ndcg5": 0,
+          "ndcg10": 0.20769603430077996,
+          "precision5": 0,
+          "recall5": 0,
+          "pairwise": 0.2692307692307692,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.10629999999991924,
+          "rankMsP95": 0.1734999999998763,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.8503962759085243,
+          "ndcg10": 0.8738076713177506,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6153846153846154,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5013831927137495,
+          "rankMsP50": 0.025599999999940337,
+          "rankMsP95": 0.09070000000019718,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000112",
+              "title": "We started with the flat route",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000113",
+              "title": "A map with two routes home",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.03488054677206807,
+          "ndcg10": 0.2137273177044182,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.38461538461538464,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5535502078510481,
+          "rankMsP50": 2.347099999999955,
+          "rankMsP95": 3.7794000000003507,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.5770123329293751,
+          "ndcg10": 0.6040090401010744,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6153846153846154,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5013831927137495,
+          "rankMsP50": 4.576100000000224,
+          "rankMsP95": 5.361699999999928,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000112",
+              "title": "We started with the flat route",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000113",
+              "title": "A map with two routes home",
+              "topics": [
+                "outdoors"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.35769354186470026,
+          "ndcg10": 0.5572059967327359,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.5384615384615384,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5103263176751072,
+          "rankMsP50": 4.63530000000037,
+          "rankMsP95": 5.370899999999892,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000112",
+              "title": "We started with the flat route",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        }
+      },
+      "repeat": {
+        "P0": {
+          "ndcg5": 0.051099077409242896,
+          "ndcg10": 0.25335724375081936,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.4423076923076923,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49293806742281865,
+          "rankMsP50": 0.16180000000031214,
+          "rankMsP95": 0.38160000000016225,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000103",
+              "title": "A quest for two beginners",
+              "topics": [
+                "gaming"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9595049392424512,
+          "ndcg10": 0.9595049392424512,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8461538461538461,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0.4,
+          "intraListCosine5": 0.523177093146489,
+          "rankMsP50": 0.0545999999999367,
+          "rankMsP95": 0.10689999999976862,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000132",
+              "title": "Tasting as we went",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.08597962418131097,
+          "ndcg10": 0.27495657438320525,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.5576923076923077,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.6413195159560899,
+          "rankMsP50": 0.8940000000002328,
+          "rankMsP95": 1.6236000000003514,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000173",
+              "title": "We took separate classes",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000162",
+              "title": "Helping on interview day",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.851589738767708,
+          "ndcg10": 0.8771392774723296,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8653846153846154,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0.4,
+          "intraListCosine5": 0.5583450697881388,
+          "rankMsP50": 2.3436000000001513,
+          "rankMsP95": 2.7383999999997286,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000132",
+              "title": "Tasting as we went",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000173",
+              "title": "We took separate classes",
+              "topics": [
+                "independent_interests"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.6074259113632317,
+          "ndcg10": 0.7780891028628375,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7115384615384616,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0.2,
+          "intraListCosine5": 0.5631927297517328,
+          "rankMsP50": 2.367000000000189,
+          "rankMsP95": 3.1122999999997774,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000162",
+              "title": "Helping on interview day",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        }
+      },
+      "reset": {
+        "P0": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.06739999999990687,
+          "rankMsP95": 0.5306000000000495,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.014599999999973079,
+          "rankMsP95": 0.02109999999993306,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.014799999999922875,
+          "rankMsP95": 0.03000000000020009,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.015199999999822467,
+          "rankMsP95": 0.03819999999996071,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.12160000000039872,
+          "rankMsP95": 0.16689999999971405,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        }
+      },
+      "longTail": {
+        "P0": {
+          "ndcg5": 0.051099077409242896,
+          "ndcg10": 0.2634874230203635,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.5,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.49478649194819385,
+          "rankMsP50": 0.055900000000292493,
+          "rankMsP95": 0.1406000000001768,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000142",
+              "title": "A quiet museum morning",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000153",
+              "title": "Small town with no itinerary",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9595049392424512,
+          "ndcg10": 0.9595049392424512,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8461538461538461,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5889629995906713,
+          "rankMsP50": 0.015000000000327418,
+          "rankMsP95": 0.03410000000030777,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000162",
+              "title": "Helping on interview day",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000163",
+              "title": "Offering help that was welcome",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.08597962418131097,
+          "ndcg10": 0.2879244677603196,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6538461538461539,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5787761198859922,
+          "rankMsP50": 1.1570000000001528,
+          "rankMsP95": 2.3544999999999163,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000123",
+              "title": "How we repaired a difficult evening",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000173",
+              "title": "We took separate classes",
+              "topics": [
+                "independent_interests"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9595049392424512,
+          "ndcg10": 0.9865016464141505,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.9230769230769231,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5889629995906713,
+          "rankMsP50": 2.4526999999998225,
+          "rankMsP95": 3.4886999999998807,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000162",
+              "title": "Helping on interview day",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000163",
+              "title": "Offering help that was welcome",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.8852768226805924,
+          "ndcg10": 0.9086882180898187,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8461538461538461,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5889629995906713,
+          "rankMsP50": 2.4692000000000007,
+          "rankMsP95": 2.9021999999999935,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000162",
+              "title": "Helping on interview day",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000172",
+              "title": "Making time for a solo project",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000163",
+              "title": "Offering help that was welcome",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000122",
+              "title": "One question before advice",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000133",
+              "title": "An evening of homemade pizzas",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "held-out": {
+      "stable": {
+        "P0": {
+          "ndcg5": 0.29526290481371936,
+          "ndcg10": 0.3186743002229457,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.5769230769230769,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.11940000000004147,
+          "rankMsP95": 0.2005000000003747,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9595049392424512,
+          "ndcg10": 0.9595049392424512,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8461538461538461,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.48703667217700247,
+          "rankMsP50": 0.023799999999937427,
+          "rankMsP95": 0.05150000000003274,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000104",
+              "title": "A different kind of weekend raid",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.6180299280149257,
+          "ndcg10": 0.645026635186625,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7307692307692307,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.531200982411786,
+          "rankMsP50": 1.2232000000003609,
+          "rankMsP95": 1.7166000000001986,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000175",
+              "title": "A gallery opening and a dance recital",
+              "topics": [
+                "independent_interests"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9595049392424512,
+          "ndcg10": 0.9829163346516776,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8653846153846154,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.48703667217700247,
+          "rankMsP50": 2.3609999999998763,
+          "rankMsP95": 2.871399999999994,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000104",
+              "title": "A different kind of weekend raid",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.8852768226805924,
+          "ndcg10": 0.9086882180898187,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8461538461538461,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.48703667217700247,
+          "rankMsP50": 2.4164999999998145,
+          "rankMsP95": 3.1240999999999985,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000104",
+              "title": "A different kind of weekend raid",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        }
+      },
+      "shifted": {
+        "P0": {
+          "ndcg5": 0.03488054677206807,
+          "ndcg10": 0.22385749697396234,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.40384615384615385,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.09139999999979409,
+          "rankMsP95": 0.1481999999996333,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "precision5": 0.8,
+          "recall5": 1,
+          "pairwise": 1,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 0.2,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.4715952651213738,
+          "rankMsP50": 0.014200000000073487,
+          "rankMsP95": 0.019699999999829743,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000115",
+              "title": "Birdwatching with borrowed binoculars",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000104",
+              "title": "A different kind of weekend raid",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.3183459720749095,
+          "ndcg10": 0.4890091635745153,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6538461538461539,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.545327352440977,
+          "rankMsP50": 1.1503999999999905,
+          "rankMsP95": 1.6031000000002678,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9651194532279319,
+          "ndcg10": 0.9939687165963618,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.9615384615384616,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.4,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5012389033076404,
+          "rankMsP50": 2.933899999999994,
+          "rankMsP95": 3.6797999999998865,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000115",
+              "title": "Birdwatching with borrowed binoculars",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.9014953533177672,
+          "ndcg10": 0.9249067487269935,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.8653846153846154,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.4,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5012389033076405,
+          "rankMsP50": 3.583900000000085,
+          "rankMsP95": 4.262400000000071,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000115",
+              "title": "Birdwatching with borrowed binoculars",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        }
+      },
+      "mixed": {
+        "P0": {
+          "ndcg5": 0.3903800499921017,
+          "ndcg10": 0.6310473491188939,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.5,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.11400000000003274,
+          "rankMsP95": 0.1418999999996231,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "precision5": 0.8,
+          "recall5": 1,
+          "pairwise": 1,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 0.2,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5052938720102607,
+          "rankMsP50": 0.034099999999853026,
+          "rankMsP95": 0.13519999999971333,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000134",
+              "title": "We finally made breakfast together",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000124",
+              "title": "An apology with a next step",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.7877020569606369,
+          "ndcg10": 0.7877020569606369,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.7916666666666666,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.4,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5288709321940551,
+          "rankMsP50": 1.2148999999999432,
+          "rankMsP95": 1.8386999999997897,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000134",
+              "title": "We finally made breakfast together",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "precision5": 0.8,
+          "recall5": 1,
+          "pairwise": 1,
+          "topicCoverage5": 3,
+          "novelTopicRate5": 0.2,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5052938720102607,
+          "rankMsP50": 2.8767000000002554,
+          "rankMsP95": 4.102499999999964,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000134",
+              "title": "We finally made breakfast together",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000124",
+              "title": "An apology with a next step",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.8048099750039491,
+          "ndcg10": 0.9223260797603763,
+          "precision5": 0.6,
+          "recall5": 0.75,
+          "pairwise": 0.875,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.4,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5067595140546953,
+          "rankMsP50": 3.5700999999999112,
+          "rankMsP95": 4.176099999999678,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000134",
+              "title": "We finally made breakfast together",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        }
+      },
+      "negative": {
+        "P0": {
+          "ndcg5": 0.031331255866382135,
+          "ndcg10": 0.21017802679873226,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.34615384615384615,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.10469999999986612,
+          "rankMsP95": 0.12989999999990687,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9534736558388129,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7884615384615384,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5083838048286129,
+          "rankMsP50": 0.030699999999797,
+          "rankMsP95": 0.04329999999981737,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000124",
+              "title": "An apology with a next step",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.598262106472065,
+          "ndcg10": 0.825756488755695,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7884615384615384,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5500818902164655,
+          "rankMsP50": 2.3091000000003987,
+          "rankMsP95": 2.7766999999998916,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9750324950513087,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.8076923076923077,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5083838048286129,
+          "rankMsP50": 3.164600000000064,
+          "rankMsP95": 3.7836999999999534,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000124",
+              "title": "An apology with a next step",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.8110946780101593,
+          "ndcg10": 0.8615027805910849,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7692307692307693,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.508383804828613,
+          "rankMsP50": 3.547900000000027,
+          "rankMsP95": 4.0925000000002,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000124",
+              "title": "An apology with a next step",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        }
+      },
+      "cold": {
+        "P0": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.10080000000016298,
+          "rankMsP95": 0.16609999999991487,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.03249999999979991,
+          "rankMsP95": 0.0464999999999236,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.033400000000256114,
+          "rankMsP95": 0.04820000000017899,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.02819999999974243,
+          "rankMsP95": 0.03679999999985739,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.11130000000002838,
+          "rankMsP95": 0.16840000000001965,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        }
+      },
+      "contradictory": {
+        "P0": {
+          "ndcg5": 0.03488054677206807,
+          "ndcg10": 0.22385749697396234,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.40384615384615385,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.08829999999989013,
+          "rankMsP95": 0.1230000000000473,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9501739311750046,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6730769230769231,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5291948212555173,
+          "rankMsP50": 0.025200000000040745,
+          "rankMsP95": 0.03249999999979991,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000115",
+              "title": "Birdwatching with borrowed binoculars",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.3003089125797725,
+          "ndcg10": 0.3003089125797725,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.5,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5248141708089322,
+          "rankMsP50": 2.4782000000000153,
+          "rankMsP95": 2.988800000000083,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.8110946780101593,
+          "ndcg10": 0.8380913851818586,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6538461538461539,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5291948212555173,
+          "rankMsP50": 5.060099999999693,
+          "rankMsP95": 5.6119000000003325,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000115",
+              "title": "Birdwatching with borrowed binoculars",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.5669308506056828,
+          "ndcg10": 0.7664433054737184,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.5576923076923077,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5424796155538651,
+          "rankMsP50": 5.0309000000002015,
+          "rankMsP95": 6.0615999999999985,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        }
+      },
+      "repeat": {
+        "P0": {
+          "ndcg5": 0,
+          "ndcg10": 0.20584347810404932,
+          "precision5": 0,
+          "recall5": 0,
+          "pairwise": 0.25,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5348823947430381,
+          "rankMsP50": 0.11299999999982901,
+          "rankMsP95": 0.2988000000000284,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000175",
+              "title": "A gallery opening and a dance recital",
+              "topics": [
+                "independent_interests"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9490048483988982,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6538461538461539,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0.4,
+          "intraListCosine5": 0.4955818827878901,
+          "rankMsP50": 0.027399999999943248,
+          "rankMsP95": 0.03449999999975262,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000134",
+              "title": "We finally made breakfast together",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.254199337836743,
+          "ndcg10": 0.254199337836743,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.5192307692307693,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0.2,
+          "intraListCosine5": 0.531592880580706,
+          "rankMsP50": 0.6834999999996398,
+          "rankMsP95": 1.2845000000002074,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9516210996420823,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7307692307692307,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0.4,
+          "intraListCosine5": 0.5256502520126706,
+          "rankMsP50": 1.1083000000003267,
+          "rankMsP95": 1.862500000000182,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000134",
+              "title": "We finally made breakfast together",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.5669308506056828,
+          "ndcg10": 0.7664433054737184,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.5961538461538461,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0.2,
+          "intraListCosine5": 0.517783425783934,
+          "rankMsP50": 1.524000000000342,
+          "rankMsP95": 1.9946999999997388,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            }
+          ]
+        }
+      },
+      "reset": {
+        "P0": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.08889999999973952,
+          "rankMsP95": 0.1352999999999156,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.024999999999636202,
+          "rankMsP95": 0.04749999999967258,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.02599999999983993,
+          "rankMsP95": 0.33579999999983556,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.030200000000149885,
+          "rankMsP95": 0.04620000000068103,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": null,
+          "ndcg10": null,
+          "precision5": null,
+          "recall5": null,
+          "pairwise": null,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 1,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.12259999999969295,
+          "rankMsP95": 0.24419999999918218,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        }
+      },
+      "longTail": {
+        "P0": {
+          "ndcg5": 0.21931879106467495,
+          "ndcg10": 0.2448683297692964,
+          "precision5": 0.2,
+          "recall5": 0.25,
+          "pairwise": 0.38461538461538464,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5177834257839339,
+          "rankMsP50": 0.10559999999986758,
+          "rankMsP95": 0.15309999999954016,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000105",
+              "title": "Making a console night welcoming",
+              "topics": [
+                "gaming"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9490048483988982,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.6538461538461539,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5288722538790125,
+          "rankMsP50": 0.027399999999943248,
+          "rankMsP95": 0.035499999999956344,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000165",
+              "title": "Showing up for a nervous friend",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "ndcg5": 0.31479668116922355,
+          "ndcg10": 0.31479668116922355,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.4807692307692308,
+          "topicCoverage5": 5,
+          "novelTopicRate5": 0.8,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5500818902164655,
+          "rankMsP50": 0.6984999999995125,
+          "rankMsP95": 2.2262000000000626,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000114",
+              "title": "A slow climb before breakfast",
+              "topics": [
+                "outdoors"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000125",
+              "title": "Making room for a hard conversation",
+              "topics": [
+                "communication"
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9501739311750046,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7115384615384616,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5288722538790125,
+          "rankMsP50": 1.5066999999999098,
+          "rankMsP95": 3.729400000000169,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000165",
+              "title": "Showing up for a nervous friend",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "ndcg5": 0.9246243924703831,
+          "ndcg10": 0.9501739311750046,
+          "precision5": 0.4,
+          "recall5": 0.5,
+          "pairwise": 0.7115384615384616,
+          "topicCoverage5": 4,
+          "novelTopicRate5": 0.6,
+          "repeatRate5": 0,
+          "intraListCosine5": 0.5288722538790125,
+          "rankMsP50": 1.5217000000002372,
+          "rankMsP95": 2.6776999999992768,
+          "top5": [
+            {
+              "id": "d1500000-0000-4000-8000-000000000164",
+              "title": "The first evening after bad news",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000165",
+              "title": "Showing up for a nervous friend",
+              "topics": [
+                "mutual_support"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000135",
+              "title": "A budget trip through the spice aisle",
+              "topics": [
+                "cooking"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000144",
+              "title": "A cinema date for introverts",
+              "topics": [
+                "quality_time"
+              ]
+            },
+            {
+              "id": "d1500000-0000-4000-8000-000000000155",
+              "title": "Packing for an overnight ferry",
+              "topics": [
+                "travel"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "rssMiB": 113.59375
+}
