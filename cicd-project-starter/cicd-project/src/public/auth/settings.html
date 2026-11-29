@@ -11,6 +11,7 @@
     <script src="/auth/settings.js" defer></script>
     <script src="/auth/privacy.js" defer></script>
     <script src="/auth/preferences.js" defer></script>
+    <script src="/auth/recommendation-settings.js" defer></script>
     <link rel="stylesheet" href="/theme.css" />
     <script src="/theme.js"></script>
   </head>
@@ -192,6 +193,41 @@
               Reload preferences
             </button>
             <p id="preferences-status" role="status" aria-live="polite"></p>
+          </section>
+          <section class="settings-section" aria-labelledby="recommendation-heading">
+            <h2 id="recommendation-heading">Recommendation settings</h2>
+            <p id="recommendation-help">
+              Use your Likes and connection requests to personalize the order in Discovery. Turning
+              this off also clears your learned preferences.
+            </p>
+            <fieldset id="recommendation-fields" disabled>
+              <legend class="sr-only">Personalization</legend>
+              <label>
+                <input
+                  id="personalize-for-you"
+                  type="checkbox"
+                  aria-describedby="recommendation-help"
+                />
+                Personalize For You
+              </label>
+              <button
+                id="reset-learned-preferences"
+                class="secondary-button"
+                type="button"
+                disabled
+              >
+                Reset learned preferences
+              </button>
+            </fieldset>
+            <button
+              id="reload-recommendation-settings"
+              class="secondary-button"
+              type="button"
+              hidden
+            >
+              Reload recommendation settings
+            </button>
+            <p id="recommendation-status" role="status"></p>
           </section>
           <section class="settings-section" aria-labelledby="session-heading">
             <h2 id="session-heading">Session</h2>

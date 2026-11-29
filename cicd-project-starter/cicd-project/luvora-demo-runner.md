@@ -101,12 +101,11 @@ Try searching for `coffee` or `time on nature trails`. The first search can
 take longer while the server downloads the MiniLM model. The server runs
 the model locally and can show keyword results if the model is unavailable.
 
-Open **Recommendation settings** on Discover people and enable **Personalize
-For You**. Like several profiles with similar interests, then choose **Refresh
-For You**. A sent connection request carries more weight than a Like. Use
-**Show compatibility order** to compare the same pool with the structured
-order. **Reset learned preferences** clears the learner and preserves your
-Liked and Hidden lists.
+To demonstrate personalization, sign in through the standard app and open
+**Settings → Recommendation settings**. Enable **Personalize For You**, like
+several profiles with similar interests, then reload Discovery. A sent
+connection request carries more weight than a Like. **Reset learned
+preferences** clears the learner and preserves your Liked and Hidden lists.
 
 To try the handshake, use the arrows in Aisha's **Discover people** list to
 find Daniel, then choose **Like** and **Connect** on his card.
