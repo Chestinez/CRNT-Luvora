@@ -424,10 +424,20 @@ function renderProfileDetails(card, profile, listName) {
       if (Number.isInteger(category.score))
         addFact(directions, category.label, category.score + '%');
     }
+    showCommonGround(common, profile);
     return;
   }
   setLoading(summary, 'Loading compatibility.');
   void loadProfileCompatibility(profile, summary, directions, common);
+}
+
+function showCommonGround(element, profile) {
+  const interests = profile.shared_interests?.map(readableLabel) ?? [];
+  const facts = [];
+  if (interests.length) facts.push('Shared interests: ' + interests.join(', '));
+  if (profile.shared_goal) facts.push('Same relationship goal');
+  element.textContent = facts.join(' · ');
+  element.hidden = !facts.length;
 }
 
 async function loadProfileCompatibility(profile, summary, directions, common) {
@@ -454,12 +464,7 @@ async function loadProfileCompatibility(profile, summary, directions, common) {
       'You fit their preferences',
       result.fits_their_preferences ? readableLabel(result.fits_their_preferences) : 'Limited data',
     );
-    const shared = result.shared_interests?.map(readableLabel) ?? [];
-    const commonGround = [];
-    if (shared.length) commonGround.push('Shared interests: ' + shared.join(', '));
-    if (result.shared_goal) commonGround.push('Same relationship goal');
-    common.textContent = commonGround.join(' · ');
-    common.hidden = !commonGround.length;
+    showCommonGround(common, result);
   } catch {
     if (request.signal.aborted) return;
     summary.textContent = Number.isInteger(profile.alignment)

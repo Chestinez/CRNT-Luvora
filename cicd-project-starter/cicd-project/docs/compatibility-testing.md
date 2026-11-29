@@ -99,6 +99,10 @@ These actions change demo account answers. Use only demo accounts for testing.
 - Scoring requires two valid completed questionnaires, at least 10 contributing questions, at least two in
   each category, and some weighted answers in both directions. Category scores summarize available evidence.
 - Percentages summarize questionnaire alignment. MBTI and zodiac are profile details.
+- When displayed questionnaire scores tie, shared profile interests decide the order. The matcher
+  divides the shared tags by the number of distinct tags across the pair, then uses the account ID
+  for any remaining ties. Missing interests or an opt-out on either side give no interest tie-break.
+  Profile details can show shared tags and a matching public relationship goal.
 - Recommendations enforce reciprocal gender, hard age, hard region and hard goal filters. Empty gender selections
   mean no gender restriction. Existing can_match_users also enforces adult/verified/discoverable/unblocked/single.
 - Coordinates do not exist in this schema. If either member sets max_distance_km, this implementation excludes
