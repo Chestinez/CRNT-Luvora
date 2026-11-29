@@ -11,4 +11,4 @@ Desktop Chromium plus a 375 × 812 mobile viewport and keyboard entry. Retries a
 
 The configured developer PostgreSQL connection refused TCP connections on port 5433. That database was not migrated. The isolated SQL checks exercise revision conflicts, access scoping, explicit preference precedence, model-version isolation and preservation of V2 records by migration 004.
 
-[Deterministic JSON](v3-fast.json) · [Real-model JSON](v3-real.json) · [Deterministic HTML report](../../playwright-report/v3-fast/index.html) · [Real-model HTML report](../../playwright-report/v3-real/index.html)
+[Deterministic JSON](v3-fast.json) · [Real-model JSON](v3-real.json)

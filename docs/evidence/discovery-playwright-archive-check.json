@@ -1,0 +1,14 @@
+{
+  "startTimeUtc": "2026-11-29T07:12:21.473Z",
+  "durationMilliseconds": 6974.9800000000005,
+  "passed": 4,
+  "failed": 0,
+  "flaky": 0,
+  "skipped": 0,
+  "testCases": [
+    "cold feed, accessible responsive controls, exposure and persistent story save",
+    "idempotency, duplicate effective likes, negative feedback, undo, reset and isolation",
+    "cursor isolation, authenticated impressions, private and blocked stories, stale vectors",
+    "settings fallback, malformed event and database outage return usable browser feedback"
+  ]
+}

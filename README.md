@@ -2,7 +2,7 @@
 
 Cheston’s AI-assisted research archive for the Luvora CA2 project. The lab uses fictional profiles and stories. Start with the [experiment timeline and team project links](docs/PROJECT-HANDOFF.md) or the [dated evidence index](docs/evidence/SOURCE-DATES.md).
 
-The branch history groups the original local files by research milestone. Git dates describe the archive import. The evidence index records the earlier work dates and their sources.
+The branch history groups the original local files by research milestone. Git dates describe the archive import. The evidence index records the earlier work dates and their sources. The [archive verification](docs/evidence/ARCHIVE-VERIFICATION.md) records the new test runs.
 
 ## Run the prototype
 
