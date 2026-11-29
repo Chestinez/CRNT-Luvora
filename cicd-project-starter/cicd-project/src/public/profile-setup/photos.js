@@ -5,6 +5,7 @@
   const img = el('primary-photo');
   let busy = false;
   let focusNext = false;
+  let saved = false;
 
   async function api(options) {
     const res = await fetch(endpoint, { cache: 'no-store', ...options });
@@ -22,10 +23,18 @@
     el('photo-error').textContent = '';
     el('photo-status').textContent = file ? 'Uploading your photo…' : 'Checking your photo…';
     try {
-      if (file) await api({ method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+      if (file) {
+        const result = await api({
+          method: 'POST',
+          headers: { 'Content-Type': file.type },
+          body: file,
+        });
+        saved = result.saved === true;
+      }
       const { photo } = await api();
-      el('photo-form').hidden = Boolean(photo);
-      el('photo-continue').hidden = !photo;
+      saved = Boolean(photo);
+      el('photo-form').hidden = saved;
+      el('photo-continue').hidden = !saved;
       img.hidden = true;
       el('avatar').hidden = false;
       if (photo) img.src = photo.url;
@@ -33,7 +42,11 @@
       el('photo-status').textContent = photo ? 'Your primary photo is saved.' : '';
     } catch (error) {
       el('photo-error').textContent = error.message;
-      el('photo-status').textContent = '';
+      el('photo-status').textContent = saved ? 'Your primary photo is saved.' : '';
+      if (saved) {
+        el('photo-form').hidden = true;
+        el('photo-continue').hidden = false;
+      }
       el('retry-photo').hidden = false;
     } finally {
       busy = false;
