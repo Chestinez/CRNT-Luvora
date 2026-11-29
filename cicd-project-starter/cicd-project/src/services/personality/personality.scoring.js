@@ -26,26 +26,8 @@ function validateAnswers(answers) {
   }
 }
 
-function validateResolutions(resolutions) {
-  if (!isObject(resolutions)) {
-    throw createError(400, 'Preference selections must be an object.');
-  }
-
-  for (const [key, value] of Object.entries(resolutions)) {
-    const dimension = dimensions.find((item) => item.key === key);
-
-    if (
-      !dimension ||
-      ![dimension.positive, dimension.negative, 'X'].includes(value)
-    ) {
-      throw createError(400, 'Invalid preference selection.');
-    }
-  }
-}
-
-function calculateResult(answers, resolutions = {}) {
+function calculateResult(answers) {
   validateAnswers(answers);
-  validateResolutions(resolutions);
 
   if (Object.keys(answers).length !== questions.length) {
     throw createError(400, 'Answer all 100 statements before viewing your result.');
@@ -72,19 +54,11 @@ function calculateResult(answers, resolutions = {}) {
 
     const tied = Math.abs(score) < 0.000001;
 
-    let letter = score > 0 ? dimension.positive : dimension.negative;
-
-    if (tied) {
-      letter = resolutions[dimension.key] || 'X';
-    } else if (close && resolutions[dimension.key]) {
-      letter = resolutions[dimension.key];
-    }
-
     return {
       key: dimension.key,
       score: Number(score.toFixed(4)),
       close,
-      letter,
+      letter: tied ? 'X' : score > 0 ? dimension.positive : dimension.negative,
       positivePercent: Math.round(((score + 2) / 4) * 100),
     };
   });
@@ -97,6 +71,5 @@ function calculateResult(answers, resolutions = {}) {
 
 module.exports = {
   validateAnswers,
-  validateResolutions,
   calculateResult,
 };

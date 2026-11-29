@@ -5,7 +5,6 @@ const { getViewerId } = require('../../controllers/viewer');
 const { version } = require('../../public/personality/personality-data');
 const {
   validateAnswers,
-  validateResolutions,
   calculateResult,
 } = require('../../services/personality/personality.scoring');
 
@@ -54,9 +53,26 @@ router.use((req, res, next) => {
 router.get('/assessment', async (req, res) => {
   const userId = getViewerId(req);
 
-  const assessment = await withViewer(userId, (client) =>
-    getAssessment(client, userId),
-  );
+  const assessment = await withViewer(userId, async (client) => {
+    let saved = await getAssessment(client, userId);
+    if (!saved || !Object.keys(saved.resolutions).length) return saved;
+
+    // Re-score older manual selections under the same lock used by edits.
+    await lockProfile(client, userId);
+    saved = await getAssessment(client, userId);
+    if (!saved || !Object.keys(saved.resolutions).length) return saved;
+    const result = saved.result ? calculateResult(saved.answers) : null;
+    const published = saved.published && result?.type === saved.result?.type;
+    if (saved.published && !published) await clearPublishedType(client, userId);
+    const { rows } = await client.query(
+      `UPDATE public.personality_assessments
+       SET resolutions = '{}'::jsonb, result = $2::jsonb, published = $3,
+           revision = revision + 1, updated_at = now()
+       WHERE user_id = $1 RETURNING *`,
+      [userId, result === null ? null : JSON.stringify(result), published],
+    );
+    return rows[0];
+  });
 
   res.json({ assessment });
 });
@@ -93,7 +109,6 @@ router.put('/assessment', async (req, res) => {
     revision,
     action,
     answers,
-    resolutions = {},
   } = req.body || {};
 
   checkRevision(revision);
@@ -103,7 +118,6 @@ router.put('/assessment', async (req, res) => {
   }
 
   validateAnswers(answers);
-  validateResolutions(resolutions);
 
   const assessment = await withViewer(userId, async (client) => {
     await lockProfile(client, userId);
@@ -125,7 +139,7 @@ router.put('/assessment', async (req, res) => {
     let result = null;
 
     if (action !== 'draft') {
-      result = calculateResult(answers, resolutions);
+      result = calculateResult(answers);
     }
 
     const published = action === 'publish';
@@ -133,7 +147,7 @@ router.put('/assessment', async (req, res) => {
     if (published && result.type.includes('X')) {
       throw createError(
         400,
-        'Choose a preference for each close result before adding a type to your profile.',
+        'A profile type requires a scored preference on all four dimensions.',
       );
     }
 
@@ -161,7 +175,7 @@ router.put('/assessment', async (req, res) => {
       [
         userId,
         JSON.stringify(answers),
-        JSON.stringify(resolutions),
+        '{}',
         result === null ? null : JSON.stringify(result),
         published,
       ],
