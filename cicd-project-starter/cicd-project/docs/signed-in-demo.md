@@ -1,10 +1,45 @@
 # Signed-in profile demo
 
-Use a fresh local Supabase project for these fictional accounts. The fixture
-script uses the same migrations as the database regression suite and accepts
-loopback database and API URLs. It leaves the existing hosted demo accounts alone.
+The roster contains six fictional profiles with varied compatibility answers.
+Each profile has a portrait and all 15 answers. Three profiles also have a
+published MBTI result. The script submits both questionnaires through the app.
+
+| Account              | MBTI    | Profile interests             |
+| -------------------- | ------- | ----------------------------- |
+| `nisha@luvora.test`  | INFJ    | Hiking, coffee, art           |
+| `marcus@luvora.test` | Skipped | Hiking, coffee, photography   |
+| `clara@luvora.test`  | ENFP    | Art, cycling, music           |
+| `iman@luvora.test`   | Skipped | Cooking, hiking, reading      |
+| `meilin@luvora.test` | ISTJ    | Reading, coffee, art          |
+| `arjun@luvora.test`  | Skipped | Cooking, cycling, photography |
+
+## Fill pre-created development accounts
+
+1. In the development Supabase project, create and auto-confirm the six test
+   addresses above in **Authentication → Users**. Use the same dedicated test
+   password for those six accounts.
+2. In the app folder, run `npm.cmd start`. The regular app uses `.env.dev`.
+3. In a second PowerShell 7 window in the app folder, run:
+
+   ```powershell
+   $env:LUVORA_DEMO_PASSWORD = Read-Host 'Seed account password' -MaskInput
+   node scripts/create-signed-in-demo.cjs --existing-users
+   Remove-Item Env:LUVORA_DEMO_PASSWORD
+   ```
+
+   If the app runs on a different loopback port, set `APP_ORIGIN` in that
+   window to the app URL before running the script.
+
+The loader checks all six logins before editing any profiles. It fills profile
+details and questionnaire answers for those accounts and preserves any existing
+primary photos. This mode uses only the app APIs and leaves face verification
+and Discovery visibility to the normal app rules. No second environment file is
+needed for this mode.
 
 ## Start the local demo
+
+Use a fresh local Supabase project. This mode uses the same migrations as the
+database regression suite and accepts loopback database and API URLs.
 
 1. With Docker running, initialize a separate local Supabase project and start
    it. Use its local URL, database URL, and keys from `supabase status`. Keep
@@ -27,18 +62,13 @@ loopback database and API URLs. It leaves the existing hosted demo accounts alon
 3. Run `node --env-file=.env.signed-in-demo scripts/create-signed-in-demo.cjs --serve`.
    The script signs in through the standard account routes, saves the profile
    basics, uploads a portrait and checks its signed URL, completes onboarding,
-   and checks that both accounts appear in Discovery and Compatibility
-   recommendations. Reuse the same password when rerunning it. Omit
+   and checks that each account can find the other five in Discovery and
+   Compatibility recommendations. Reuse the same password when rerunning it. Omit
    `--serve` to verify and exit.
 4. Open [Luvora login](http://127.0.0.1:3020/login) in two browser profiles or
    in a normal and private window. Sign in with the configured demo password.
 
-| Account              | Compatibility setup | MBTI                        | Primary photo              |
-| -------------------- | ------------------- | --------------------------- | -------------------------- |
-| `nisha@luvora.test`  | 15 answers          | 100 answers, published INFJ | Fictional outdoor portrait |
-| `marcus@luvora.test` | 15 answers          | Optional quiz left blank    | Fictional café portrait    |
-
-Both profiles have a clearly marked local verification fixture to exercise the
+The local profiles have a clearly marked verification fixture to exercise the
 eligibility filter. The portraits are for profile display. My Profile shows
 the saved photo. The Discovery card still uses the monogram until the viewer
 photo integration is complete.

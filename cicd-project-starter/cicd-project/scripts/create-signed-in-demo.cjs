@@ -4,31 +4,8 @@ const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { Client } = require('pg');
 const migrations = require('./luvora-migrations.cjs');
+const fixtures = require('./signed-in-demo-roster.cjs');
 const { dimensions, questions } = require('../src/public/personality/personality-data');
-
-const fixtures = [
-  {
-    name: 'Nisha',
-    email: 'nisha@luvora.test',
-    birthday: '1998-06-11',
-    gender: 'woman',
-    pronouns: 'she/her',
-    image: 'nisha.png',
-    mbti: 'INFJ',
-    bio: 'I like trail walks, sketching at quiet cafés, and swapping playlists.',
-    interests: ['hiking', 'coffee', 'art'],
-  },
-  {
-    name: 'Marcus',
-    email: 'marcus@luvora.test',
-    birthday: '1997-05-17',
-    gender: 'man',
-    pronouns: 'he/him',
-    image: 'marcus.png',
-    bio: 'Weekends usually mean a new coffee spot and a walk with my camera.',
-    interests: ['hiking', 'coffee', 'photography'],
-  },
-];
 
 function localUrl(value, name, protocols) {
   let url;
@@ -37,8 +14,8 @@ function localUrl(value, name, protocols) {
   } catch {
     throw new Error(`Set ${name} to your local demo stack URL.`);
   }
-  if (!protocols.includes(url.protocol) || url.hostname !== '127.0.0.1') {
-    throw new Error(`${name} must point to the dedicated local demo stack at 127.0.0.1.`);
+  if (!protocols.includes(url.protocol) || !['127.0.0.1', 'localhost'].includes(url.hostname)) {
+    throw new Error(`${name} must use 127.0.0.1 or localhost.`);
   }
   return url;
 }
@@ -74,6 +51,7 @@ function requests(origin, cookie) {
       headers,
       method,
       body: photo || (json && JSON.stringify(json)),
+      redirect: 'error',
       signal: AbortSignal.timeout(15000),
     });
     const data = response.status === 204 ? null : await response.json();
@@ -84,7 +62,7 @@ function requests(origin, cookie) {
   };
 }
 
-async function signIn(origin, fixture, password) {
+async function signIn(origin, fixture, password, allowSignup) {
   const guest = requests(origin);
   const credentials = { email: fixture.email, password };
   let result = await guest('/api/auth/login', {
@@ -93,6 +71,11 @@ async function signIn(origin, fixture, password) {
     statuses: [200, 401],
   });
   if (result.response.status === 401) {
+    if (!allowSignup) {
+      throw new Error(
+        `Could not sign in as ${fixture.email}. Create and confirm that test user with the seed password first.`,
+      );
+    }
     await guest('/api/auth/signup', {
       method: 'POST',
       statuses: [201],
@@ -140,7 +123,7 @@ async function setupProfile(send, fixture) {
       pronouns: fixture.pronouns,
       bio: fixture.bio,
       region_code: 'SG',
-      relationship_goal: 'long-term',
+      relationship_goal: fixture.relationshipGoal ?? 'long-term',
       interests: fixture.interests,
       revision: data.profile.revision,
     },
@@ -160,13 +143,18 @@ async function setupProfile(send, fixture) {
   await image.arrayBuffer();
 
   const { data: bank } = await send('/api/compatibility/questions');
+  assert.equal(bank.questions.length, 15, 'The demo roster expects 15 compatibility questions.');
   const answers = Object.fromEntries(
-    bank.questions.map(({ id, options }) => [id, [options[0].value]]),
+    bank.questions.map(({ id }) => {
+      const selection = fixture.answers[id];
+      assert.ok(selection?.length, `The demo roster does not have an answer for ${id}.`);
+      return [id, selection];
+    }),
   );
   const compatibility = await assessment(send, '/api/compatibility/assessment', {
     action: 'complete',
     answers,
-    partnerPreferences: {},
+    partnerPreferences: fixture.partnerPreferences ?? {},
     skippedQuestionIds: [],
   });
   assert.ok(compatibility.core_completed_at);
@@ -186,21 +174,37 @@ async function setupProfile(send, fixture) {
   }
   const { data: current } = await send(setup);
   assert.equal(current.profile.onboarding_complete, true);
-  await send('/api/auth/privacy', { method: 'POST', json: { discoverable: true } });
+}
+
+async function seedExistingAccounts(origin, password) {
+  const members = [];
+  // Validate the full roster before making any profile changes.
+  for (const fixture of fixtures) {
+    const member = await signIn(origin, fixture, password, false);
+    members.push({ ...member, fixture });
+  }
+  for (const { send, fixture } of members) {
+    await setupProfile(send, fixture);
+    console.log(`${fixture.email} is ready. Verified sign-in, photo, and profile setup.`);
+  }
 }
 
 async function main() {
   if (process.env.NODE_ENV === 'production')
     throw new Error('The demo script is for local development.');
+  const existing = process.argv.includes('--existing-users');
+  const defaultOrigin = existing ? 'http://localhost:3000' : 'http://127.0.0.1:3020';
+  const appOrigin = localUrl(process.env.APP_ORIGIN || defaultOrigin, 'APP_ORIGIN', ['http:']);
+  const password = process.env.LUVORA_DEMO_PASSWORD;
+  if (!password) throw new Error('Set LUVORA_DEMO_PASSWORD for the demo accounts.');
+  if (existing) {
+    await seedExistingAccounts(appOrigin.origin, password);
+    return;
+  }
+
+  if (!appOrigin.port) throw new Error('APP_ORIGIN needs a dedicated demo port, such as 3020.');
   const database = localUrl(process.env.DATABASE_URL, 'DATABASE_URL', ['postgresql:', 'postgres:']);
   localUrl(process.env.SUPABASE_URL, 'SUPABASE_URL', ['http:', 'https:']);
-  const appOrigin = localUrl(process.env.APP_ORIGIN || 'http://127.0.0.1:3020', 'APP_ORIGIN', [
-    'http:',
-  ]);
-  if (!appOrigin.port) throw new Error('APP_ORIGIN needs a dedicated demo port, such as 3020.');
-  const password = process.env.LUVORA_DEMO_PASSWORD;
-  if (!password) throw new Error('Set LUVORA_DEMO_PASSWORD for the two local demo accounts.');
-
   process.env.APP_ORIGIN = appOrigin.origin;
   const db = new Client({ connectionString: database.href, connectionTimeoutMillis: 5000 });
   const pool = require('../src/db/pool');
@@ -214,8 +218,9 @@ async function main() {
     await once(server, 'listening');
     const members = [];
     for (const fixture of fixtures) {
-      const member = await signIn(appOrigin.origin, fixture, password);
+      const member = await signIn(appOrigin.origin, fixture, password, true);
       await setupProfile(member.send, fixture);
+      await member.send('/api/auth/privacy', { method: 'POST', json: { discoverable: true } });
       // An approved fixture exercises Discovery eligibility on this local stack.
       await db.query(
         `INSERT INTO public.face_verifications (user_id, storage_path, status, provider, reviewed_at)
@@ -226,17 +231,23 @@ async function main() {
       );
       members.push({ ...member, fixture });
     }
-    for (const [index, member] of members.entries()) {
-      const target = members[1 - index];
+    for (const member of members) {
       const { data: ranked } = await member.send('/api/discovery/profiles/compatibility');
-      const match = ranked.profiles.find(({ user_id }) => user_id === target.id);
-      assert.ok(
-        match,
-        `${target.fixture.name} was missing from ${member.fixture.name}'s Discovery.`,
-      );
-      assert.equal(match.mbti_type, target.fixture.mbti ?? null);
       const { data: recommendations } = await member.send('/api/compatibility/recommendations');
-      assert.ok(recommendations.some(({ user_id }) => user_id === target.id));
+      const scores = new Set();
+      for (const target of members) {
+        if (target.id === member.id) continue;
+        const match = ranked.profiles.find(({ user_id }) => user_id === target.id);
+        assert.ok(
+          match,
+          `${target.fixture.name} was missing from ${member.fixture.name}'s Discovery.`,
+        );
+        assert.equal(match.mbti_type, target.fixture.mbti ?? null);
+        const scored = recommendations.find(({ user_id }) => user_id === target.id);
+        assert.ok(scored, `${target.fixture.name} was missing from questionnaire recommendations.`);
+        scores.add(scored.compatibility.score);
+      }
+      assert.ok(scores.size > 1, 'The seed roster should produce distinct questionnaire scores.');
       console.log(`${member.fixture.email} is ready. Verified sign-in, photo, and Discovery.`);
     }
     keepServing = process.argv.includes('--serve');
