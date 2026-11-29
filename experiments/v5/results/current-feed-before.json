@@ -1,0 +1,52 @@
+{
+  "node": "v26.12.0",
+  "transport": "in-process Express and PGlite",
+  "timings": [
+    {
+      "profiles": 120,
+      "eligible": 119,
+      "compatibilityFresh": {
+        "samples": 20,
+        "p50": 66.64840000000049,
+        "p95": 85.67029999999977
+      },
+      "forYouFresh": {
+        "samples": 20,
+        "p50": 57.36804999999913,
+        "p95": 79.61260000000038
+      },
+      "forYouCached": {
+        "samples": 20,
+        "p50": 23.875700000000506,
+        "p95": 24.75710000000072
+      }
+    },
+    {
+      "profiles": 1000,
+      "eligible": 999,
+      "compatibilityFresh": {
+        "samples": 20,
+        "p50": 539.3109499999991,
+        "p95": 772.793999999998
+      },
+      "forYouFresh": {
+        "samples": 20,
+        "p50": 530.8636499999975,
+        "p95": 843.3957000000009
+      },
+      "forYouCached": {
+        "samples": 20,
+        "p50": 221.29599999999482,
+        "p95": 304.1345999999976
+      }
+    }
+  ],
+  "stale": {
+    "blockStillVisible": true,
+    "hiddenStillVisible": true,
+    "cachedPageSize": 12,
+    "cachedTotal": 999,
+    "freshTotal": 997,
+    "repeatedAcrossPages": false
+  }
+}

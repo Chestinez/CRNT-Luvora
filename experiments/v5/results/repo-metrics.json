@@ -1,0 +1,302 @@
+{
+  "dataset": "26648f1a77e950a8",
+  "cutoffDay": 64,
+  "profiles": 480,
+  "queries": 100,
+  "trainRows": 22181,
+  "distinctPairs": 17032,
+  "positivePairs": 14156,
+  "explicitRejectionPairs": 2876,
+  "results": {
+    "structured": {
+      "status": "ran",
+      "metrics": {
+        "mutual5": 0.219820316888168,
+        "mutual10": 0.2701740651869231,
+        "forward10": 0.37181962724197654,
+        "reverse10": 0.38395721226771196,
+        "queries": 100,
+        "coldQueries": 8,
+        "sparseQueries": 2,
+        "coldMutual10": 0.35019614942654737,
+        "sparseMutual10": 0.23832310291283001,
+        "catalogueCoverage": 0.8604166666666667,
+        "scoreMsP50": 0.01469999915570952,
+        "scoreMsP95": 0.02990000029967632
+      },
+      "vsFixed80": {
+        "mean": 0.0025464560068807775,
+        "bootstrap95": [
+          -0.01149601279789963,
+          0.016026382396248543
+        ],
+        "labelledQueries": 100
+      }
+    },
+    "fixed80": {
+      "status": "ran",
+      "metrics": {
+        "mutual5": 0.21893014179061404,
+        "mutual10": 0.2676276091800423,
+        "forward10": 0.3676868304124159,
+        "reverse10": 0.3796840554320528,
+        "queries": 100,
+        "coldQueries": 8,
+        "sparseQueries": 2,
+        "coldMutual10": 0.35019614942654737,
+        "sparseMutual10": 0.31281146075375926,
+        "catalogueCoverage": 0.8416666666666667,
+        "scoreMsP50": 0.014000001101521775,
+        "scoreMsP95": 0.021800000467919745
+      },
+      "vsFixed80": {
+        "mean": 0.0,
+        "bootstrap95": [
+          0.0,
+          0.0
+        ],
+        "labelledQueries": 100
+      }
+    },
+    "reciprocal_harmonic": {
+      "status": "ran",
+      "metrics": {
+        "mutual5": 0.272113587653261,
+        "mutual10": 0.3123440503517543,
+        "forward10": 0.40076105876399637,
+        "reverse10": 0.42495918045466413,
+        "queries": 100,
+        "coldQueries": 8,
+        "sparseQueries": 2,
+        "coldMutual10": 0.38253686785237856,
+        "sparseMutual10": 0.25475694494734247,
+        "catalogueCoverage": 0.8604166666666667,
+        "scoreMsP50": 0.02725000013015233,
+        "scoreMsP95": 0.052800000048591755
+      },
+      "vsFixed80": {
+        "mean": 0.044716441171711946,
+        "bootstrap95": [
+          0.027941962639686735,
+          0.06190570340603207
+        ],
+        "labelledQueries": 100
+      }
+    },
+    "reciprocal_minimum": {
+      "status": "ran",
+      "metrics": {
+        "mutual5": 0.2548504236836813,
+        "mutual10": 0.30693212159996475,
+        "forward10": 0.40104785483386585,
+        "reverse10": 0.41599468660395855,
+        "queries": 100,
+        "coldQueries": 8,
+        "sparseQueries": 2,
+        "coldMutual10": 0.3630344885868009,
+        "sparseMutual10": 0.27344523249311276,
+        "catalogueCoverage": 0.8291666666666667,
+        "scoreMsP50": 0.020200001017656177,
+        "scoreMsP95": 0.034500000765547156
+      },
+      "vsFixed80": {
+        "mean": 0.039304512419922416,
+        "bootstrap95": [
+          0.021788588299412204,
+          0.05621362353748319
+        ],
+        "labelledQueries": 100
+      }
+    },
+    "popularity_same_training": {
+      "status": "ran",
+      "metrics": {
+        "mutual5": 0.20630549350847083,
+        "mutual10": 0.25524546118211666,
+        "forward10": 0.38786840364375136,
+        "reverse10": 0.3648455484757487,
+        "queries": 100,
+        "coldQueries": 8,
+        "sparseQueries": 2,
+        "coldMutual10": 0.21022406050450299,
+        "sparseMutual10": 0.0662693818181964,
+        "catalogueCoverage": 0.36041666666666666,
+        "scoreMsP50": 0.027349999982106965,
+        "scoreMsP95": 0.04660000013245735
+      },
+      "vsFixed80": {
+        "mean": -0.012382147997925651,
+        "bootstrap95": [
+          -0.06022838099697332,
+          0.031315383438603704
+        ],
+        "labelledQueries": 100
+      }
+    },
+    "native_signed_mf_57": {
+      "status": "ran",
+      "version": "2.1.3",
+      "trainingMs": 1553.7285000009433,
+      "metrics": {
+        "mutual5": 0.22494678772074445,
+        "mutual10": 0.26789115094110455,
+        "forward10": 0.3842496731763233,
+        "reverse10": 0.3691975119213797,
+        "queries": 100,
+        "coldQueries": 8,
+        "sparseQueries": 2,
+        "coldMutual10": 0.20674351195475502,
+        "sparseMutual10": 0.3846773129430683,
+        "catalogueCoverage": 0.5833333333333334,
+        "scoreMsP50": 0.05140000030223746,
+        "scoreMsP95": 0.11469999844848644
+      },
+      "vsFixed80": {
+        "mean": 0.0002635417610622069,
+        "bootstrap95": [
+          -0.04151271915700046,
+          0.040245647224441246
+        ],
+        "labelledQueries": 100
+      },
+      "fixed80ColdFallback": {
+        "metrics": {
+          "mutual5": 0.23927819134340872,
+          "mutual10": 0.2793673619388479,
+          "forward10": 0.3928046971024813,
+          "reverse10": 0.3688912507822767,
+          "queries": 100,
+          "coldQueries": 8,
+          "sparseQueries": 2,
+          "coldMutual10": 0.35019614942654737,
+          "sparseMutual10": 0.3846773129430683,
+          "catalogueCoverage": 0.65625,
+          "scoreMsP50": 0.08909999996831175,
+          "scoreMsP95": 0.11309999899822287
+        },
+        "vsFixed80": {
+          "mean": 0.011739752758805597,
+          "bootstrap95": [
+            -0.029165457222110343,
+            0.050587978638030974
+          ],
+          "labelledQueries": 100
+        }
+      }
+    },
+    "native_signed_mf_113": {
+      "status": "ran",
+      "version": "2.1.3",
+      "trainingMs": 703.822500001479,
+      "metrics": {
+        "mutual5": 0.2365009475589824,
+        "mutual10": 0.26803772855888686,
+        "forward10": 0.39676147895202407,
+        "reverse10": 0.3625802976484966,
+        "queries": 100,
+        "coldQueries": 8,
+        "sparseQueries": 2,
+        "coldMutual10": 0.18010155451635323,
+        "sparseMutual10": 0.3547623817489126,
+        "catalogueCoverage": 0.5708333333333333,
+        "scoreMsP50": 0.05295000028127106,
+        "scoreMsP95": 0.10320000001229346
+      },
+      "vsFixed80": {
+        "mean": 0.0004101193788445542,
+        "bootstrap95": [
+          -0.04585153192471236,
+          0.04381422763547447
+        ],
+        "labelledQueries": 100
+      },
+      "fixed80ColdFallback": {
+        "metrics": {
+          "mutual5": 0.25117764496431255,
+          "mutual10": 0.2816452961517024,
+          "forward10": 0.40469649443814526,
+          "reverse10": 0.36537899252842804,
+          "queries": 100,
+          "coldQueries": 8,
+          "sparseQueries": 2,
+          "coldMutual10": 0.35019614942654737,
+          "sparseMutual10": 0.3547623817489126,
+          "catalogueCoverage": 0.625,
+          "scoreMsP50": 0.059300000430084765,
+          "scoreMsP95": 0.13000000035390258
+        },
+        "vsFixed80": {
+          "mean": 0.014017686971660085,
+          "bootstrap95": [
+            -0.027468121917801507,
+            0.05249113385070597
+          ],
+          "labelledQueries": 100
+        }
+      }
+    },
+    "native_signed_mf_221": {
+      "status": "ran",
+      "version": "2.1.3",
+      "trainingMs": 707.5242000009894,
+      "metrics": {
+        "mutual5": 0.21839375750425616,
+        "mutual10": 0.2775187320218337,
+        "forward10": 0.40273548268958287,
+        "reverse10": 0.367705076271719,
+        "queries": 100,
+        "coldQueries": 8,
+        "sparseQueries": 2,
+        "coldMutual10": 0.19344636072897614,
+        "sparseMutual10": 0.36525184897306506,
+        "catalogueCoverage": 0.5875,
+        "scoreMsP50": 0.08534999960829737,
+        "scoreMsP95": 0.11310000081721228
+      },
+      "vsFixed80": {
+        "mean": 0.009891122841791338,
+        "bootstrap95": [
+          -0.032869145679945866,
+          0.048700697945586346
+        ],
+        "labelledQueries": 100
+      },
+      "fixed80ColdFallback": {
+        "metrics": {
+          "mutual5": 0.23663141952436717,
+          "mutual10": 0.29005871511763937,
+          "forward10": 0.4110794698587024,
+          "reverse10": 0.36798251221537953,
+          "queries": 100,
+          "coldQueries": 8,
+          "sparseQueries": 2,
+          "coldMutual10": 0.35019614942654737,
+          "sparseMutual10": 0.36525184897306506,
+          "catalogueCoverage": 0.6520833333333333,
+          "scoreMsP50": 0.07834999996703118,
+          "scoreMsP95": 0.11469999844848644
+        },
+        "vsFixed80": {
+          "mean": 0.022431105937597038,
+          "bootstrap95": [
+            -0.018867295431924162,
+            0.05691682591213643
+          ],
+          "labelledQueries": 100
+        }
+      }
+    },
+    "implicit": {
+      "status": "blocked",
+      "reason": "No package metadata was found for implicit"
+    },
+    "lightfm": {
+      "status": "blocked",
+      "reason": "No package metadata was found for lightfm"
+    },
+    "recbole": {
+      "status": "blocked",
+      "reason": "No package metadata was found for recbole"
+    }
+  }
+}

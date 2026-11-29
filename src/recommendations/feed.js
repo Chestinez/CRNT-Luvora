@@ -57,11 +57,21 @@ export async function pageSnapshot(viewerId,id,offset=0,limit=12) {
   if (!rows.length) throw Object.assign(new Error('Snapshot unavailable or expired'),{status:404});
   const snap=rows[0], people=await allProfiles();
   const viewer=people.get(viewerId);
-  if (snap.scores[0]?.bioLearning && (!bioLabEnabled() || !viewer?.allowPersonalization || !viewer.isSynthetic)) {
+  if (!viewer || (snap.scores[0]?.bioLearning && (!bioLabEnabled() || !viewer.allowPersonalization || !viewer.isSynthetic))) {
     throw Object.assign(new Error('Snapshot unavailable or expired'),{status:404});
   }
-  const items=snap.item_ids.slice(offset,offset+limit).map((personId,i)=>({profile:publicProfile(people.get(personId)),...snap.scores[offset+i]}));
-  return {snapshotId:id,mode:snap.mode,total:snap.item_ids.length,items,nextCursor:offset+limit<snap.item_ids.length?Buffer.from(String(offset+limit)).toString('base64url'):null};
+  const checkOptions={...options,now:new Date()};
+  const eligible=[];
+  for (const [index,personId] of snap.item_ids.entries()) {
+    const candidate=people.get(personId);
+    if (candidate && eligibility(viewer,candidate,checkOptions).eligible) eligible.push({candidate,index});
+  }
+  // Keep cursor offsets in the original snapshot so a disappearing card cannot shift an existing cursor.
+  const remaining=eligible.filter(row=>row.index>=offset);
+  const items=remaining.slice(0,limit).map(({candidate,index})=>({profile:publicProfile(candidate),...snap.scores[index]}));
+  const nextIndex=remaining[limit]?.index;
+  const nextCursor=nextIndex===undefined ? null : Buffer.from(String(nextIndex)).toString('base64url');
+  return {snapshotId:id,mode:snap.mode,total:eligible.length,items,nextCursor};
 }
 
 export function publicProfile(p) { return p && {id:p.id,displayName:p.displayName,age:ageOn(p.birthDate),genderIdentity:p.genderIdentity,regionCode:p.regionCode,bio:p.bio,relationshipGoal:p.relationshipGoal,traits:p.traits,interests:p.interests}; }

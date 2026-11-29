@@ -1,0 +1,27 @@
+[
+  {
+    "status": "blocked",
+    "engine": "lightfm",
+    "error": "No package metadata was found for lightfm"
+  },
+  {
+    "status": "blocked",
+    "engine": "recbole",
+    "error": "No package metadata was found for recbole"
+  },
+  {
+    "status": "blocked",
+    "engine": "implicit",
+    "error": "No package metadata was found for implicit"
+  },
+  {
+    "status": "blocked",
+    "engine": "mabwiser",
+    "error": "No package metadata was found for mabwiser"
+  },
+  {
+    "status": "blocked",
+    "engine": "obp",
+    "error": "No package metadata was found for obp"
+  }
+]

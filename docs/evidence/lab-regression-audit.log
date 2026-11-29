@@ -1,0 +1,69 @@
+
+> luvora-prototype@0.1.0 test
+> node --test tests/*.test.js
+
+Γ£ö event validation accepts server-clock records and rejects identity, dates and forged impressions (4.1524ms)
+Γ£ö duplicate likes preserve original timestamp; undo clears state; replay is deterministic (13.6052ms)
+Γ£ö reset removes learned evidence while retaining saved state, exact hides and topic controls (34.0146ms)
+Γ£ö incompatible and missing vectors never contribute to the semantic score (1.4622ms)
+Γ£ö negative evidence decays and can recover; cold start and disabled mode are deterministic (1.4612ms)
+Γ£ö P4 broadens the top of the feed while preserving the candidate set (0.9871ms)
+Seeded 48 fictional posts and five Discovery personas.
+DISCOVERY_SQL_TIMINGS {"feedMs":{"n":20,"p50":25.52759999999944,"p95":44.29110000000037},"interactionMs":{"n":20,"p50":13.415600000000268,"p95":22.705299999999625},"interestReadMs":{"n":20,"p50":16.3216999999986,"p95":23.058499999999185},"vectorSearchMs":{"n":20,"p50":7.727300000000469,"p95":10.952699999999822},"expressFeedMs":{"n":20,"p50":26.89139999999861,"p95":36.51389999999992}}
+Γû╢ discovery persistence, privacy, cursor, vector and matching boundaries on isolated PostgreSQL
+  Γ£ö cold feed is diverse, paginates and protects impression ownership (313.0846ms)
+  Γ£ö likes, duplicate delivery, undo, saves, explicit controls and negative feedback persist (408.5734ms)
+  Γ£ö publication, blocks and withdrawn consent invalidate existing candidates (149.9517ms)
+  Γ£ö real pgvector SQL distance and source revision invalidation (1548.263ms)
+  Γ£ö Express enforces signed sessions and returns actionable errors (685.7634ms)
+Γ£ö discovery persistence, privacy, cursor, vector and matching boundaries on isolated PostgreSQL (12049.9621ms)
+Γ£ö the experiment preserves baseline scores and shared eligibility (52.6262ms)
+Γ£ö contradiction discounts only the corresponding direction (5.2402ms)
+Γ£ö independent review corrects value and rejects unsupported or wrong-subject suggestions (3.0083ms)
+Γ£ö hybrid scoring suppresses duplicate text evidence and keeps eligible profiles with missing text (19.6384ms)
+Γ£ö catalogue keeps nearby concepts distinct and leaves ambiguous or missing traits unasserted (6.6464ms)
+Γ£ö chronology and visible features are immutable, duplicates do not increase confidence, undo removes evidence (3.6572ms)
+Γ£ö distinct cross-day evidence responds to a shift, old evidence fades, cold start falls back (2.2314ms)
+Γ£ö future interaction mutations leave cutoff features untouched and real propensities are finite (407.4638ms)
+V5_IN_PROCESS_FEED {"samples":12,"p50":14.51890000000094,"p95":20.819500000001426}
+Γ£ö Express lab stores and replays versioned actions on isolated PostgreSQL (10402.8244ms)
+Γ£ö cold start, repeated saves, future interactions, and changed or unknown bios fall back (9.3833ms)
+Γ£ö matched wording breaks a trait tie with a bounded share and preserves exact missing-vector fallback (1.6219ms)
+Γ£ö recency reacts to a shift and an old-only taste loses influence even with the same cosine (0.7916ms)
+Γ£ö a new duplicate cannot renew evidence, while a stronger connection request can (0.6212ms)
+Γû╢ real PostgreSQL and Express feed exercise bio recording, ranking, reset and fallback
+  Γ£ö backfill is repeatable, versioned and limited to fictional self bios (111.3604ms)
+Error: Snapshot unavailable or expired
+    at pageSnapshot (file:///<local-home>/OneDrive/Documents/ChatGPT/luvora%20matching%20algorithm%20test/review-scratch-ee815d9bb6/v51/src/recommendations/feed.js:61:25)
+    at async file:///<local-home>/OneDrive/Documents/ChatGPT/luvora%20matching%20algorithm%20test/review-scratch-ee815d9bb6/v51/src/app.js:100:20 {
+  status: 404
+}
+  Γ£ö flag, consent, event boundaries, eligibility, and live feed scoring (785.6136ms)
+Error: Snapshot unavailable or expired
+    at pageSnapshot (file:///<local-home>/OneDrive/Documents/ChatGPT/luvora%20matching%20algorithm%20test/review-scratch-ee815d9bb6/v51/src/recommendations/feed.js:57:41)
+    at async file:///<local-home>/OneDrive/Documents/ChatGPT/luvora%20matching%20algorithm%20test/review-scratch-ee815d9bb6/v51/src/app.js:100:20 {
+  status: 404
+}
+  Γ£ö changed bios invalidate old evidence even after re-embedding, and reset clears taste (349.3465ms)
+Γ£ö real PostgreSQL and Express feed exercise bio recording, ranking, reset and fallback (11058.3063ms)
+Γ£ö eligibility is mutual and does not consider soft scores (5.066ms)
+Γ£ö gender and blocks work in both directions (0.6634ms)
+Γ£ö match policy changes eligibility without changing schema (0.5822ms)
+Γ£ö directional preference differs from profile similarity (1.4193ms)
+Γ£ö harmonic reciprocal score penalizes one-sided alignment (0.814ms)
+Γ£ö missing features reduce coverage, not alignment (0.5577ms)
+Γ£ö intentional recent actions learn and decay (0.8794ms)
+Γ£ö For You can reorder while alignment stays fixed (0.6074ms)
+Γ£ö mock vector dimension and identical-text cosine (8.048ms)
+Γ£ö semantic comparisons require category and model version match (0.5544ms)
+Γ£ö story role assignment is gender neutral and chooses best direction (6.1013ms)
+Γ£ö an explicit subject overrides the section and negation stays negative (18.4326ms)
+Γ£ö invalid and underage dates cannot bypass matching eligibility (5.2208ms)
+Γä╣ tests 42
+Γä╣ suites 0
+Γä╣ pass 42
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 13836.5464

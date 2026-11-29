@@ -11,12 +11,15 @@ import { learnTrait } from './recommendations/learning.js';
 import { scoreStory } from './recommendations/stories.js';
 import { hybridLab } from './hybrid-lab.js';
 import { onboarding } from './onboarding.js';
+import { createV5Router, labEnabled } from '../experiments/v5/lab.js';
 import { installDiscovery } from './discovery/index.js';
 
 export const app = express();
 app.use(express.json({ limit: '20kb' }));
 installDiscovery(app, { express, pool });
 app.use('/api/onboarding', onboarding);
+app.use('/api/matching-v5', createV5Router(express, query));
+app.get('/matching-v5-lab.html', (_req, res, next) => labEnabled() ? next() : res.sendStatus(404));
 app.use('/api/lab/hybrid', hybridLab);
 app.use(express.static(join(dirname(fileURLToPath(import.meta.url)), '../public')));
 const route = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);

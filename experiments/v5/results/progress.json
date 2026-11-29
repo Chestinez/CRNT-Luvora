@@ -1,0 +1,19 @@
+{
+  "audit": "complete",
+  "schemaIndependentTraitLab": "implemented_and_tested",
+  "syntheticVersionedEventLedger": "implemented_and_tested",
+  "nativeRankingMethods": 12,
+  "heldOutCohorts": 9,
+  "semanticTraits": "BGE_and_E5_executed",
+  "nativeBanditAndIPS": "executed",
+  "sqlAndExpress": "passed_in_process",
+  "nodeChecksPassed": 42,
+  "chromiumV5AndDiscovery": "passed_socket_free",
+  "networkedOnboardingAndDiscovery": "blocked_loopback_EACCES",
+  "externalPythonModels": "blocked_PyPI_DNS_11001",
+  "gorse": "blocked_Docker_named_pipe_permission_denied",
+  "metarankAndEvidently": "reviewed_optional_not_run",
+  "realUserValidation": "open",
+  "productionIntegration": "open"
+}
+

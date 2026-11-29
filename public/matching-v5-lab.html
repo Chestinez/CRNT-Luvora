@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luvora V5 Matching Lab</title><link rel="stylesheet" href="/matching-v5-lab.css">
+<script src="/matching-v5-lab.js" defer></script></head>
+<body><main>
+<a href="/laboratory.html">Matching laboratory</a>
+<h1>V5 Matching Lab</h1>
+<p>Compare ranking methods and replay fictional dating feedback over time.</p>
+<section class="controls">
+<label>Viewer <select id="viewer"></select></label><button id="session">Start session</button>
+<label>Ranker <select id="method"></select></label><button id="refresh">Refresh feed</button>
+<button id="week">Advance 7 days</button><button id="month">Advance 30 days</button>
+<button id="reset">Reset taste</button><label><input type="checkbox" id="personalize" checked> Learn from actions</label>
+</section>
+<p id="status" role="status"></p>
+<div class="columns">
+<section aria-label="Recommendations"><h2>Recommendations</h2><div id="cards"></div></section>
+<aside>
+<h2>Stated preference and learned taste</h2><div id="state"></div>
+<form id="preference"><label>Preferred sociability <input id="desired" type="number" min="0" max="100" value="50" required></label>
+<button>Update stated preference</button></form>
+<form id="traits"><label>Describe a trait <input id="description" maxlength="300" required></label>
+<button>Suggest tags</button></form><p id="suggestions"></p>
+<label>Learned tag <select id="tag"></select></label><button id="mute">Mute this taste signal</button>
+<h2>Recent actions</h2><ol id="events"></ol>
+</aside>
+</div></main></body></html>
+

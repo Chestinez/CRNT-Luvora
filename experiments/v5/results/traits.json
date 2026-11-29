@@ -1,0 +1,731 @@
+{
+  "cases": [
+    {
+      "text": "quiet",
+      "expected": [],
+      "lexical": []
+    },
+    {
+      "text": "soft-spoken",
+      "expected": [
+        "soft_spoken"
+      ],
+      "lexical": [
+        "soft_spoken"
+      ]
+    },
+    {
+      "text": "I speak in a gentle, low voice",
+      "expected": [
+        "soft_spoken"
+      ],
+      "lexical": []
+    },
+    {
+      "text": "I am introverted",
+      "expected": [
+        "introverted"
+      ],
+      "lexical": [
+        "introverted"
+      ]
+    },
+    {
+      "text": "I recharge after spending time by myself",
+      "expected": [
+        "introverted"
+      ],
+      "lexical": []
+    },
+    {
+      "text": "enjoys quiet evenings",
+      "expected": [
+        "quiet_evenings"
+      ],
+      "lexical": [
+        "quiet_evenings"
+      ]
+    },
+    {
+      "text": "A slow night at home is my favorite way to spend a weekend",
+      "expected": [
+        "quiet_evenings"
+      ],
+      "lexical": []
+    },
+    {
+      "text": "shy around strangers",
+      "expected": [
+        "shy_strangers"
+      ],
+      "lexical": [
+        "shy_strangers"
+      ]
+    },
+    {
+      "text": "I feel timid meeting unfamiliar people",
+      "expected": [
+        "shy_strangers"
+      ],
+      "lexical": []
+    },
+    {
+      "text": "calm under pressure",
+      "expected": [
+        "calm_under_pressure"
+      ],
+      "lexical": [
+        "calm_under_pressure"
+      ]
+    },
+    {
+      "text": "I stay composed in emergencies",
+      "expected": [
+        "calm_under_pressure"
+      ],
+      "lexical": []
+    },
+    {
+      "text": "socially active but soft-spoken",
+      "expected": [
+        "soft_spoken"
+      ],
+      "lexical": [
+        "soft_spoken"
+      ]
+    },
+    {
+      "text": "I enjoy hiking and pottery",
+      "expected": [
+        "outdoors",
+        "creative_hobbies"
+      ],
+      "lexical": [
+        "outdoors",
+        "creative_hobbies"
+      ]
+    }
+  ],
+  "models": {
+    "bge": {
+      "id": "Xenova/bge-small-en-v1.5",
+      "version": "ea104dacec62c0de699686887e3f920caeb4f3e3:q8:512",
+      "loadMs": 855.9487,
+      "top1": 12,
+      "hybridAny": 12,
+      "ambiguousSuggestions": 1,
+      "positive": 12,
+      "rows": [
+        {
+          "text": "quiet",
+          "expected": [],
+          "top": [
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.7014099449955662
+            },
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.6937326181076365
+            },
+            {
+              "tag": "calm_under_pressure",
+              "similarity": 0.6554821986535354
+            }
+          ],
+          "hybrid": [
+            "quiet_evenings"
+          ]
+        },
+        {
+          "text": "soft-spoken",
+          "expected": [
+            "soft_spoken"
+          ],
+          "top": [
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.8534587205947539
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.5990107346161332
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.5824217360434613
+            }
+          ],
+          "hybrid": [
+            "soft_spoken"
+          ]
+        },
+        {
+          "text": "I speak in a gentle, low voice",
+          "expected": [
+            "soft_spoken"
+          ],
+          "top": [
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.6870162494001043
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.5937367639600287
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.5509029566100847
+            }
+          ],
+          "hybrid": [
+            "soft_spoken"
+          ]
+        },
+        {
+          "text": "I am introverted",
+          "expected": [
+            "introverted"
+          ],
+          "top": [
+            {
+              "tag": "introverted",
+              "similarity": 0.7937423040402685
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.6312697453810339
+            },
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.5699357721744461
+            }
+          ],
+          "hybrid": [
+            "introverted"
+          ]
+        },
+        {
+          "text": "I recharge after spending time by myself",
+          "expected": [
+            "introverted"
+          ],
+          "top": [
+            {
+              "tag": "introverted",
+              "similarity": 0.7322352357573223
+            },
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.529622816243197
+            },
+            {
+              "tag": "calm_under_pressure",
+              "similarity": 0.520207358441195
+            }
+          ],
+          "hybrid": [
+            "introverted"
+          ]
+        },
+        {
+          "text": "enjoys quiet evenings",
+          "expected": [
+            "quiet_evenings"
+          ],
+          "top": [
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.8363751989029302
+            },
+            {
+              "tag": "lively_events",
+              "similarity": 0.6706274268478968
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.6185838215924774
+            }
+          ],
+          "hybrid": [
+            "quiet_evenings"
+          ]
+        },
+        {
+          "text": "A slow night at home is my favorite way to spend a weekend",
+          "expected": [
+            "quiet_evenings"
+          ],
+          "top": [
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.7060585276804512
+            },
+            {
+              "tag": "lively_events",
+              "similarity": 0.5829912730421847
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.5340480296602681
+            }
+          ],
+          "hybrid": [
+            "quiet_evenings"
+          ]
+        },
+        {
+          "text": "shy around strangers",
+          "expected": [
+            "shy_strangers"
+          ],
+          "top": [
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.9032356063571461
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.6488695492215323
+            },
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.6068817592932249
+            }
+          ],
+          "hybrid": [
+            "shy_strangers"
+          ]
+        },
+        {
+          "text": "I feel timid meeting unfamiliar people",
+          "expected": [
+            "shy_strangers"
+          ],
+          "top": [
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.7145857324435999
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.6446491665378471
+            },
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.567463778118898
+            }
+          ],
+          "hybrid": [
+            "shy_strangers"
+          ]
+        },
+        {
+          "text": "calm under pressure",
+          "expected": [
+            "calm_under_pressure"
+          ],
+          "top": [
+            {
+              "tag": "calm_under_pressure",
+              "similarity": 0.8901658984343684
+            },
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.5849490775267016
+            },
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.5767656436954994
+            }
+          ],
+          "hybrid": [
+            "calm_under_pressure"
+          ]
+        },
+        {
+          "text": "I stay composed in emergencies",
+          "expected": [
+            "calm_under_pressure"
+          ],
+          "top": [
+            {
+              "tag": "calm_under_pressure",
+              "similarity": 0.6178508807851344
+            },
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.5260549814461127
+            },
+            {
+              "tag": "creative_hobbies",
+              "similarity": 0.4900697540885828
+            }
+          ],
+          "hybrid": [
+            "calm_under_pressure"
+          ]
+        },
+        {
+          "text": "socially active but soft-spoken",
+          "expected": [
+            "soft_spoken"
+          ],
+          "top": [
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.7619801251094304
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.6585005947566255
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.6219774427288816
+            }
+          ],
+          "hybrid": [
+            "soft_spoken"
+          ]
+        },
+        {
+          "text": "I enjoy hiking and pottery",
+          "expected": [
+            "outdoors",
+            "creative_hobbies"
+          ],
+          "top": [
+            {
+              "tag": "creative_hobbies",
+              "similarity": 0.7199047770135436
+            },
+            {
+              "tag": "outdoors",
+              "similarity": 0.6901861992042102
+            },
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.5360870193327099
+            }
+          ],
+          "hybrid": [
+            "outdoors",
+            "creative_hobbies"
+          ]
+        }
+      ]
+    },
+    "e5": {
+      "id": "Xenova/e5-small-v2",
+      "version": "02af79985278377e65c724a76275707cb0333c70:q8:512",
+      "loadMs": 467.83140000000003,
+      "top1": 12,
+      "hybridAny": 12,
+      "ambiguousSuggestions": 1,
+      "positive": 12,
+      "rows": [
+        {
+          "text": "quiet",
+          "expected": [],
+          "top": [
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.863685885048836
+            },
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.8552036978858757
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.8429871387389396
+            }
+          ],
+          "hybrid": [
+            "quiet_evenings"
+          ]
+        },
+        {
+          "text": "soft-spoken",
+          "expected": [
+            "soft_spoken"
+          ],
+          "top": [
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.9169097368424673
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.8241649904712497
+            },
+            {
+              "tag": "calm_under_pressure",
+              "similarity": 0.8114407076184131
+            }
+          ],
+          "hybrid": [
+            "soft_spoken"
+          ]
+        },
+        {
+          "text": "I speak in a gentle, low voice",
+          "expected": [
+            "soft_spoken"
+          ],
+          "top": [
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.8575325380961764
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.8022604367259859
+            },
+            {
+              "tag": "calm_under_pressure",
+              "similarity": 0.7983385570218045
+            }
+          ],
+          "hybrid": [
+            "soft_spoken"
+          ]
+        },
+        {
+          "text": "I am introverted",
+          "expected": [
+            "introverted"
+          ],
+          "top": [
+            {
+              "tag": "introverted",
+              "similarity": 0.8585161212107436
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.8233094667829636
+            },
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.8075875378347184
+            }
+          ],
+          "hybrid": [
+            "introverted"
+          ]
+        },
+        {
+          "text": "I recharge after spending time by myself",
+          "expected": [
+            "introverted"
+          ],
+          "top": [
+            {
+              "tag": "introverted",
+              "similarity": 0.8517185451041589
+            },
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.8031828971010498
+            },
+            {
+              "tag": "outdoors",
+              "similarity": 0.7870481704856234
+            }
+          ],
+          "hybrid": [
+            "introverted"
+          ]
+        },
+        {
+          "text": "enjoys quiet evenings",
+          "expected": [
+            "quiet_evenings"
+          ],
+          "top": [
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.8856382537225354
+            },
+            {
+              "tag": "lively_events",
+              "similarity": 0.8352340980923372
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.8048869125678122
+            }
+          ],
+          "hybrid": [
+            "quiet_evenings"
+          ]
+        },
+        {
+          "text": "A slow night at home is my favorite way to spend a weekend",
+          "expected": [
+            "quiet_evenings"
+          ],
+          "top": [
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.8547079400266437
+            },
+            {
+              "tag": "lively_events",
+              "similarity": 0.806803198178146
+            },
+            {
+              "tag": "creative_hobbies",
+              "similarity": 0.7813609561459937
+            }
+          ],
+          "hybrid": [
+            "quiet_evenings"
+          ]
+        },
+        {
+          "text": "shy around strangers",
+          "expected": [
+            "shy_strangers"
+          ],
+          "top": [
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.9259456457186112
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.8190288119731088
+            },
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.8173459613873808
+            }
+          ],
+          "hybrid": [
+            "shy_strangers"
+          ]
+        },
+        {
+          "text": "I feel timid meeting unfamiliar people",
+          "expected": [
+            "shy_strangers"
+          ],
+          "top": [
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.8533754218312228
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.8216048229333572
+            },
+            {
+              "tag": "lively_events",
+              "similarity": 0.8081131078189102
+            }
+          ],
+          "hybrid": [
+            "shy_strangers"
+          ]
+        },
+        {
+          "text": "calm under pressure",
+          "expected": [
+            "calm_under_pressure"
+          ],
+          "top": [
+            {
+              "tag": "calm_under_pressure",
+              "similarity": 0.9067872593830902
+            },
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.8167219595091966
+            },
+            {
+              "tag": "lively_events",
+              "similarity": 0.8120766686078809
+            }
+          ],
+          "hybrid": [
+            "calm_under_pressure"
+          ]
+        },
+        {
+          "text": "I stay composed in emergencies",
+          "expected": [
+            "calm_under_pressure"
+          ],
+          "top": [
+            {
+              "tag": "calm_under_pressure",
+              "similarity": 0.8304930586171166
+            },
+            {
+              "tag": "quiet_evenings",
+              "similarity": 0.8008054965197758
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.7841638515305651
+            }
+          ],
+          "hybrid": [
+            "calm_under_pressure"
+          ]
+        },
+        {
+          "text": "socially active but soft-spoken",
+          "expected": [
+            "soft_spoken"
+          ],
+          "top": [
+            {
+              "tag": "soft_spoken",
+              "similarity": 0.8716344670542086
+            },
+            {
+              "tag": "shy_strangers",
+              "similarity": 0.8494469397071539
+            },
+            {
+              "tag": "introverted",
+              "similarity": 0.8231883778991792
+            }
+          ],
+          "hybrid": [
+            "soft_spoken"
+          ]
+        },
+        {
+          "text": "I enjoy hiking and pottery",
+          "expected": [
+            "outdoors",
+            "creative_hobbies"
+          ],
+          "top": [
+            {
+              "tag": "outdoors",
+              "similarity": 0.840494351112831
+            },
+            {
+              "tag": "creative_hobbies",
+              "similarity": 0.8372619090123701
+            },
+            {
+              "tag": "lively_events",
+              "similarity": 0.792322504334365
+            }
+          ],
+          "hybrid": [
+            "outdoors",
+            "creative_hobbies"
+          ]
+        }
+      ]
+    }
+  }
+}
