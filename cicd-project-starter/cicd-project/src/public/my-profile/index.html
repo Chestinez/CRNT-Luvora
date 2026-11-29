@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My profile · Luvora</title>
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="./profile.css" />
+    <script src="/theme.js"></script>
+    <script src="./profile.js" defer></script>
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="/auth/account.html">Luvora <span aria-hidden="true">♡</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/discovery/">Discovery</a><a href="./" aria-current="page">My profile</a
+        ><a href="/auth/settings.html">Settings</a>
+      </nav>
+    </aside>
+    <main>
+      <header><h1>My profile</h1></header>
+      <p id="status" role="status">Loading your profile…</p>
+      <section class="profile" id="profile" aria-labelledby="identity" hidden>
+        <div class="portrait">
+          <span id="initial" aria-hidden="true"></span>
+          <img id="photo" alt="Your primary profile photo" hidden />
+          <p id="photo-status" role="status">Loading photo…</p>
+        </div>
+        <div class="details">
+          <h2 id="identity"></h2>
+          <p id="pronouns" hidden></p>
+          <p id="bio"></p>
+          <section id="about" hidden>
+            <h3>About me</h3>
+            <ul aria-label="Profile details">
+              <li id="gender" hidden></li>
+              <li id="zodiac" hidden></li>
+            </ul>
+          </section>
+        </div>
+      </section>
+      <noscript>Enable JavaScript to load your profile.</noscript>
+    </main>
+  </body>
+</html>
