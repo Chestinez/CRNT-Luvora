@@ -54,7 +54,8 @@ This project demonstrates a CRUD web application with a complete CI/CD workflow.
 │   └── cd.yml                  # CD pipeline (deployment placeholder)
 ├── __tests__/
 │   ├── unit/                   # Jest unit tests
-│   └── integration/            # Jest + Supertest integration tests
+│   ├── integration/           # Jest + Supertest integration tests
+│   └── sql/                   # PostgreSQL profile-learning regressions
 ├── configs/
 │   ├── eslint.config.mjs       # ESLint config
 │   ├── jest-integration-setup.js
@@ -62,7 +63,9 @@ This project demonstrates a CRUD web application with a complete CI/CD workflow.
 │   └── playwright-global-setup.js
 ├── scripts/
 │   ├── qa-report.js             # Combined QA report generator
-│   ├── reset.js                # Database schema reset (reads schema.sql)
+│   ├── reset.js                # Starter table reset and seed
+│   ├── starter-schema.sql      # Person and Something tables
+│   ├── test-integration.js     # Disposable Luvora database and test runner
 │   ├── seed.js                 # Database seeding with sample data
 │   └── clean-test-results.js   # Cleanup stale test results
 ├── src/
@@ -79,7 +82,7 @@ This project demonstrates a CRUD web application with a complete CI/CD workflow.
 │       ├── index.html          # Frontend UI
 │       └── index.js            # Frontend JavaScript
 ├── e2e-tests/                  # Playwright E2E test specs
-├── schema.sql                  # Database schema (single source of truth)
+├── db_Schema_Change_log/        # Luvora schema and migrations
 ├── package.json
 └── README.md
 ```
@@ -91,7 +94,7 @@ This project demonstrates a CRUD web application with a complete CI/CD workflow.
 ### Prerequisites
 
 - **Node.js** (v22 or later)
-- **2 PostgreSQL databases** — one for development, one for testing (e.g. [Neon DB](https://neon.tech))
+- **PostgreSQL** for development and a disposable pgvector instance for [integration tests](#integration-database)
 
 ### 1. Clone the repository
 
@@ -120,11 +123,13 @@ PORT=3000
 **.env.test** (testing)
 
 ```
-DATABASE_URL=postgresql://<user>:<password>@<host>/<test-db-name>?sslmode=require
+TEST_DATABASE_URL=postgresql://<admin>:<password>@<local-host>/<maintenance-db>
+DATABASE_URL=postgresql://<user>:<password>@<host>/<playwright-test-db>
 PORT=3001
 ```
 
-> **Why two databases?** Tests reset the database before each run, so using a separate test database prevents losing your development data.
+Integration tests create their own database on the instance at `TEST_DATABASE_URL`.
+Playwright resets the starter tables on the test `DATABASE_URL`.
 
 ### 4. Set up the database
 
@@ -132,7 +137,8 @@ PORT=3001
 npm run migration:reset
 ```
 
-This reads `schema.sql` and creates the `Person` and `Something` tables.
+This resets and seeds the starter `Person` and `Something` tables. To set up
+Luvora Discovery, follow the [demo setup](luvora-demo-runner.md#prepare-supabase).
 
 ### 5. Seed sample data (optional)
 
@@ -158,10 +164,11 @@ The app runs at `http://localhost:3000` by default.
 | -------------------------- | ---------------------------------------- |
 | `npm run start`            | Start the dev server (`.env.dev`)        |
 | `npm run seed`             | Seed database with sample data           |
-| `npm run migration:reset`  | Reset database schema using `schema.sql` |
+| `npm run migration:reset`  | Reset and seed the starter tables       |
 | `npm run test`             | Run all tests (unit + integration + E2E) |
 | `npm run test:unit`        | Run unit tests only                      |
-| `npm run test:integration` | Run integration tests only               |
+| `npm run test:integration` | Run migrated SQL and HTTP integration tests |
+| `npm run test:sql`         | Run profile-learning SQL regressions     |
 | `npm run test:e2e`         | Run Playwright E2E tests                 |
 | `npm run test:trace`       | Run E2E tests with trace recording       |
 | `npm run lint`             | Run ESLint                               |
@@ -214,7 +221,9 @@ Tests each model function in isolation with a **mocked database** (`jest.mock`).
 
 #### Integration Tests (`__tests__/integration/`)
 
-Tests API endpoints against a **real database** using Supertest.
+Tests API endpoints using Supertest and runs PostgreSQL assertions for profile
+learning. The SQL suite applies the Luvora migrations in a disposable database
+and covers ranking, permissions, consent, signal decay, and cursor handling.
 
 | Technique                | Examples                                                                                 |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
@@ -265,52 +274,89 @@ npm run test
 # Individual test types
 npm run test:unit
 npm run test:integration
+npm run test:sql
 npm run test:e2e
 ```
+
+### Integration database
+
+Run these commands from the folder containing `package.json`. Start a local
+PostgreSQL instance with pgvector available. For example, with Docker Desktop
+running in Linux-container mode:
+
+```powershell
+docker run --rm --name luvora-test-postgres -e POSTGRES_PASSWORD=luvora_test -p 127.0.0.1:55432:5432 -d pgvector/pgvector:pg17
+docker exec luvora-test-postgres pg_isready -U postgres
+```
+
+When PostgreSQL accepts connections, set the following in `.env.test`:
+
+```dotenv
+TEST_DATABASE_URL=postgresql://postgres:luvora_test@127.0.0.1:55432/postgres
+```
+
+Use the administrator of a disposable local instance. The runner provisions the
+minimal Auth and Storage objects needed by the migrations, including three
+non-login roles if the cluster lacks them. It creates a unique test database,
+applies the Luvora migrations in order, and drops the database after the run.
+The SQL fixtures simulate the authenticated database role and JWT claims.
+
+`npm run test:sql` runs the SQL suite only. `npm run test:integration` also
+runs the HTTP routes and signed-in personality assessment against the disposable database.
+The personality test uses a simulated Supabase Auth response. To try the quiz in the app,
+apply `db_Schema_Change_log/05_personality/001_personality_assessments.sql` to your
+development Supabase database and open the quiz from your signed-in account page. For
+`npm run test:e2e` or the full `npm test`, also set `DATABASE_URL` in `.env.test`
+to a dedicated Playwright test database and set `PORT=3001`. The Playwright
+setup resets and seeds the starter `Person` and `Something` tables there.
+
+### Profile setup and demo data
+
+1. Complete [the local Auth setup](AUTH_SETUP.md) against your development
+   Supabase project. Follow the [Discovery upgrade guide](docs/development-discovery-upgrade.md)
+   for the migration order on an existing or fresh database.
+2. Start the app and sign in. Choose **Set up my profile** on the Account page.
+   Save your profile details and interests, upload a primary photo, and finish the
+   15-question compatibility questionnaire to complete onboarding. The separate
+   100-statement MBTI quiz is optional. Photo upload uses
+   `SUPABASE_SECRET_KEY` from the server environment with the private
+   `profile-photos` bucket.
+3. Open **My profile** to review or edit the saved data. In **Settings**, enable
+   **Show my profile in Discovery** when ready. Browse still requires approved
+   face verification and applies the existing reciprocal matching rules. Use a
+   second eligible account to check that the name appears on the front of the
+   Browse card and that the bio, facts, and interests appear in **Profile details**.
+   **My Profile** and an empty Discovery deck show the next profile setup step
+   when the account needs one.
+
+For a hosted photo upload error, check that the same Supabase project has a
+private Storage bucket named `profile-photos`. Its allowed MIME types should
+include `image/webp` because the app converts uploaded images to WebP. Use the
+project base URL, such as `https://your-project-ref.supabase.co`, for
+`SUPABASE_URL` and the project's server secret for `SUPABASE_SECRET_KEY`.
+Restart the app after changing its settings.
+
+Run `npm run test:integration` for the profile and Browse checks on disposable
+PostgreSQL. The test simulates Supabase Auth and records verification approval
+only inside the test database.
+
+On an existing development database, use the
+[demo-profile script](scripts/preview-retire-demo-profiles.sql) to list visible
+profiles with a known seed identity and synthetic approval. Its default
+`luvora.retire_demo_profiles = 'off'` setting previews the rows. After reviewing
+the list, change the setting to `'on'` to turn off Discovery visibility for
+those profiles. Keep the returned user IDs if you need to restore visibility
+for individual demo profiles later. This preserves the accounts and their linked records.
 
 ---
 
 ## CI/CD Pipeline
 
-The CI/CD pipeline runs on every push and pull request to `main`.
-
-### Pipeline Flow
-
-```
-Push / PR to main
-       │
-       ├── lint       (ESLint + Prettier)
-       │
-       └── test       (unit + integration + E2E)
-              │
-              │  ── main push only ──
-              │
-              ├── report   (QA report + artifacts)
-              │
-              └── pages    (publish reports to GitHub Pages)
-```
-
-| Job      | Triggers       | Description                         |
-| -------- | -------------- | ----------------------------------- |
-| `lint`   | All            | ESLint + Prettier check             |
-| `test`   | All            | Unit + integration + E2E            |
-| `report` | Main push only | Generate reports + upload artifacts |
-| `pages`  | Main push only | Deploy reports to GitHub Pages      |
-
-### Required GitHub Secrets
-
-Set these in **Settings → Secrets and variables → Actions**:
-
-| Secret         | Example Value                                                          |
-| -------------- | ---------------------------------------------------------------------- |
-| `DATABASE_URL` | `postgresql://user:password@host/dbname?sslmode=require` |
-| `APP_PORT`     | `3001`                                                                 |
-
-### GitHub Pages Setup
-
-1. Go to **Settings → Pages**
-2. Set **Source** to **GitHub Actions**
-3. Reports will be available at `https://<username>.github.io/<repo>/`
+The **Compatibility checks** workflow runs on pull requests and pushes to
+`main`, `feature/**`, and `feat/**`. It installs dependencies, runs unit tests,
+verifies the development database upgrade and HTTP integration in a disposable
+PostgreSQL service, and runs the app and Auth Playwright suites. The database
+service uses its own test credentials.
 
 ---
 
@@ -324,5 +370,3 @@ After running `npm run report`, the following reports are generated:
 | `reports/eslint-report.html`   | ESLint lint analysis       |
 | `coverage-report/index.html`   | HTML code coverage report  |
 | `playwright-report/index.html` | Playwright E2E test report |
-
-On push to `main`, these reports are automatically published to GitHub Pages.

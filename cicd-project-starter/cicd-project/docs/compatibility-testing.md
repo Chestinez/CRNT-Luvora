@@ -77,8 +77,9 @@ Start `npm run demo` (restart if already running).
 5. Complete all 15. Expect enhancement choices for MBTI and discovery, plus edit/delete controls.
 6. Open two edit tabs. Save in tab A; save in stale tab B. B must show a conflict and disable saving until reloaded.
 7. Open Ethan's port 3102. He must have his own assessment, not Maya's. Complete his questionnaire too if testing recommendations.
-8. In discovery, choose Compatibility. Eligible, verified, single members with complete questionnaires and
-   reciprocal preferences appear with alignment scores and category breakdowns. Different answers should change scores.
+8. Select **See my matches** after completing the 15 questions, or choose **Compatibility recommendations**
+   in Discovery. Eligible members with complete questionnaires and reciprocal preferences appear in score order.
+   Top picks show the scores. Open Profile details for the category breakdowns.
    Unmet dealbreakers exclude a candidate. Saved/hidden actions remain available; hiding removes a recommendation.
 9. Use My preferences to edit again. Return to Compatibility to refresh scores. MBTI completion is not required.
 10. On a disposable demo assessment, delete with confirmation. GET /api/compatibility/assessment must return null.
@@ -91,11 +92,17 @@ These actions change demo account answers. Use only demo accounts for testing.
 - Goals 30%, values 25%, communication 20%, lifestyle 15%, interests 10%.
 - Default comparison: identical option 1, different nominal option 0, flexible option 0.75, ordered partial
   credit for supported scales, Jaccard overlap for multi-select interests.
-- Explicit partner preference replaces default similarity in that direction. Weight 0/1/3 means ignore/normal/high.
-  Both directions are combined. Dealbreakers require all selected partner values to be in the accepted set.
-- No score without two valid completed questionnaires, >=10 contributing questions, and >=2 in each category.
-- Percentages describe preference alignment, not scientifically validated relationship-success probabilities.
-  MBTI and zodiac do not add arbitrary compatibility bonuses.
+- An explicit partner preference replaces default similarity in that direction. Weight 0/1/3 means ignore/normal/high.
+  The category weights are applied separately for each person, then the harmonic mean combines both directions.
+  A zero fit in either direction makes the combined score zero. Dealbreakers require every selected partner
+  value to be in the accepted set.
+- Scoring requires two valid completed questionnaires, at least 10 contributing questions, at least two in
+  each category, and some weighted answers in both directions. Category scores summarize available evidence.
+- Percentages summarize questionnaire alignment. MBTI and zodiac are profile details.
+- When displayed questionnaire scores tie, shared profile interests decide the order. The matcher
+  divides the shared tags by the number of distinct tags across the pair, then uses the account ID
+  for any remaining ties. Missing interests or an opt-out on either side give no interest tie-break.
+  Profile details can show shared tags and a matching public relationship goal.
 - Recommendations enforce reciprocal gender, hard age, hard region and hard goal filters. Empty gender selections
   mean no gender restriction. Existing can_match_users also enforces adult/verified/discoverable/unblocked/single.
 - Coordinates do not exist in this schema. If either member sets max_distance_km, this implementation excludes
@@ -103,8 +110,50 @@ These actions change demo account answers. Use only demo accounts for testing.
   Do not advertise working distance matching until the matching teammate adds a location-aware implementation.
 - Up to 500 visible candidates (stable UUID order) are scored, returning the best 30 of that pool. This is a
   bounded student-project implementation, not global ranking over an unlimited population.
-- For You is still your teammate's existing feed. Compatibility is a separate dropdown choice. Coordinate before
-  replacing the team's general matching algorithm or making compatibility a default filter.
+- **Compatibility recommendations** is the questionnaire-ranked list. With personalization enabled,
+  that list becomes **For You**. **Discover people** remains available for general browsing and search.
+
+## Verify For You learning
+
+Apply [the For You migration](../db_Schema_Change_log/09_questionnaire_learning/001_for_you_questionnaire.sql)
+after the existing profile learning migrations, then apply
+[interest feedback](../db_Schema_Change_log/10_discovery_feedback/001_interest_feedback.sql) and
+[recommendation views](../db_Schema_Change_log/10_discovery_feedback/002_recommendation_views.sql)
+in order. Use signed-in test accounts with completed questionnaires and turn on **Personalize For
+You** in **Settings → Recommendation settings**.
+
+1. Open **For You** from Settings. With fresh learning history, the order matches the questionnaire baseline.
+2. Like a profile with known interests or send a connection request. Reload the list to compare order.
+   The displayed questionnaire percentages stay the same. Close scores can change order when candidates
+   have different overlap with the feedback. The order can stay the same when signals are weak or similar.
+3. Open **Profile details → More like this** and choose an interest. Reload For You and check that the
+   choice stays selected. Select it again to undo it.
+4. Send an invitation from For You and accept it from the other account. An administrator can
+   verify the stored display position and acceptance time in `public.profile_recommendation_outcomes`.
+   Views are deduplicated per viewer, profile and UTC day. After opening a new deck, data older
+   than 30 days is pruned for that viewer.
+5. Select **Reset learned preferences** in Settings. Return to For You and confirm the original order
+   and your existing Likes. Turn personalization off and confirm the same baseline under
+   **Compatibility recommendations**.
+
+The server combines the two directional questionnaire fits with bounded, confidence-weighted learning
+from already captured feedback. The private adjustment can change order by at most 10 alignment points
+and is excluded from the display score. Saved eligibility rules and questionnaire dealbreakers still
+exclude pairs. Missing evidence adds no adjustment. Fresh and reset viewers follow the stated baseline.
+Chosen interests contribute up to three points within that same limit. With learned or chosen-interest
+evidence, For You can move one eligible profile to the fifth slot when its adjusted score is within
+three points and its interest tags are less similar to the first four. Views and acceptances are recorded
+for evaluation. Sending an invitation still contributes the existing learning signal.
+
+## Seed-account ranking check
+
+The [Luvora Lab V5 decision](https://github.com/Chestinez/CRNT-Luvora/blob/archive/luvora-lab/experiments/v5/V5_FINAL_DECISION.md)
+uses structured reciprocal compatibility as a starting point. Testing with the six fictional accounts
+produced 30 directed recommendations. Nisha and Marcus ranked each other first at 90%.
+
+An offline comparison blended 5% same-letter MBTI similarity into the questionnaire score when both members
+had published their types. Six directed recommendations had enough MBTI data, and the change reordered one member's list.
+These fixtures have no independent match-quality labels, so the app ranks with the 15-question data.
 
 ## Suggested commits
 

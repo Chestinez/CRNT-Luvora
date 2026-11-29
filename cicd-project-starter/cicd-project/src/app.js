@@ -22,6 +22,7 @@ app.use(express.json());
 app.use('/api/auth', createAuthRouter());
 app.get('/signup', (_req, res) => res.redirect('/auth/signup.html'));
 app.get(['/', '/login'], (_req, res) => res.redirect('/auth/login.html'));
+app.get('/auth/profile.html', (_req, res) => res.redirect('/profile-setup/?mode=edit'));
 
 // Serve static files (HTML, CSS, JS, images) from the 'public' folder.
 app.use(express.static(path.join(__dirname, 'public')));
@@ -32,10 +33,13 @@ app.get('/favicon.ico', (req, res) => res.status(204).end());
 app.use('/somethings', somethingRouter);
 app.use('/persons', personRouter);
 // Supabase-verified identity supplies the existing social routes with req.user.id.
-app.use(['/api/posts', '/api/discovery'], (_req, res, next) => {
-  res.set('Cache-Control', 'no-store');
-  next();
-});
+app.use(
+  ['/api/posts', '/api/discovery', '/api/personality', '/api/profile-setup', '/api/compatibility'],
+  (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  },
+);
 app.use('/api/posts', sameOrigin, authenticate, postRouter);
 app.use('/api/discovery', sameOrigin, authenticate, discoveryRouter);
 app.use('/api/profile-setup/me/photos', sameOrigin, authenticate, profilePhotoRouter);
@@ -55,7 +59,7 @@ app.use((req, res, next) => {
 // this as an error handler. 'next' is not used here, so we disable the ESLint rule.
 // eslint-disable-next-line no-unused-vars
 app.use((error, req, res, next) => {
-  if (req.path.startsWith('/api/')) {
+  if (/^\/api(?:\/|$)/i.test(req.path)) {
     const status = error.status || 500;
     const message = error.expose ? error.message : 'Could not complete the request.';
     if (!error.expose) console.error('Luvora API request failed', error.code || status);

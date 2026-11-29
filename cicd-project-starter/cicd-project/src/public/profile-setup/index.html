@@ -13,7 +13,7 @@
       <nav aria-label="Main navigation">
         <a class="brand" href="/" aria-label="Luvora home"
           ><span aria-hidden="true">♡</span> Luvora</a
-        ><span class="nav-label">Profile setup</span>
+        ><span id="section-label" class="nav-label">Profile setup</span>
       </nav>
     </header>
     <main>
@@ -68,11 +68,30 @@
               ></textarea>
               <small id="bio-count">0 / 150</small>
             </div>
-            <button class="primary" type="submit">
+            <div class="pair">
+              <div class="field">
+                <label for="region-code">Region code <span>(optional)</span></label>
+                <input id="region-code" maxlength="40" placeholder="SG" />
+              </div>
+              <div class="field">
+                <label for="relationship-goal">Looking for <span>(optional)</span></label>
+                <input id="relationship-goal" maxlength="80" list="relationship-goals" />
+                <datalist id="relationship-goals">
+                  <option value="long-term"></option>
+                  <option value="getting to know people"></option>
+                </datalist>
+              </div>
+            </div>
+            <fieldset id="interest-field" class="field" hidden>
+              <legend>Interests <span>(optional)</span></legend>
+              <div id="interest-choices" class="interest-choices"></div>
+            </fieldset>
+            <button id="save-basics" class="primary" type="submit">
               Save and continue <span aria-hidden="true">→</span>
             </button>
           </fieldset>
         </form>
+        <button id="cancel-edit" class="secondary" type="button" hidden>Cancel</button>
         <section id="saved" hidden>
           <h2>Profile photo</h2>
           <form id="photo-form" hidden>
@@ -89,9 +108,9 @@
           </form>
           <p id="photo-status" role="status"></p>
           <p id="photo-error" class="error" role="alert"></p>
-          <button id="retry-photo" class="secondary" type="button" hidden>Check saved photo</button>
+          <button id="retry-photo" class="secondary" type="button" hidden>Retry photo check</button>
           <a id="photo-continue" class="primary" href="/compatibility/" hidden
-            >Continue to compatibility questions →</a
+            >Continue to the 15 compatibility questions →</a
           >
           <button id="edit" class="secondary" type="button">Edit my basics</button>
         </section>

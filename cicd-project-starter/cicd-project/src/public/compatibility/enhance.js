@@ -3,6 +3,10 @@
   const el = (id) => document.getElementById(id);
   let assessment;
   let busy = false;
+  function routeSession(response, data) {
+    if (response.status === 401) window.location.replace('/login');
+    if (data.code === 'MFA_REQUIRED') window.location.replace('/auth/security.html');
+  }
   async function load() {
     el('content').hidden = true;
     el('retry').hidden = true;
@@ -11,6 +15,7 @@
     try {
       const response = await fetch('/api/compatibility/assessment');
       const data = await response.json();
+      routeSession(response, data);
       if (!response.ok) throw new Error(data.error || 'Could not load progress.');
       assessment = data.assessment;
       const complete = Boolean(assessment?.core_completed_at);
@@ -21,6 +26,7 @@
       el('core').querySelector('strong').textContent = complete
         ? 'Edit my answers and partner preferences →'
         : 'Complete my core preferences →';
+      el('matches').hidden = !complete;
       el('delete').hidden = !assessment;
       el('content').hidden = false;
     } catch (error) {
@@ -47,8 +53,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ revision: assessment.revision }),
       });
-      if (!response.ok)
-        throw new Error((await response.json()).error || 'Could not delete answers.');
+      if (!response.ok) {
+        const data = await response.json();
+        routeSession(response, data);
+        throw new Error(data.error || 'Could not delete answers.');
+      }
       await load();
     } catch (error) {
       el('notice').textContent = error.message;

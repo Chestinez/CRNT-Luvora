@@ -2,23 +2,16 @@ const express = require('express');
 const createError = require('http-errors');
 const sharp = require('sharp');
 const { createHash } = require('node:crypto');
-const { createClient } = require('@supabase/supabase-js');
 const withViewer = require('../../db/with-viewer');
 const { getViewerId } = require('../../controllers/viewer');
+const {
+  requestStorage,
+  storageFailure,
+  isOwnedPhotoPath,
+} = require('../../services/profile-photo-storage');
 
 const router = express.Router();
 const types = ['image/jpeg', 'image/png', 'image/webp'];
-let storage;
-
-function bucket() {
-  if (!storage) {
-    const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env;
-    if (!url || !key)
-      throw createError(503, 'Profile photo storage is not configured.', { expose: true });
-    storage = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  }
-  return storage.storage.from('profile-photos');
-}
 
 async function primary(db, id) {
   const { rows } = await db.query(
@@ -58,16 +51,11 @@ router.get('/primary', async (_req, res) => {
   const path = await withViewer(id, (db) => primary(db, id));
   if (!path) return res.json({ photo: null });
   // Signing uses a server credential. Allow only plain object keys under this viewer.
-  const [owner, ...parts] = path.split('/');
-  if (
-    owner !== id ||
-    !parts.length ||
-    parts.some((p) => !/^[\w.-]+$/.test(p) || p === '.' || p === '..')
-  ) {
+  if (!isOwnedPhotoPath(id, path)) {
     throw createError(500, 'Invalid primary photo path.');
   }
-  const { data, error } = await bucket().createSignedUrl(path, 300);
-  if (error || !data?.signedUrl) throw createError(502, 'Could not retrieve photo.');
+  const data = await requestStorage('preview', (photos) => photos.createSignedUrl(path, 300));
+  if (!data?.signedUrl) throw storageFailure('preview');
   res.json({ photo: { url: data.signedUrl } });
 });
 
@@ -96,11 +84,12 @@ router.post(
         [id, path],
       );
       // Stable per-user key makes a retry safe if storage succeeds before a DB failure.
-      const { error } = await bucket().upload(path, image, {
-        contentType: 'image/webp',
-        upsert: true,
-      });
-      if (error) throw createError(502, 'Could not upload photo.');
+      await requestStorage('upload', (photos) =>
+        photos.upload(path, image, {
+          contentType: 'image/webp',
+          upsert: true,
+        }),
+      );
       return true;
     });
     res.status(created ? 201 : 200).json({ saved: true });

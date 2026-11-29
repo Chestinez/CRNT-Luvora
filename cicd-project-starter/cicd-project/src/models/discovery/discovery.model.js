@@ -1,20 +1,26 @@
 const profileFields = `p.user_id, p.display_name, p.age_years, p.bio, p.gender, p.pronouns,
-  p.mbti_type, p.zodiac_sign, p.region_code, p.relationship_goal, p.interests`;
+  p.mbti_type, p.zodiac_sign, p.region_code, p.relationship_goal, p.interests,
+  p.primary_photo_path IS NOT NULL AS has_primary_photo`;
 
 function browsingState(db) {
   return db.query('SELECT public.profile_browsing_state() AS state');
+}
+
+function profilePhotoPath(db, profileId) {
+  return db.query(
+    `SELECT primary_photo_path FROM public.discoverable_profiles
+     WHERE user_id = $1 AND user_id <> auth.uid()`,
+    [profileId],
+  );
 }
 
 function listProfiles(db, viewerId, limit) {
   return db.query(
     `SELECT ${profileFields}, saved.target_user_id IS NOT NULL AS is_saved
      FROM public.discoverable_profiles p
-     LEFT JOIN public.user_preferences preferences ON preferences.user_id = $1
      LEFT JOIN public.profile_browse_actions saved
        ON saved.viewer_id = $1 AND saved.target_user_id = p.user_id AND saved.action = 'saved'
-     WHERE p.user_id <> $1
-       AND (NOT coalesce(preferences.hard_age, true)
-         OR p.age_years BETWEEN coalesce(preferences.min_age, 18) AND coalesce(preferences.max_age, 100))
+     WHERE public.can_match_users($1, p.user_id)
        AND NOT EXISTS (
          SELECT 1 FROM public.profile_browse_actions hidden
          WHERE hidden.viewer_id = $1 AND hidden.target_user_id = p.user_id AND hidden.action = 'hidden'
@@ -23,6 +29,81 @@ function listProfiles(db, viewerId, limit) {
      LIMIT $2`,
     [viewerId, limit],
   );
+}
+
+function listCompatibleProfiles(db, snapshotId, position, options) {
+  return db.query(
+    `SELECT ${profileFields}, page.is_saved, page.snapshot_id, page.item_position,
+            page.alignment, page.shared_count
+     FROM public.list_compatible_profiles($1, $2, $3) AS page
+     CROSS JOIN LATERAL (SELECT (page.profile).*) AS p
+     ORDER BY page.item_position`,
+    [snapshotId, position, options],
+  );
+}
+
+function manageProfileLearning(db, enabled, reset) {
+  return db.query('SELECT public.manage_profile_learning($1, $2) AS enabled', [enabled, reset]);
+}
+
+function changeInterestFeedback(db, targetId, slug, enabled) {
+  return db.query('SELECT public.set_profile_interest_feedback($1, $2, $3)', [
+    targetId,
+    slug,
+    enabled,
+  ]);
+}
+
+function recordRecommendationView(db, deckId, targetId) {
+  return db.query('SELECT public.record_profile_recommendation_view($1, $2)', [deckId, targetId]);
+}
+
+const searchableProfile = `p.age_years BETWEEN 18 AND 120
+  AND public.can_match_users($1, p.user_id)
+  AND NOT EXISTS (
+    SELECT 1 FROM public.profile_browse_actions hidden
+    WHERE hidden.viewer_id = $1 AND hidden.target_user_id = p.user_id AND hidden.action = 'hidden'
+  )`;
+
+function searchCandidates(db, viewerId, query, limit) {
+  return db.query(
+    `WITH search AS (
+      SELECT tsvector_to_array(to_tsvector('english', regexp_replace($2, '[_-]+', ' ', 'g'))) AS words
+    )
+    SELECT p.user_id, p.bio, p.interests, p.relationship_goal,
+      CASE WHEN cardinality(search.words) = 0 THEN 0 ELSE
+        (SELECT sum(CASE WHEN word = ANY(document.tags) THEN 1.0 ELSE 0.8 END)
+          FROM unnest(search.words) AS word
+          WHERE word = ANY(document.tags) OR word = ANY(document.bio)) / cardinality(search.words)
+      END AS keyword_fit
+    FROM public.discoverable_profiles p CROSS JOIN search
+    CROSS JOIN LATERAL (
+      SELECT tsvector_to_array(to_tsvector('english', replace(replace(
+        concat_ws(' ', array_to_string(p.interests, ' '), p.relationship_goal), '_', ' '), '-', ' '))) AS tags,
+        tsvector_to_array(to_tsvector('english', coalesce(p.bio, ''))) AS bio
+    ) AS document
+    WHERE ${searchableProfile}
+    ORDER BY keyword_fit DESC NULLS LAST, p.user_id
+    LIMIT $3`,
+    [viewerId, query, limit],
+  );
+}
+
+function listSearchResults(db, viewerId, ids) {
+  return db.query(
+    `SELECT ${profileFields}, saved.target_user_id IS NOT NULL AS is_saved
+    FROM unnest($2::uuid[]) WITH ORDINALITY AS result(user_id, position)
+    JOIN public.discoverable_profiles p ON p.user_id = result.user_id
+    LEFT JOIN public.profile_browse_actions saved ON saved.viewer_id = $1
+      AND saved.target_user_id = p.user_id AND saved.action = 'saved'
+    WHERE ${searchableProfile}
+    ORDER BY result.position`,
+    [viewerId, ids],
+  );
+}
+
+function profileCompatibility(db, targetId) {
+  return db.query('SELECT * FROM public.explain_profile_compatibility($1)', [targetId]);
 }
 
 function listActionProfiles(db, viewerId, action) {
@@ -112,11 +193,14 @@ function listConnections(db, viewerId) {
   );
 }
 
-function sendConnectionRequest(db, viewerId, targetId) {
+function sendConnectionRequest(db, viewerId, targetId, deckId) {
+  const source = deckId
+    ? 'public.send_recommended_match_request($2, $3)'
+    : 'public.send_match_request($2)';
   return db.query(
     `SELECT request.id, CASE WHEN request.sender_id = $1 THEN 'sent' ELSE 'received' END AS direction
-     FROM public.send_match_request($2) AS request`,
-    [viewerId, targetId],
+     FROM ${source} AS request`,
+    deckId ? [viewerId, targetId, deckId] : [viewerId, targetId],
   );
 }
 
@@ -132,8 +216,16 @@ function endConnection(db, connectionId, requestId) {
 }
 
 module.exports = {
+  profilePhotoPath,
   browsingState,
   listProfiles,
+  listCompatibleProfiles,
+  manageProfileLearning,
+  changeInterestFeedback,
+  recordRecommendationView,
+  searchCandidates,
+  listSearchResults,
+  profileCompatibility,
   listActionProfiles,
   addProfileAction,
   removeProfileAction,

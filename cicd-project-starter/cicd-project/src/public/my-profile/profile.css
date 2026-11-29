@@ -103,6 +103,21 @@ h1 {
   padding-top: 1rem;
   overflow-wrap: anywhere;
 }
+.identity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.identity-row .edit-profile {
+  padding: 0.55rem 1rem;
+  border-radius: 0.65rem;
+  background: var(--rose, #f6a4b1);
+  color: var(--bg, #191622);
+  text-decoration: none;
+  font-weight: 650;
+}
 h2 {
   font-size: clamp(2.3rem, 4vw, 4rem);
   letter-spacing: -0.05em;
@@ -118,9 +133,42 @@ h3 {
   font-size: 1.2rem;
   margin-block: 1.7rem 2rem;
 }
-#about {
+#about,
+#personality,
+#discovery-readiness {
   border-top: 1px solid var(--line, #55445c);
   padding-top: 1.3rem;
+}
+#personality,
+#discovery-readiness {
+  margin-top: 1.5rem;
+}
+.personality-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+#personality-type {
+  font-size: 2rem;
+  letter-spacing: 0.03em;
+}
+#character-name {
+  margin: 0;
+}
+#character-symbol {
+  color: var(--rose, #f6a4b1);
+  font-size: 3rem;
+}
+#character-image {
+  width: 5rem;
+  height: 5rem;
+  object-fit: contain;
+}
+#quiz-link {
+  display: inline-block;
+  margin-top: 0.65rem;
 }
 h3 {
   font-size: 1rem;

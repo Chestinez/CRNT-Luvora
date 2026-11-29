@@ -3,8 +3,12 @@
   const el = (id) => document.getElementById(id);
   const endpoint = '/api/profile-setup/me/photos/primary';
   const img = el('primary-photo');
+  const fileInput = el('photo-file');
+  const uploadButton = el('upload-photo');
+  const retryCheck = el('retry-photo');
   let busy = false;
   let focusNext = false;
+  let saved = false;
 
   async function api(options) {
     const res = await fetch(endpoint, { cache: 'no-store', ...options });
@@ -13,39 +17,64 @@
     return result;
   }
 
-  async function sync(file) {
+  function showPhotoCheckRetry() {
+    retryCheck.textContent = saved ? 'Retry photo preview' : 'Retry photo check';
+    retryCheck.hidden = false;
+  }
+
+  async function sync(file, manualCheck = false) {
     if (busy) return;
     busy = true;
-    el('photo-file').disabled = true;
-    el('upload-photo').disabled = true;
-    el('retry-photo').hidden = true;
+    let uploadPending = Boolean(file);
+    fileInput.disabled = true;
+    uploadButton.disabled = true;
+    retryCheck.hidden = true;
     el('photo-error').textContent = '';
     el('photo-status').textContent = file ? 'Uploading your photo…' : 'Checking your photo…';
     try {
-      if (file) await api({ method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+      if (file) {
+        const result = await api({
+          method: 'POST',
+          headers: { 'Content-Type': file.type },
+          body: file,
+        });
+        saved = result.saved === true;
+        uploadPending = false;
+      }
       const { photo } = await api();
-      el('photo-form').hidden = Boolean(photo);
-      el('photo-continue').hidden = !photo;
+      saved = Boolean(photo);
+      el('photo-form').hidden = saved;
+      el('photo-continue').hidden = !saved;
       img.hidden = true;
       el('avatar').hidden = false;
       if (photo) img.src = photo.url;
       else img.removeAttribute('src');
-      el('photo-status').textContent = photo ? 'Your primary photo is saved.' : '';
+      el('photo-status').textContent = photo
+        ? 'Your primary photo is saved.'
+        : manualCheck
+          ? 'No primary photo has been saved yet.'
+          : '';
     } catch (error) {
       el('photo-error').textContent = error.message;
-      el('photo-status').textContent = '';
-      el('retry-photo').hidden = false;
+      el('photo-status').textContent = saved ? 'Your primary photo is saved.' : '';
+      if (saved) {
+        el('photo-form').hidden = true;
+        el('photo-continue').hidden = false;
+      }
+      if (uploadPending) {
+        uploadButton.textContent = 'Retry upload';
+      } else {
+        showPhotoCheckRetry();
+      }
     } finally {
       busy = false;
-      el('photo-file').disabled = false;
-      el('upload-photo').disabled = false;
+      fileInput.disabled = false;
+      uploadButton.disabled = false;
       if (focusNext && !el('saved').hidden) {
-        const target = !el('retry-photo').hidden
-          ? 'retry-photo'
-          : el('photo-form').hidden
-            ? 'photo-continue'
-            : 'photo-file';
-        el(target).focus();
+        if (uploadPending) uploadButton.focus();
+        else if (!retryCheck.hidden) retryCheck.focus();
+        else if (saved) el('photo-continue').focus();
+        else fileInput.focus();
       }
       focusNext = false;
     }
@@ -57,11 +86,14 @@
   img.addEventListener('error', () => {
     if (!img.hasAttribute('src')) return;
     el('photo-error').textContent = 'The photo is saved, but the preview could not load.';
-    el('retry-photo').hidden = false;
+    showPhotoCheckRetry();
+  });
+  fileInput.addEventListener('change', () => {
+    uploadButton.textContent = 'Upload photo';
   });
   el('photo-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    const file = el('photo-file').files[0];
+    const file = fileInput.files[0];
     if (
       !file ||
       !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
@@ -78,6 +110,9 @@
     focusNext = true;
     sync();
   });
-  el('retry-photo').addEventListener('click', () => sync());
+  retryCheck.addEventListener('click', () => {
+    focusNext = true;
+    sync(undefined, true);
+  });
   sync();
 })();

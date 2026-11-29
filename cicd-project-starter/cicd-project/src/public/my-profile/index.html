@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="/theme.css" />
     <link rel="stylesheet" href="./profile.css" />
     <script src="/theme.js"></script>
+    <script src="/personality/personality-data.js" defer></script>
+    <script src="/profile-setup/readiness.js" defer></script>
     <script src="./profile.js" defer></script>
   </head>
   <body>
@@ -27,7 +29,10 @@
           <p id="photo-status" role="status">Loading photo…</p>
         </div>
         <div class="details">
-          <h2 id="identity"></h2>
+          <div class="identity-row">
+            <h2 id="identity"></h2>
+            <a class="edit-profile" href="/profile-setup/?mode=edit">Edit profile</a>
+          </div>
           <p id="pronouns" hidden></p>
           <p id="bio"></p>
           <section id="about" hidden>
@@ -35,7 +40,28 @@
             <ul aria-label="Profile details">
               <li id="gender" hidden></li>
               <li id="zodiac" hidden></li>
+              <li id="region" hidden></li>
+              <li id="goal" hidden></li>
             </ul>
+            <ul id="interests" aria-label="Interests" hidden></ul>
+          </section>
+          <section id="personality" aria-labelledby="personality-heading">
+            <h3 id="personality-heading">Personality</h3>
+            <p id="personality-status" role="status">Loading personality…</p>
+            <div class="personality-result" id="personality-result" hidden>
+              <div>
+                <strong id="personality-type"></strong>
+                <p id="character-name"></p>
+              </div>
+              <span id="character-symbol" aria-hidden="true"></span>
+              <img id="character-image" alt="" hidden />
+            </div>
+            <a id="quiz-link" href="/personality/" hidden></a>
+          </section>
+          <section id="discovery-readiness" aria-labelledby="discovery-readiness-heading" hidden>
+            <h3 id="discovery-readiness-heading">Discovery status</h3>
+            <p id="discovery-readiness-text"></p>
+            <a id="discovery-readiness-action" hidden></a>
           </section>
         </div>
       </section>

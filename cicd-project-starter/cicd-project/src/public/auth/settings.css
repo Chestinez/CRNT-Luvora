@@ -13,6 +13,12 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+
+#personalize-for-you {
+  width: auto;
+  min-height: 0;
+  margin-inline: 0 0.35rem;
+}
 .upcoming {
   display: inline-block;
   border: 1px solid var(--line);

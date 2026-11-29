@@ -11,6 +11,7 @@
     <script src="/auth/settings.js" defer></script>
     <script src="/auth/privacy.js" defer></script>
     <script src="/auth/preferences.js" defer></script>
+    <script src="/auth/recommendation-settings.js" defer></script>
     <link rel="stylesheet" href="/theme.css" />
     <script src="/theme.js"></script>
   </head>
@@ -151,7 +152,8 @@
                   Show my profile in Discovery</label
                 >
                 <p id="onboarding-note" hidden>
-                  Complete profile onboarding before making your profile discoverable.
+                  <a href="/profile-setup/">Complete your profile</a> before showing it in
+                  Discovery.
                 </p>
                 <button class="secondary-button" type="submit">Save privacy settings</button>
               </fieldset>
@@ -191,6 +193,43 @@
               Reload preferences
             </button>
             <p id="preferences-status" role="status" aria-live="polite"></p>
+          </section>
+          <section class="settings-section" aria-labelledby="recommendation-heading">
+            <h2 id="recommendation-heading">Recommendation settings</h2>
+            <p id="recommendation-help">
+              <a href="/discovery/?view=matches">For You</a> uses your Likes, invitations and chosen
+              interests to improve your matches. Luvora records which recommendations you see and
+              which lead to an accepted invitation to evaluate the ranking. Resetting or turning
+              this off clears that activity and your learned preferences.
+            </p>
+            <fieldset id="recommendation-fields" disabled>
+              <legend class="sr-only">Personalization</legend>
+              <label>
+                <input
+                  id="personalize-for-you"
+                  type="checkbox"
+                  aria-describedby="recommendation-help"
+                />
+                Personalize For You
+              </label>
+              <button
+                id="reset-learned-preferences"
+                class="secondary-button"
+                type="button"
+                disabled
+              >
+                Reset learned preferences
+              </button>
+            </fieldset>
+            <button
+              id="reload-recommendation-settings"
+              class="secondary-button"
+              type="button"
+              hidden
+            >
+              Reload recommendation settings
+            </button>
+            <p id="recommendation-status" role="status"></p>
           </section>
           <section class="settings-section" aria-labelledby="session-heading">
             <h2 id="session-heading">Session</h2>
