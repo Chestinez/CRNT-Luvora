@@ -136,6 +136,21 @@ test('distance limits cannot be silently satisfied without coordinates', () => {
   b.preferences.max_distance_km = 10;
   expect(reciprocalEligibility(a, b)).toBe(false);
 });
+test('profile eligibility matches saved choices case-insensitively in both directions', () => {
+  const a = member();
+  const b = member('b');
+  a.preferences = {
+    preferred_genders: [' Woman '],
+    hard_region: true,
+    preferred_regions: [' sg '],
+    hard_goal: true,
+    preferred_relationship_goals: [' SERIOUS '],
+  };
+  expect(reciprocalEligibility(a, b)).toBe(true);
+  expect(reciprocalEligibility(b, a)).toBe(true);
+  delete b.profile.region_code;
+  expect(reciprocalEligibility(a, b)).toBe(false);
+});
 test('ranked output excludes private raw answers and preferences', () => {
   const viewer = member();
   const candidate = member('b');
@@ -170,5 +185,44 @@ test('publishing or skipping MBTI has no effect on questionnaire order or scores
   expect(ranks()).toEqual([
     ['b', 100],
     ['c', 95],
+  ]);
+});
+
+test('shared profile interests break questionnaire ties without changing the score', () => {
+  const viewer = member();
+  viewer.profile.interests = ['hiking', 'coffee'];
+  const lowerOverlap = member('b');
+  lowerOverlap.profile.interests = ['coffee', 'reading'];
+  const higherOverlap = member('c');
+  higherOverlap.profile.interests = ['COFFEE', 'hiking', 'Hiking'];
+  const rows = [lowerOverlap, higherOverlap].map((candidate) => ({ viewer, candidate }));
+  const [first, second] = rankCandidates(rows);
+  expect([first.user_id, second.user_id]).toEqual(['c', 'b']);
+  expect(first.compatibility.score).toBe(second.compatibility.score);
+  expect(first.shared_interests).toEqual(['coffee', 'hiking']);
+  expect(first.shared_goal).toBe(true);
+  expect(first).not.toHaveProperty('interestOverlap');
+  higherOverlap.assessment.answers['goals-02'] = ['steady'];
+  expect(rankCandidates(rows)[0].user_id).toBe('b');
+});
+
+test('missing and opted-out profile data contributes no interest tie-break', () => {
+  const viewer = member();
+  viewer.profile.interests = ['hiking'];
+  viewer.profile.relationship_goal = '  ';
+  const noInterests = member('b');
+  const optedOut = member('c');
+  optedOut.profile.interests = ['hiking'];
+  optedOut.preferences.use_shared_interests = false;
+  const rows = [optedOut, noInterests].map((candidate) => ({ viewer, candidate }));
+  expect(
+    rankCandidates(rows).map(({ user_id, shared_interests, shared_goal }) => [
+      user_id,
+      shared_interests,
+      shared_goal,
+    ]),
+  ).toEqual([
+    ['b', [], false],
+    ['c', [], false],
   ]);
 });

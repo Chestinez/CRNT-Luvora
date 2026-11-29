@@ -146,17 +146,29 @@ function calculateCompatibility(first, second) {
   return { score, status: 'ready', breakdown, shared };
 }
 
+function normalizeProfileValue(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+function includesProfileValue(values, value) {
+  const normalized = normalizeProfileValue(value);
+  return Boolean(
+    normalized && values?.some((choice) => normalizeProfileValue(choice) === normalized),
+  );
+}
+
 function accepts(profile, preferences, other) {
   if (!profile || !other || !Number.isFinite(other.age_years) || other.age_years < 18) return false;
   const p = preferences || {};
-  if (p.preferred_genders?.length && !p.preferred_genders.includes(other.gender)) return false;
+  if (p.preferred_genders?.length && !includesProfileValue(p.preferred_genders, other.gender))
+    return false;
   if (
     p.hard_age !== false &&
     (other.age_years < (p.min_age ?? 18) || other.age_years > (p.max_age ?? 120))
   )
     return false;
-  if (p.hard_region && !p.preferred_regions?.includes(other.region_code)) return false;
-  if (p.hard_goal && !p.preferred_relationship_goals?.includes(other.relationship_goal))
+  if (p.hard_region && !includesProfileValue(p.preferred_regions, other.region_code)) return false;
+  if (p.hard_goal && !includesProfileValue(p.preferred_relationship_goals, other.relationship_goal))
     return false;
   // No coordinates exist in the current schema. Never pretend to satisfy distance.
   if (p.max_distance_km != null) return false;
@@ -170,4 +182,27 @@ function reciprocalEligibility(first, second) {
   );
 }
 
-module.exports = { calculateCompatibility, reciprocalEligibility };
+function profileMatchContext(first, second) {
+  const goal = normalizeProfileValue(first.profile.relationship_goal);
+  const sharedGoal = Boolean(
+    goal && goal === normalizeProfileValue(second.profile.relationship_goal),
+  );
+  if (
+    first.preferences?.use_shared_interests === false ||
+    second.preferences?.use_shared_interests === false
+  ) {
+    return { sharedInterests: [], interestOverlap: 0, sharedGoal };
+  }
+
+  const a = new Set((first.profile.interests ?? []).map(normalizeProfileValue).filter(Boolean));
+  const b = new Set((second.profile.interests ?? []).map(normalizeProfileValue).filter(Boolean));
+  const sharedInterests = [...a].filter((interest) => b.has(interest)).sort();
+  const totalInterests = a.size + b.size - sharedInterests.length;
+  return {
+    sharedInterests,
+    interestOverlap: totalInterests ? sharedInterests.length / totalInterests : 0,
+    sharedGoal,
+  };
+}
+
+module.exports = { calculateCompatibility, reciprocalEligibility, profileMatchContext };
