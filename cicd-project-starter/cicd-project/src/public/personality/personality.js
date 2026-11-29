@@ -12,14 +12,13 @@ const API_URL = '/api/personality/assessment';
 const state = {
   assessment: null,
   answers: {},
-  resolutions: {},
   page: 0,
   screen: 'invitation',
   busy: false,
   dirty: false,
 };
 
-const screens = ['invitation', 'quiz', 'review', 'result'];
+const screens = ['invitation', 'quiz', 'result'];
 
 function element(selector) {
   return document.querySelector(selector);
@@ -44,7 +43,6 @@ function showScreen(name) {
 function adoptAssessment(assessment) {
   state.assessment = assessment;
   state.answers = { ...(assessment?.answers || {}) };
-  state.resolutions = { ...(assessment?.resolutions || {}) };
   state.dirty = false;
 }
 
@@ -159,8 +157,6 @@ function renderQuiz() {
       input.addEventListener('change', () => {
         state.answers[question.id] = choice.value;
 
-        // Changing an answer invalidates previous close-preference selections.
-        state.resolutions = {};
         state.dirty = true;
         updateProgress();
       });
@@ -174,7 +170,7 @@ function renderQuiz() {
   }
 
   element('#next').textContent =
-    state.page === 19 ? 'Review answers' : 'Continue';
+    state.page === 19 ? 'See my result' : 'Continue';
 
   updateProgress();
   showScreen('quiz');
@@ -185,7 +181,6 @@ async function saveAssessment(action) {
     revision: state.assessment.revision,
     action,
     answers: state.answers,
-    resolutions: state.resolutions,
   });
 
   adoptAssessment(assessment);
@@ -209,36 +204,6 @@ function renderInvitation() {
   showScreen('invitation');
 }
 
-function renderReview() {
-  const container = element('#review-list');
-  container.replaceChildren();
-
-  for (const [index, question] of displayQuestions.entries()) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'review-item';
-
-    const statement = document.createElement('span');
-    statement.textContent = `${index + 1}. ${question.text}`;
-
-    const answer = document.createElement('small');
-    answer.textContent =
-      choices.find((choice) => choice.value === state.answers[question.id])
-        ?.label || 'Unanswered';
-
-    button.append(statement, answer);
-
-    button.addEventListener('click', () => {
-      state.page = Math.floor(index / PAGE_SIZE);
-      renderQuiz();
-    });
-
-    container.append(button);
-  }
-
-  showScreen('review');
-}
-
 function renderBreakdown(result) {
   const container = element('#breakdown');
   container.replaceChildren();
@@ -256,7 +221,7 @@ function renderBreakdown(result) {
 
     const preference = document.createElement('span');
     if (item.letter === 'X') {
-      preference.textContent = 'Equal score · choose below';
+      preference.textContent = 'Equal score';
     } else if (item.close) {
       preference.textContent = `${item.letter} · slight preference`;
     } else {
@@ -287,72 +252,6 @@ function renderBreakdown(result) {
     labels.append(positive, negative);
     row.append(heading, bar, labels);
     container.append(row);
-  }
-}
-
-function renderResolutions(result) {
-  const container = element('#resolutions');
-  container.replaceChildren();
-
-  for (const item of result.breakdown.filter((entry) => entry.close)) {
-    const dimension = dimensions.find((entry) => entry.key === item.key);
-    const wrapper = document.createElement('div');
-    wrapper.className = 'resolution';
-
-    const label = document.createElement('label');
-    label.htmlFor = `resolve-${item.key}`;
-    label.textContent =
-      `${dimension.name} is close. Which preference fits you better?`;
-
-    const select = document.createElement('select');
-    select.id = label.htmlFor;
-
-    const options = [
-      ['X', 'Both fit equally / keep balanced'],
-      [
-        dimension.positive,
-        `${dimension.positive} · ${dimension.positiveLabel}`,
-      ],
-      [
-        dimension.negative,
-        `${dimension.negative} · ${dimension.negativeLabel}`,
-      ],
-    ];
-
-    for (const [value, text] of options) {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = text;
-      select.append(option);
-    }
-
-    select.value = state.resolutions[item.key] || 'X';
-
-    select.addEventListener('change', () => {
-      const previous = state.resolutions[item.key];
-
-      void perform(async () => {
-        state.resolutions[item.key] = select.value;
-        state.dirty = true;
-
-        try {
-          await saveAssessment('complete');
-          renderResult();
-        } catch (error) {
-          if (previous === undefined) {
-            delete state.resolutions[item.key];
-          } else {
-            state.resolutions[item.key] = previous;
-          }
-
-          select.value = previous || 'X';
-          throw error;
-        }
-      });
-    });
-
-    wrapper.append(label, select);
-    container.append(wrapper);
   }
 }
 
@@ -392,11 +291,10 @@ function renderResult() {
 
   element('#result-description').textContent =
     character?.description ||
-    'Some preferences are closely balanced. Explore the descriptions below and choose what feels most like you.';
+    'An X means your answers scored equally on that dimension.';
 
   renderMascot(result.type, character);
   renderBreakdown(result);
-  renderResolutions(result);
 
   element('#publish').hidden =
     state.assessment.published || result.type.includes('X');
@@ -425,13 +323,13 @@ element('#quiz-form').addEventListener('submit', (event) => {
   event.preventDefault();
 
   void perform(async () => {
-    await saveDraftIfNeeded();
-
     if (state.page < 19) {
+      await saveDraftIfNeeded();
       state.page += 1;
       renderQuiz();
     } else {
-      renderReview();
+      await saveAssessment('complete');
+      renderResult();
     }
   });
 });
@@ -457,18 +355,6 @@ element('#save-exit').addEventListener('click', () => {
   });
 });
 
-element('#review-back').addEventListener('click', () => {
-  state.page = 19;
-  renderQuiz();
-});
-
-element('#finish').addEventListener('click', () => {
-  void perform(async () => {
-    await saveAssessment('complete');
-    renderResult();
-  });
-});
-
 element('#publish').addEventListener('click', () => {
   void perform(async () => {
     await saveAssessment('publish');
@@ -477,7 +363,10 @@ element('#publish').addEventListener('click', () => {
   });
 });
 
-element('#edit').addEventListener('click', renderReview);
+element('#edit').addEventListener('click', () => {
+  state.page = 0;
+  renderQuiz();
+});
 
 element('#delete').addEventListener('click', () => {
   const confirmed = window.confirm(
