@@ -318,7 +318,8 @@ setup resets and seeds the starter `Person` and `Something` tables there.
    You can apply the catalog to an existing schema without changing user profiles.
 2. Start the app and sign in. Choose **Set up my profile** on the Account page.
    Save your profile details and interests, upload a primary photo, and finish the
-   compatibility questionnaire to complete onboarding. Photo upload uses
+   15-question compatibility questionnaire to complete onboarding. The separate
+   100-statement MBTI quiz is optional. Photo upload uses
    `SUPABASE_SECRET_KEY` from the server environment with the private
    `profile-photos` bucket.
 3. Open **My profile** to review or edit the saved data. In **Settings**, enable
@@ -326,6 +327,8 @@ setup resets and seeds the starter `Person` and `Something` tables there.
    face verification and applies the existing reciprocal matching rules. Use a
    second eligible account to check that the name appears on the front of the
    Browse card and that the bio, facts, and interests appear in **Profile details**.
+   **My Profile** and an empty Discovery deck show the next profile setup step
+   when the account needs one.
 
 Run `npm run test:integration` for the profile and Browse checks on disposable
 PostgreSQL. The test simulates Supabase Auth and records verification approval

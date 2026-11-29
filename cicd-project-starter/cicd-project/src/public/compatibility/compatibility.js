@@ -19,6 +19,8 @@
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await response.json();
+    if (response.status === 401) window.location.replace('/login');
+    if (data.code === 'MFA_REQUIRED') window.location.replace('/auth/security.html');
     if (!response.ok) {
       const error = new Error(data.error || 'The request failed.');
       error.status = response.status;
