@@ -4,8 +4,10 @@ const el = (id) => document.getElementById(id);
 async function read(path) {
   const response = await fetch(path, { cache: 'no-store' });
   if (response.status === 401) window.location.replace('/login');
+  const data = await response.json();
+  if (data.code === 'MFA_REQUIRED') window.location.replace('/auth/security.html');
   if (!response.ok) throw new Error('Profile request failed');
-  return response.json();
+  return data;
 }
 
 function optional(id, value) {
@@ -74,7 +76,27 @@ async function loadProfile() {
     ]);
     optional('gender', labels.get(profile.gender) || profile.gender);
     optional('zodiac', profile.zodiac_sign);
-    el('about').hidden = !profile.gender && !profile.zodiac_sign;
+    optional('region', profile.region_code);
+    optional('goal', profile.relationship_goal);
+    const interests = profile.interests ?? [];
+    const catalog = new Map(
+      (profile.interest_catalog ?? []).map(({ slug, label }) => [slug, label]),
+    );
+    el('interests').replaceChildren(
+      ...interests.map((slug) => {
+        const interest = document.createElement('li');
+        interest.textContent = catalog.get(slug) ?? slug;
+        return interest;
+      }),
+    );
+    el('interests').hidden = !interests.length;
+    el('about').hidden = !(
+      profile.gender ||
+      profile.zodiac_sign ||
+      profile.region_code ||
+      profile.relationship_goal ||
+      interests.length
+    );
     el('profile').hidden = false;
     el('status').hidden = true;
     await Promise.all([loadPhoto(), loadPersonality()]);

@@ -120,6 +120,29 @@ textarea {
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
 }
+.interest-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-top: 0.4rem;
+}
+.interest-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  margin: 0;
+}
+.interest-choices input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}
+#interest-field legend span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
 button,
 .primary {
   font: inherit;

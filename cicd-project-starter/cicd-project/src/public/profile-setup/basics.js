@@ -98,11 +98,29 @@
   async function request(path, options) {
     const response = await fetch('/api/profile-setup/me' + path, options);
     const result = await response.json();
+    if (response.status === 401) window.location.replace('/login');
+    if (result.code === 'MFA_REQUIRED') window.location.replace('/auth/security.html');
     if (!response.ok)
       throw Object.assign(new Error(result.error || 'Could not load your profile.'), {
         status: response.status,
       });
     return result.profile;
+  }
+  function showInterests() {
+    const catalog = profile.interest_catalog ?? [];
+    const selected = new Set(profile.interests);
+    el('interest-field').hidden = !catalog.length;
+    el('interest-choices').replaceChildren(
+      ...catalog.map(({ slug, label }) => {
+        const choice = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = slug;
+        checkbox.checked = selected.has(slug);
+        choice.append(checkbox, label);
+        return choice;
+      }),
+    );
   }
   function showForm() {
     el('name').value = profile.display_name ?? '';
@@ -117,6 +135,9 @@
     el('custom-gender').value = preset ? '' : savedGender;
     syncGenderField();
     el('pronouns').value = profile.pronouns ?? '';
+    el('region-code').value = profile.region_code ?? '';
+    el('relationship-goal').value = profile.relationship_goal ?? '';
+    showInterests();
     el('status').textContent = '';
     el('basics').hidden = false;
     el('saved').hidden = true;
@@ -154,6 +175,16 @@
           pronouns: el('pronouns').value.trim(),
           ...(el('bio').value.trim() !== (profile.bio ?? '').trim()
             ? { bio: el('bio').value.trim() }
+            : {}),
+          region_code: el('region-code').value.trim(),
+          relationship_goal: el('relationship-goal').value.trim(),
+          ...(!el('interest-field').hidden
+            ? {
+                interests: Array.from(
+                  el('interest-choices').querySelectorAll(':checked'),
+                  (choice) => choice.value,
+                ),
+              }
             : {}),
           revision: profile.revision,
         }),

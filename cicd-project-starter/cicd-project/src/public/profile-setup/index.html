@@ -68,6 +68,24 @@
               ></textarea>
               <small id="bio-count">0 / 150</small>
             </div>
+            <div class="pair">
+              <div class="field">
+                <label for="region-code">Region code <span>(optional)</span></label>
+                <input id="region-code" maxlength="40" placeholder="SG" />
+              </div>
+              <div class="field">
+                <label for="relationship-goal">Looking for <span>(optional)</span></label>
+                <input id="relationship-goal" maxlength="80" list="relationship-goals" />
+                <datalist id="relationship-goals">
+                  <option value="long-term"></option>
+                  <option value="getting to know people"></option>
+                </datalist>
+              </div>
+            </div>
+            <fieldset id="interest-field" class="field" hidden>
+              <legend>Interests <span>(optional)</span></legend>
+              <div id="interest-choices" class="interest-choices"></div>
+            </fieldset>
             <button id="save-basics" class="primary" type="submit">
               Save and continue <span aria-hidden="true">→</span>
             </button>
