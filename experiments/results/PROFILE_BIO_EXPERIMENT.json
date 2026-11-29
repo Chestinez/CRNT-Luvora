@@ -1,0 +1,152 @@
+{
+  "model": "Xenova/bge-small-en-v1.5",
+  "version": "ea104dacec62c0de699686887e3f920caeb4f3e3:q8:512",
+  "fixedNow": "2026-11-07T00:00:00.000Z",
+  "bios": 32,
+  "loadMs": 870.7783999999999,
+  "inferenceMs": 321.2750000000001,
+  "baseline": {
+    "wins": 0,
+    "ties": 8,
+    "losses": 0
+  },
+  "hybrid": {
+    "wins": 7,
+    "ties": 0,
+    "losses": 1
+  },
+  "cases": [
+    {
+      "name": "low-key weekends",
+      "history": [
+        "My Sunday starts with coffee and a browse through secondhand books.",
+        "I enjoy cooking at home then going for a slow evening walk."
+      ],
+      "relevant": "Give me a cosy tea shop and an unhurried afternoon conversation.",
+      "control": "I spend Saturdays at packed DJ sets and plan big bar crawls.",
+      "traitBaseline": 0.62,
+      "relevantScore": 0.629245508229772,
+      "controlScore": 0.6293458819437994,
+      "bioWeight": 0.02917522084394574,
+      "outcome": "loss"
+    },
+    {
+      "name": "lively plans",
+      "history": [
+        "I bring friends together to dance at live gigs on Friday.",
+        "Hosting crowded board-game parties is my favourite thing."
+      ],
+      "relevant": "You will find me singing with a big group at karaoke after dinner.",
+      "control": "A night alone with tea, a crossword and an early bedtime is ideal.",
+      "traitBaseline": 0.62,
+      "relevantScore": 0.6301878811117193,
+      "controlScore": 0.628050566167049,
+      "bioWeight": 0.02917522084394574,
+      "outcome": "win"
+    },
+    {
+      "name": "practical volunteering",
+      "history": [
+        "I pack groceries for a community pantry on weekends.",
+        "I volunteer to serve meals at the neighbourhood kitchen."
+      ],
+      "relevant": "My spare Sundays go to delivering food parcels with a local charity.",
+      "control": "Most Sundays I browse expensive restaurant menus and try new cocktail bars.",
+      "traitBaseline": 0.62,
+      "relevantScore": 0.6318320858097048,
+      "controlScore": 0.6288475174822706,
+      "bioWeight": 0.02917522084394574,
+      "outcome": "win"
+    },
+    {
+      "name": "creative evenings",
+      "history": [
+        "I carve stamps and print my own greeting cards at home.",
+        "I take evening classes where we turn lumps of clay into mugs."
+      ],
+      "relevant": "I unwind at a workshop making jewellery from scrap metal.",
+      "control": "I unwind by following football transfers and arguing about team lineups.",
+      "traitBaseline": 0.62,
+      "relevantScore": 0.6294045203411347,
+      "controlScore": 0.628214145164006,
+      "bioWeight": 0.02917522084394574,
+      "outcome": "win"
+    },
+    {
+      "name": "outdoors without exact tags",
+      "history": [
+        "I get up early to follow the forest trail and watch birds.",
+        "On free afternoons I cycle along the reservoir away from traffic."
+      ],
+      "relevant": "I borrow a kayak and paddle along quiet stretches of the coast.",
+      "control": "I spend long afternoons collecting new outfits in air-conditioned malls.",
+      "traitBaseline": 0.62,
+      "relevantScore": 0.6295619014542603,
+      "controlScore": 0.6289532108224608,
+      "bioWeight": 0.02917522084394574,
+      "outcome": "win"
+    },
+    {
+      "name": "negation contrast",
+      "history": [
+        "I go rock climbing at the gym several times a week.",
+        "I like planning bouldering sessions and trying new routes."
+      ],
+      "relevant": "I spend weekends working on my grip and tackling problems on the climbing wall.",
+      "control": "I hate climbing walls, bouldering and rock climbing. I avoid the climbing gym.",
+      "traitBaseline": 0.62,
+      "relevantScore": 0.6313827545955177,
+      "controlScore": 0.6298822014413494,
+      "bioWeight": 0.02917522084394574,
+      "outcome": "win"
+    },
+    {
+      "name": "generic bio control",
+      "history": [
+        "I enjoy discussing films in a small independent cinema club.",
+        "I watch old movies and write notes about the directors."
+      ],
+      "relevant": "I browse film archives and host quiet movie nights with friends.",
+      "control": "I love everything, go with the flow and can have fun anywhere.",
+      "traitBaseline": 0.62,
+      "relevantScore": 0.6314546751141041,
+      "controlScore": 0.6282301874575974,
+      "bioWeight": 0.02917522084394574,
+      "outcome": "win"
+    },
+    {
+      "name": "opposite stated preferences",
+      "history": [
+        "I cook and garden at home most weekends.",
+        "I prefer pottery, reading and slow walks close to home."
+      ],
+      "relevant": "My Sundays are for tending plants and trying a new soup recipe.",
+      "control": "I spend weekends at festivals. I am looking for someone who gardens, cooks soup and reads quietly.",
+      "traitBaseline": 0.62,
+      "relevantScore": 0.6310179334735847,
+      "controlScore": 0.6305391396109844,
+      "bioWeight": 0.02917522084394574,
+      "outcome": "win"
+    }
+  ],
+  "adaptation": [
+    {
+      "recentOutdoorsSaves": 0,
+      "quietScore": 0.6225257813424976,
+      "outdoorsScore": 0.6221973561529828,
+      "effectiveBioShare": 0.007971123158253891
+    },
+    {
+      "recentOutdoorsSaves": 1,
+      "quietScore": 0.6265499365140974,
+      "outdoorsScore": 0.6266667714262402,
+      "effectiveBioShare": 0.023527298913230396
+    },
+    {
+      "recentOutdoorsSaves": 2,
+      "quietScore": 0.6314705092844485,
+      "outdoorsScore": 0.6329029279957407,
+      "effectiveBioShare": 0.03903931676015583
+    }
+  ]
+}
