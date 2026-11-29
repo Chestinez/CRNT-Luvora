@@ -226,3 +226,31 @@ test('missing and opted-out profile data contributes no interest tie-break', () 
     ['c', [], false],
   ]);
 });
+
+test('For You changes tied order using learned fit while retaining the questionnaire scores', () => {
+  const viewer = member();
+  const first = member('b');
+  const second = member('c');
+  first.assessment.answers['goals-02'] = ['steady'];
+  second.assessment.answers['goals-02'] = ['steady'];
+  const candidates = [first, second].map((candidate) => ({ viewer, candidate }));
+  const signals = [
+    { candidate_id: 'c', forward: true, affinity: 0.6 },
+    { candidate_id: 'c', forward: false, affinity: 0.3 },
+  ];
+  expect(rankCandidates(candidates).map(({ user_id }) => user_id)).toEqual(['b', 'c']);
+  const ranked = rankCandidates(candidates, signals);
+  expect(ranked.map(({ user_id, compatibility }) => [user_id, compatibility.score])).toEqual([
+    ['c', 95],
+    ['b', 95],
+  ]);
+  expect(ranked[0]).not.toHaveProperty('orderScore');
+  expect(ranked[0]).not.toHaveProperty('directions');
+
+  second.assessment.partner_preferences['goals-01'] = {
+    accepted: ['casual'],
+    importance: 3,
+    dealbreaker: true,
+  };
+  expect(rankCandidates(candidates, signals).map(({ user_id }) => user_id)).toEqual(['b']);
+});

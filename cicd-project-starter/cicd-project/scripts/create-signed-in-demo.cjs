@@ -31,7 +31,10 @@ async function prepareSchema(db) {
   if (schema.installed && !schema.ready) {
     throw new Error('An incomplete Luvora schema is present. Use a fresh local Supabase project.');
   }
-  const files = schema.installed ? migrations.slice(-2) : migrations;
+  const refreshFrom = migrations.indexOf(
+    'db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql',
+  );
+  const files = schema.installed ? migrations.slice(refreshFrom) : migrations;
   for (const file of files) {
     try {
       await db.query(await readFile(path.resolve(__dirname, '..', file), 'utf8'));

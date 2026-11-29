@@ -13,4 +13,5 @@ module.exports = [
   'db_Schema_Change_log/06_compatibility/003_profile_onboarding_completion.sql',
   'db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql',
   'db_Schema_Change_log/08_dev_discovery/001_face_verification_override.sql',
+  'db_Schema_Change_log/09_questionnaire_learning/001_for_you_questionnaire.sql',
 ];

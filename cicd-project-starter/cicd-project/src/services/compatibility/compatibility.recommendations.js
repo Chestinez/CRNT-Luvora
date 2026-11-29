@@ -4,16 +4,38 @@ const createError = require('http-errors');
 const pool = require('../../db/pool');
 const { applyFaceVerificationOverride } = require('../../db/dev-face-verification');
 const {
-  calculateCompatibility,
+  calculatePairFit,
+  reciprocalFit,
   reciprocalEligibility,
   profileMatchContext,
 } = require('./compatibility.scoring');
 
-function rankCandidates(rows) {
+function personalizedOrder(score, directions, signals) {
+  if (!signals) return score;
+  const adjusted = directions.map((base, index) => {
+    const affinity = signals[index] ?? 0;
+    const available = affinity >= 0 ? 1 - base : base;
+    return base + 0.3 * affinity * available;
+  });
+  // Apply only the learned change, preserving the displayed-score ordering at cold start.
+  const change = 100 * (reciprocalFit(...adjusted) - reciprocalFit(...directions));
+  return score + Math.max(-10, Math.min(10, change));
+}
+
+function rankCandidates(rows, learning = []) {
+  const byCandidate = new Map();
+  for (const row of learning) {
+    const signals = byCandidate.get(row.candidate_id) ?? [];
+    signals[row.forward ? 0 : 1] = row.affinity;
+    byCandidate.set(row.candidate_id, signals);
+  }
   return rows
     .flatMap(({ viewer, candidate }) => {
       if (!reciprocalEligibility(viewer, candidate)) return [];
-      const compatibility = calculateCompatibility(viewer.assessment, candidate.assessment);
+      const { compatibility, directions } = calculatePairFit(
+        viewer.assessment,
+        candidate.assessment,
+      );
       if (compatibility.status !== 'ready') return [];
       const { sharedInterests, interestOverlap, sharedGoal } = profileMatchContext(
         viewer,
@@ -24,6 +46,11 @@ function rankCandidates(rows) {
       return [
         {
           interestOverlap,
+          orderScore: personalizedOrder(
+            compatibility.score,
+            directions,
+            byCandidate.get(p.user_id),
+          ),
           profile: {
             is_saved: candidate.is_saved === true,
             user_id: p.user_id,
@@ -47,7 +74,7 @@ function rankCandidates(rows) {
     })
     .sort(
       (a, b) =>
-        b.profile.compatibility.score - a.profile.compatibility.score ||
+        b.orderScore - a.orderScore ||
         b.interestOverlap - a.interestOverlap ||
         a.profile.user_id.localeCompare(b.profile.user_id),
     )
@@ -55,7 +82,7 @@ function rankCandidates(rows) {
     .map(({ profile }) => profile);
 }
 
-async function recommendations(userId) {
+async function recommendations(userId, personalize = false) {
   if (!process.env.DATABASE_URL) throw createError(503, 'Database is not configured.');
   const client = await pool.connect();
   let discard = false;
@@ -66,7 +93,14 @@ async function recommendations(userId) {
     await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [userId]);
     await applyFaceVerificationOverride(client);
     const { rows } = await client.query('SELECT * FROM public.compatibility_candidate_snapshots()');
-    const results = rankCandidates(rows);
+    let signals = [];
+    if (personalize && rows.length) {
+      const result = await client.query('SELECT * FROM public.questionnaire_learning_signals($1)', [
+        rows.map(({ candidate }) => candidate.profile.user_id),
+      ]);
+      signals = result.rows;
+    }
+    const results = rankCandidates(rows, signals);
     await client.query('COMMIT');
     return results;
   } catch (error) {

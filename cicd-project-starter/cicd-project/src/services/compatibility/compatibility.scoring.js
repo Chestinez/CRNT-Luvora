@@ -57,9 +57,9 @@ function reciprocalFit(first, second) {
   return first + second > 0 ? (2 * first * second) / (first + second) : 0;
 }
 
-function calculateCompatibility(first, second) {
+function calculatePairFit(first, second) {
   const unavailable = { score: null, status: 'incomplete', breakdown: [], shared: 0 };
-  if (!validCompleted(first) || !validCompleted(second)) return unavailable;
+  if (!validCompleted(first) || !validCompleted(second)) return { compatibility: unavailable };
   const totals = Object.fromEntries(
     Object.keys(CATEGORIES).map((key) => [
       key,
@@ -89,7 +89,7 @@ function calculateCompatibility(first, second) {
           (!answer?.length || !answer.every((value) => preference.accepted.includes(value))),
       )
     )
-      return { ...unavailable, status: 'excluded' };
+      return { compatibility: { ...unavailable, status: 'excluded' } };
     if (!a?.length || !b?.length) continue;
     const baseline = similarity(question, a, b);
     const total = totals[question.category];
@@ -127,7 +127,8 @@ function calculateCompatibility(first, second) {
     };
   });
   // Require evidence across every category; importance=0 can remove evidence.
-  if (shared < 10 || breakdown.some((item) => item.shared < 2)) return { ...unavailable, shared };
+  if (shared < 10 || breakdown.some((item) => item.shared < 2))
+    return { compatibility: { ...unavailable, shared } };
   const directions = [0, 1].map((direction) => {
     let sum = 0;
     let weight = 0;
@@ -140,10 +141,14 @@ function calculateCompatibility(first, second) {
     }
     return weight ? sum / weight : null;
   });
-  if (directions.includes(null)) return { ...unavailable, shared };
+  if (directions.includes(null)) return { compatibility: { ...unavailable, shared } };
   // Agreement should be mutual. A high score from one side should not hide a poor fit on the other.
   const score = Math.round(100 * reciprocalFit(...directions));
-  return { score, status: 'ready', breakdown, shared };
+  return { compatibility: { score, status: 'ready', breakdown, shared }, directions };
+}
+
+function calculateCompatibility(first, second) {
+  return calculatePairFit(first, second).compatibility;
 }
 
 function normalizeProfileValue(value) {
@@ -205,4 +210,10 @@ function profileMatchContext(first, second) {
   };
 }
 
-module.exports = { calculateCompatibility, reciprocalEligibility, profileMatchContext };
+module.exports = {
+  calculateCompatibility,
+  calculatePairFit,
+  reciprocalFit,
+  reciprocalEligibility,
+  profileMatchContext,
+};

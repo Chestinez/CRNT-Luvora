@@ -52,8 +52,12 @@ router.use((req, res, next) => {
   next();
 });
 
-router.get('/recommendations', async (_req, res) => {
-  res.json(await recommendations(res.locals.viewerId));
+router.get('/recommendations', async (req, res) => {
+  const { mode } = req.query;
+  if (mode !== undefined && mode !== 'for-you') {
+    throw createError(400, 'Choose a valid recommendation mode.');
+  }
+  res.json(await recommendations(res.locals.viewerId, mode === 'for-you'));
 });
 
 // Read the question bank.

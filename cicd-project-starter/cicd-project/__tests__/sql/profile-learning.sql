@@ -47,6 +47,8 @@ BEGIN
 
   ASSERT NOT has_table_privilege('authenticated', 'public.profile_learning_evidence', 'SELECT');
   ASSERT NOT has_function_privilege('authenticated', 'public.profile_learning_models(uuid[])', 'EXECUTE');
+  ASSERT NOT has_function_privilege('authenticated', 'public.questionnaire_learning_signals(uuid[])', 'EXECUTE');
+  ASSERT has_function_privilege('service_role', 'public.questionnaire_learning_signals(uuid[])', 'EXECUTE');
   ASSERT NOT has_function_privilege('anon', 'public.manage_profile_learning(boolean,boolean)', 'EXECUTE');
   PERFORM set_config('request.jwt.claim.sub', viewer::text, true);
   SET LOCAL ROLE authenticated;
@@ -70,6 +72,9 @@ BEGIN
     WHERE viewer_id = viewer AND target_id = source) = 80, 'existing evidence preserves the action-time traits';
   SELECT confidence INTO initial_confidence FROM public.profile_learning_models(ARRAY[viewer]) WHERE window_days = 30;
   ASSERT initial_confidence > 0;
+  ASSERT EXISTS (
+    SELECT FROM public.questionnaire_learning_signals(ARRAY[outdoors]) WHERE forward AND affinity > 0
+  ), 'a Like supplies positive rank evidence on a similar eligible profile';
   UPDATE public.profile_learning_evidence SET recorded_at = statement_timestamp() - interval '30 days'
   WHERE viewer_id = viewer;
   SELECT confidence INTO following_confidence FROM public.profile_learning_models(ARRAY[viewer]) WHERE window_days = 30;
@@ -125,6 +130,10 @@ BEGIN
   ASSERT public.manage_profile_learning(true, false);
   PERFORM public.send_match_request(other_viewer);
   PERFORM set_config('request.jwt.claim.sub', viewer::text, true);
+  RESET ROLE;
+  ASSERT NOT EXISTS (SELECT FROM public.questionnaire_learning_signals(ARRAY[outdoors])),
+    'a reset viewer receives the questionnaire order even when another person has evidence';
+  SET LOCAL ROLE authenticated;
   SELECT (p.profile).user_id, p.snapshot_id INTO first_id, snapshot
   FROM public.list_compatible_profiles(NULL, 0, mode) p ORDER BY item_position LIMIT 1;
   ASSERT first_id = outdoors, 'consented evidence from the other direction contributes';
