@@ -1,0 +1,256 @@
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+const { Client } = require('pg');
+const migrations = require('./luvora-migrations.cjs');
+const { dimensions, questions } = require('../src/public/personality/personality-data');
+
+const fixtures = [
+  {
+    name: 'Nisha',
+    email: 'nisha@luvora.test',
+    birthday: '1998-06-11',
+    gender: 'woman',
+    pronouns: 'she/her',
+    image: 'nisha.png',
+    mbti: 'INFJ',
+    bio: 'I like trail walks, sketching at quiet cafés, and swapping playlists.',
+    interests: ['hiking', 'coffee', 'art'],
+  },
+  {
+    name: 'Marcus',
+    email: 'marcus@luvora.test',
+    birthday: '1997-05-17',
+    gender: 'man',
+    pronouns: 'he/him',
+    image: 'marcus.png',
+    bio: 'Weekends usually mean a new coffee spot and a walk with my camera.',
+    interests: ['hiking', 'coffee', 'photography'],
+  },
+];
+
+function localUrl(value, name, protocols) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(`Set ${name} to your local demo stack URL.`);
+  }
+  if (!protocols.includes(url.protocol) || url.hostname !== '127.0.0.1') {
+    throw new Error(`${name} must point to the dedicated local demo stack at 127.0.0.1.`);
+  }
+  return url;
+}
+
+async function prepareSchema(db) {
+  const {
+    rows: [schema],
+  } = await db.query(
+    `SELECT to_regclass('public.profiles') IS NOT NULL AS installed,
+            to_regprocedure('public.profile_onboarding_ready(uuid,text,date,text)') IS NOT NULL AS ready`,
+  );
+  if (schema.installed && !schema.ready) {
+    throw new Error('An incomplete Luvora schema is present. Use a fresh local Supabase project.');
+  }
+  const files = schema.installed ? migrations.slice(-1) : migrations;
+  for (const file of files) {
+    try {
+      await db.query(await readFile(path.resolve(__dirname, '..', file), 'utf8'));
+    } catch (error) {
+      throw new Error(`${file}: ${error.message}`, { cause: error });
+    }
+  }
+  await db.query("NOTIFY pgrst, 'reload schema'");
+}
+
+function requests(origin, cookie) {
+  return async (route, { method = 'GET', json, photo, statuses = [200] } = {}) => {
+    const headers = { 'X-Luvora-Request': '1' };
+    if (cookie) headers.Cookie = cookie;
+    if (photo) headers['Content-Type'] = 'image/png';
+    if (json) headers['Content-Type'] = 'application/json';
+    const response = await fetch(origin + route, {
+      headers,
+      method,
+      body: photo || (json && JSON.stringify(json)),
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = response.status === 204 ? null : await response.json();
+    if (!statuses.includes(response.status)) {
+      throw new Error(`${method} ${route}: ${response.status} ${data?.error || ''}`);
+    }
+    return { data, response };
+  };
+}
+
+async function signIn(origin, fixture, password) {
+  const guest = requests(origin);
+  const credentials = { email: fixture.email, password };
+  let result = await guest('/api/auth/login', {
+    method: 'POST',
+    json: credentials,
+    statuses: [200, 401],
+  });
+  if (result.response.status === 401) {
+    await guest('/api/auth/signup', {
+      method: 'POST',
+      statuses: [201],
+      json: {
+        ...credentials,
+        confirmPassword: password,
+        displayName: fixture.name,
+        dateOfBirth: fixture.birthday,
+      },
+    });
+    result = await guest('/api/auth/login', { method: 'POST', json: credentials });
+  }
+  const cookie = result.response.headers.get('set-cookie')?.split(';', 1)[0];
+  assert.ok(
+    cookie && !result.data.mfaRequired,
+    `Could not start the demo session for ${fixture.name}.`,
+  );
+  const send = requests(origin, cookie);
+  const { data } = await send('/api/auth/me');
+  assert.equal(data.user.email, fixture.email);
+  return { send, id: data.user.id };
+}
+
+async function assessment(send, route, payload) {
+  const { data } = await send(route);
+  const existing =
+    data.assessment ?? (await send(route, { method: 'POST', statuses: [201] })).data.assessment;
+  return (
+    await send(route, {
+      method: 'PUT',
+      json: { ...payload, revision: existing.revision },
+    })
+  ).data.assessment;
+}
+
+async function setupProfile(send, fixture) {
+  const setup = '/api/profile-setup/me';
+  const { data } = await send(setup);
+  await send(`${setup}/basics`, {
+    method: 'PATCH',
+    json: {
+      display_name: fixture.name,
+      birthday: fixture.birthday,
+      gender: fixture.gender,
+      pronouns: fixture.pronouns,
+      bio: fixture.bio,
+      region_code: 'SG',
+      relationship_goal: 'long-term',
+      interests: fixture.interests,
+      revision: data.profile.revision,
+    },
+  });
+  const photos = `${setup}/photos/primary`;
+  if (!(await send(photos)).data.photo) {
+    await send(photos, {
+      method: 'POST',
+      statuses: [200, 201],
+      photo: await readFile(path.join(__dirname, 'demo-portraits', fixture.image)),
+    });
+  }
+  const signedPhoto = (await send(photos)).data.photo;
+  assert.ok(signedPhoto?.url, `Primary photo is missing for ${fixture.name}.`);
+  const image = await fetch(signedPhoto.url, { signal: AbortSignal.timeout(10000) });
+  assert.ok(image.ok && image.headers.get('content-type')?.startsWith('image/'));
+  await image.arrayBuffer();
+
+  const { data: bank } = await send('/api/compatibility/questions');
+  const answers = Object.fromEntries(
+    bank.questions.map(({ id, options }) => [id, [options[0].value]]),
+  );
+  const compatibility = await assessment(send, '/api/compatibility/assessment', {
+    action: 'complete',
+    answers,
+    partnerPreferences: {},
+    skippedQuestionIds: [],
+  });
+  assert.ok(compatibility.core_completed_at);
+  if (fixture.mbti) {
+    const letters = new Set(fixture.mbti);
+    const scores = new Map(
+      dimensions.map(({ key, positive }) => [key, letters.has(positive) ? 2 : -2]),
+    );
+    const personality = await assessment(send, '/api/personality/assessment', {
+      action: 'publish',
+      answers: Object.fromEntries(
+        questions.map(({ id, dimension, direction }) => [id, direction * scores.get(dimension)]),
+      ),
+    });
+    assert.equal(personality.result.type, fixture.mbti);
+    assert.equal(personality.published, true);
+  }
+  const { data: current } = await send(setup);
+  assert.equal(current.profile.onboarding_complete, true);
+  await send('/api/auth/privacy', { method: 'POST', json: { discoverable: true } });
+}
+
+async function main() {
+  if (process.env.NODE_ENV === 'production')
+    throw new Error('The demo script is for local development.');
+  const database = localUrl(process.env.DATABASE_URL, 'DATABASE_URL', ['postgresql:', 'postgres:']);
+  localUrl(process.env.SUPABASE_URL, 'SUPABASE_URL', ['http:', 'https:']);
+  const appOrigin = localUrl(process.env.APP_ORIGIN || 'http://127.0.0.1:3020', 'APP_ORIGIN', [
+    'http:',
+  ]);
+  if (!appOrigin.port) throw new Error('APP_ORIGIN needs a dedicated demo port, such as 3020.');
+  const password = process.env.LUVORA_DEMO_PASSWORD;
+  if (!password) throw new Error('Set LUVORA_DEMO_PASSWORD for the two local demo accounts.');
+
+  process.env.APP_ORIGIN = appOrigin.origin;
+  const db = new Client({ connectionString: database.href, connectionTimeoutMillis: 5000 });
+  const pool = require('../src/db/pool');
+  let server;
+  let keepServing = false;
+  try {
+    await db.connect();
+    await prepareSchema(db);
+    const app = require('../src/app');
+    server = app.listen(Number(appOrigin.port), '127.0.0.1');
+    await once(server, 'listening');
+    const members = [];
+    for (const fixture of fixtures) {
+      const member = await signIn(appOrigin.origin, fixture, password);
+      await setupProfile(member.send, fixture);
+      // An approved fixture exercises Discovery eligibility on this local stack.
+      await db.query(
+        `INSERT INTO public.face_verifications (user_id, storage_path, status, provider, reviewed_at)
+         SELECT $1::uuid, $1::text || '/local-demo-placeholder', 'approved', 'luvora_local_demo', now()
+         WHERE NOT EXISTS (SELECT 1 FROM public.face_verifications
+                           WHERE user_id = $1::uuid AND provider = 'luvora_local_demo')`,
+        [member.id],
+      );
+      members.push({ ...member, fixture });
+    }
+    for (const [index, member] of members.entries()) {
+      const target = members[1 - index];
+      const { data: ranked } = await member.send('/api/discovery/profiles/compatibility');
+      const match = ranked.profiles.find(({ user_id }) => user_id === target.id);
+      assert.ok(
+        match,
+        `${target.fixture.name} was missing from ${member.fixture.name}'s Discovery.`,
+      );
+      assert.equal(match.mbti_type, target.fixture.mbti ?? null);
+      const { data: recommendations } = await member.send('/api/compatibility/recommendations');
+      assert.ok(recommendations.some(({ user_id }) => user_id === target.id));
+      console.log(`${member.fixture.email} is ready. Verified sign-in, photo, and Discovery.`);
+    }
+    keepServing = process.argv.includes('--serve');
+    if (keepServing) console.log(`Open ${appOrigin.origin}/login and use LUVORA_DEMO_PASSWORD.`);
+  } finally {
+    await db.end();
+    if (!keepServing) {
+      server?.close();
+      await pool.end();
+    }
+  }
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
