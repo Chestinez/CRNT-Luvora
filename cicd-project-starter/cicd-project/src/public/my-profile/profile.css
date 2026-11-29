@@ -103,6 +103,21 @@ h1 {
   padding-top: 1rem;
   overflow-wrap: anywhere;
 }
+.identity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.identity-row .edit-profile {
+  padding: 0.55rem 1rem;
+  border-radius: 0.65rem;
+  background: var(--rose, #f6a4b1);
+  color: var(--bg, #191622);
+  text-decoration: none;
+  font-weight: 650;
+}
 h2 {
   font-size: clamp(2.3rem, 4vw, 4rem);
   letter-spacing: -0.05em;

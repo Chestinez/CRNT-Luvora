@@ -13,7 +13,7 @@
       <nav aria-label="Main navigation">
         <a class="brand" href="/" aria-label="Luvora home"
           ><span aria-hidden="true">♡</span> Luvora</a
-        ><span class="nav-label">Profile setup</span>
+        ><span id="section-label" class="nav-label">Profile setup</span>
       </nav>
     </header>
     <main>
@@ -68,11 +68,12 @@
               ></textarea>
               <small id="bio-count">0 / 150</small>
             </div>
-            <button class="primary" type="submit">
+            <button id="save-basics" class="primary" type="submit">
               Save and continue <span aria-hidden="true">→</span>
             </button>
           </fieldset>
         </form>
+        <button id="cancel-edit" class="secondary" type="button" hidden>Cancel</button>
         <section id="saved" hidden>
           <h2>Profile photo</h2>
           <form id="photo-form" hidden>

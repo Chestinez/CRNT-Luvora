@@ -1,6 +1,15 @@
 'use strict';
 (() => {
   const el = (id) => document.getElementById(id);
+  const editing = new URLSearchParams(window.location.search).get('mode') === 'edit';
+  if (editing) {
+    document.title = 'Edit profile · Luvora';
+    el('section-label').textContent = 'My profile';
+    el('title').textContent = 'Edit profile';
+    el('save-basics').textContent = 'Save changes';
+    el('cancel-edit').hidden = false;
+    el('cancel-edit').addEventListener('click', () => window.location.replace('/my-profile/'));
+  }
   let profile;
   const signs = [
     'Capricorn',
@@ -133,6 +142,7 @@
     el('fields').disabled = true;
     el('error').textContent = '';
     el('status').textContent = 'Saving…';
+    el('cancel-edit').disabled = true;
     try {
       profile = await request('/basics', {
         method: 'PATCH',
@@ -148,6 +158,10 @@
           revision: profile.revision,
         }),
       });
+      if (editing) {
+        window.location.replace('/my-profile/');
+        return;
+      }
       updatePreview();
       el('basics').hidden = true;
       el('saved').hidden = false;
@@ -156,6 +170,7 @@
       el('error').textContent = error.message;
       el('reload').hidden = error.status !== 409;
       el('fields').disabled = error.status === 409;
+      el('cancel-edit').disabled = false;
     } finally {
       el('status').textContent = '';
     }
