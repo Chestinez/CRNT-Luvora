@@ -3,23 +3,12 @@ const { randomUUID } = require('node:crypto');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { Client } = require('pg');
+const migrations = require('./luvora-migrations.cjs');
 
 const project = path.resolve(__dirname, '..');
 const sqlFiles = [
   '__tests__/sql/supabase-fixture.sql',
-  'db_Schema_Change_log/01_StartupSchema/Luvora_Supabase_Fresh_Database.sql',
-  'db_Schema_Change_log/03_profile_actions_table/001_profile_browse_actions.sql',
-  'db_Schema_Change_log/04_connections/001_connections.sql',
-  'db_Schema_Change_log/05_personality/001_personality_assessments.sql',
-  'db_Schema_Change_log/05_compatibility/001_structured_compatibility.sql',
-  'db_Schema_Change_log/05_compatibility/002_compatibility_filters.sql',
-  'db_Schema_Change_log/05_compatibility/003_compatibility_explanations.sql',
-  'db_Schema_Change_log/06_profile_learning/001_profile_learning.sql',
-  'db_Schema_Change_log/06_profile_learning/002_profile_learning_ranking.sql',
-  'db_Schema_Change_log/06_compatibility/001_compatibility_assessments.sql',
-  'db_Schema_Change_log/06_compatibility/002_compatibility_candidates.sql',
-  'db_Schema_Change_log/06_compatibility/003_profile_onboarding_completion.sql',
-  'db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql',
+  ...migrations,
   '__tests__/sql/profile-learning.sql',
 ];
 
