@@ -42,3 +42,15 @@ Both profiles have a clearly marked local verification fixture to exercise the
 eligibility filter. The portraits are for profile display. My Profile shows
 the saved photo. The Discovery card still uses the monogram until the viewer
 photo integration is complete.
+
+## Hosted photo upload status
+
+On 29 November 2026, the development tester confirmed that a primary profile
+photo uploaded successfully through the hosted Supabase flow. The upload had
+previously returned a Storage 404.
+
+The app now builds the Storage client from the project origin, reports upload
+and preview failures separately, and keeps the selected file available for an
+upload retry. Local verification included 204 passing unit tests, a browser
+check of both retry paths, and a Supabase smoke test using a project URL with
+an extra REST path.
