@@ -305,3 +305,35 @@ test('near-tie variety exposes a different interest once without changing the fi
   candidates.at(-1).candidate.profile.interests = [];
   expect(ids(rankCandidates(candidates, learning, { variety: true })).slice(0, 5)).toBe('bcdef');
 });
+
+test('the first ten can recover from a preference change when similar profiles dominate', () => {
+  const viewer = member('viewer');
+  viewer.profile.interests = ['hiking', 'coffee'];
+  const candidates = [...'abcdefghijkl'].map((id) => {
+    const candidate = member(id);
+    candidate.assessment.answers['goals-02'] = ['steady'];
+    candidate.profile.interests = ['f', 'l'].includes(id)
+      ? ['reading', 'art']
+      : ['hiking', 'coffee'];
+    return { viewer, candidate };
+  });
+  const previousLikes = candidates
+    .filter(({ candidate }) => candidate.profile.interests.includes('hiking'))
+    .map(({ candidate }) => ({
+      candidate_id: candidate.profile.user_id,
+      forward: true,
+      affinity: 0.18,
+    }));
+  const visibleReaders = (ranked, count) =>
+    ranked.slice(0, count).filter(({ interests }) => interests.includes('reading'));
+
+  expect(visibleReaders(rankCandidates(candidates), 10)).toHaveLength(0);
+  expect(visibleReaders(rankCandidates(candidates, previousLikes), 10)).toHaveLength(0);
+  const varied = rankCandidates(candidates, previousLikes, { variety: true });
+  expect(visibleReaders(varied, 5).map(({ user_id }) => user_id)).toEqual(['f']);
+  const afterFeedback = rankCandidates(candidates, previousLikes, {
+    selectedInterests: ['reading'],
+    variety: true,
+  });
+  expect(visibleReaders(afterFeedback, 5).map(({ user_id }) => user_id)).toEqual(['f', 'l']);
+});

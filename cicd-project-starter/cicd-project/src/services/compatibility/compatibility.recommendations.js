@@ -9,6 +9,7 @@ const {
   reciprocalEligibility,
   profileMatchContext,
 } = require('./compatibility.scoring');
+const recommendationLimit = 30;
 
 function personalizedOrder(score, directions, signals = [], interestBoost) {
   const adjusted = directions.map((base, index) => {
@@ -42,7 +43,7 @@ function addNearTieVariety(ranked) {
   if (recent.length < 2) return;
   let bestOverlap = averageOverlap(anchor.interests, recent) - 0.2;
   let winner = slot;
-  for (let index = slot + 1; index < Math.min(10, ranked.length); index++) {
+  for (let index = slot + 1; index < Math.min(recommendationLimit, ranked.length); index++) {
     const candidate = ranked[index];
     if (anchor.orderScore - candidate.orderScore > 3) break;
     if (!candidate.interests.size) continue;
@@ -117,7 +118,7 @@ function rankCandidates(rows, learning = [], { selectedInterests = [], variety =
         a.profile.user_id.localeCompare(b.profile.user_id),
     );
   if (variety) addNearTieVariety(ranked);
-  return ranked.slice(0, 30).map(({ profile }) => profile);
+  return ranked.slice(0, recommendationLimit).map(({ profile }) => profile);
 }
 
 async function recommendations(userId, personalize = false, withDeck = false) {
