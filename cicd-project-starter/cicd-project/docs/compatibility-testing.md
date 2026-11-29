@@ -116,14 +116,23 @@ These actions change demo account answers. Use only demo accounts for testing.
 ## Verify For You learning
 
 Apply [the For You migration](../db_Schema_Change_log/09_questionnaire_learning/001_for_you_questionnaire.sql)
-after the existing profile learning migrations. Use a signed-in test account with completed questionnaires
-on both sides and turn on **Personalize For You** in **Settings → Recommendation settings**.
+after the existing profile learning migrations, then apply
+[interest feedback](../db_Schema_Change_log/10_discovery_feedback/001_interest_feedback.sql) and
+[recommendation views](../db_Schema_Change_log/10_discovery_feedback/002_recommendation_views.sql)
+in order. Use signed-in test accounts with completed questionnaires and turn on **Personalize For
+You** in **Settings → Recommendation settings**.
 
 1. Open **For You** from Settings. With fresh learning history, the order matches the questionnaire baseline.
 2. Like a profile with known interests or send a connection request. Reload the list to compare order.
    The displayed questionnaire percentages stay the same. Close scores can change order when candidates
    have different overlap with the feedback. The order can stay the same when signals are weak or similar.
-3. Select **Reset learned preferences** in Settings. Return to For You and confirm the original order
+3. Open **Profile details → More like this** and choose an interest. Reload For You and check that the
+   choice stays selected. Select it again to undo it.
+4. Send an invitation from For You and accept it from the other account. An administrator can
+   verify the stored display position and acceptance time in `public.profile_recommendation_outcomes`.
+   Views are deduplicated per viewer, profile and UTC day. After opening a new deck, data older
+   than 30 days is pruned for that viewer.
+5. Select **Reset learned preferences** in Settings. Return to For You and confirm the original order
    and your existing Likes. Turn personalization off and confirm the same baseline under
    **Compatibility recommendations**.
 
@@ -131,6 +140,10 @@ The server combines the two directional questionnaire fits with bounded, confide
 from already captured feedback. The private adjustment can change order by at most 10 alignment points
 and is excluded from the display score. Saved eligibility rules and questionnaire dealbreakers still
 exclude pairs. Missing evidence adds no adjustment. Fresh and reset viewers follow the stated baseline.
+Chosen interests contribute up to three points within that same limit. With learned or chosen-interest
+evidence, For You can move one eligible profile to the fifth slot when its adjusted score is within
+three points and its interest tags are less similar to the first four. Views and acceptances are recorded
+for evaluation. Sending an invitation still contributes the existing learning signal.
 
 ## Seed-account ranking check
 

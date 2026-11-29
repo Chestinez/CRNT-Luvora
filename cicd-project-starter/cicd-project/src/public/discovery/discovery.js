@@ -67,6 +67,8 @@ let activeProfileList =
     : 'compatibility';
 let profileSearchQuery = '';
 let personalizingRecommendations = false;
+let recommendationFeedback = null;
+let stopWatchingRecommendation;
 let compatibilityRead;
 const deckWheel = { last: 0, total: 0, used: false, scrolledDetails: false };
 
@@ -82,6 +84,70 @@ function setTags(card, values) {
     tags.append(tag);
   }
   tags.hidden = !values.length;
+}
+
+function setupInterestFeedback(card, profile, feedback) {
+  const panel = card.querySelector('.interest-feedback');
+  const choices = panel.querySelector('.interest-feedback-choices');
+  const status = panel.querySelector('.interest-feedback-status');
+  const tags = card.querySelector('.feed-tags');
+  const slugs = [...new Set(profile.interests ?? [])].filter((slug) =>
+    /^[a-z][a-z0-9_]{0,47}$/.test(slug),
+  );
+  if (!slugs.length) return;
+  panel.hidden = false;
+  panel.addEventListener('toggle', () => {
+    tags.hidden = panel.open;
+  });
+  for (const slug of slugs) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    const icon = document.createElement('span');
+    const label = readableLabel(slug);
+    icon.setAttribute('aria-hidden', 'true');
+    button.type = 'button';
+    button.className = 'interest-feedback-choice';
+    button.append(icon, label);
+    function syncChoice() {
+      const selected = feedback.interests.has(slug);
+      button.setAttribute('aria-pressed', String(selected));
+      button.setAttribute('aria-disabled', String(feedback.pending.has(slug)));
+      icon.textContent = selected ? '✓' : '+';
+    }
+    syncChoice();
+    panel.addEventListener('toggle', syncChoice);
+    button.addEventListener('click', async () => {
+      if (feedback.pending.has(slug)) return;
+      const adding = !feedback.interests.has(slug);
+      feedback.pending.add(slug);
+      syncChoice();
+      status.textContent = '';
+      try {
+        const response = await fetch(`${feeds.profiles.url}/${profile.user_id}/interest-feedback`, {
+          method: adding ? 'PUT' : 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ interest: slug }),
+        });
+        if (response.status === 403) {
+          status.textContent = 'Personalization is unavailable. Check Recommendation settings.';
+          return;
+        }
+        if (!response.ok) throw new Error('Interest feedback unavailable');
+        if (adding) feedback.interests.add(slug);
+        else feedback.interests.delete(slug);
+        status.textContent = adding
+          ? `For You will prioritize ${label.toLowerCase()}.`
+          : `Removed ${label.toLowerCase()} from your For You interests.`;
+      } catch {
+        status.textContent = 'Could not update this interest. Tap it to try again.';
+      } finally {
+        feedback.pending.delete(slug);
+        syncChoice();
+      }
+    });
+    item.append(button);
+    choices.append(item);
+  }
 }
 
 function addFact(facts, name, value) {
@@ -120,7 +186,7 @@ function updateLikeButton(button, profile, listName) {
   button.disabled = changingProfileAction;
 }
 
-function renderProfile(profile, listName) {
+function renderProfile(profile, listName, feedback) {
   const card = document.querySelector('#profile-card').content.cloneNode(true);
   const media = card.querySelector('.profile-media');
   media.classList.add(profileTone(profile));
@@ -135,6 +201,7 @@ function renderProfile(profile, listName) {
   const interests = profile.interests ?? [];
   setTags(card, interests);
   card.querySelector('.profile-interests').hidden = !interests.length;
+  if (feedback) setupInterestFeedback(card, profile, feedback);
   const storyButton = card.querySelector('.profile-stories');
   storyButton.setAttribute('aria-label', `View stories by ${profile.display_name}`);
   storyButton.addEventListener('click', () => {
@@ -174,7 +241,9 @@ function renderProfile(profile, listName) {
       `${profile.display_name} can accept your invitation to start talking.`,
       'Send invitation',
       () => {
-        void changeConnection('/requests', { targetId: profile.user_id }, (result) =>
+        const request = { targetId: profile.user_id };
+        if (feedback) request.deckId = feedback.deck;
+        void changeConnection('/requests', request, (result) =>
           result.direction === 'sent'
             ? 'Invitation sent.'
             : 'You already have an invitation from this person.',
@@ -188,6 +257,51 @@ function renderProfile(profile, listName) {
   setupProfileDeck(card.querySelector('.focused-profile'), setupProfileGallery(card, profile));
   renderProfileDetails(card, profile, listName);
   return card;
+}
+
+function watchRecommendation(card, profileId, feedback) {
+  if (!feedback || feedback.reported.has(profileId) || !window.IntersectionObserver) return;
+  let visible = false;
+  let timer;
+  function update() {
+    clearTimeout(timer);
+    if (
+      !visible ||
+      document.hidden ||
+      feedback.reported.has(profileId) ||
+      card.dataset.view !== 'media'
+    )
+      return;
+    timer = setTimeout(async () => {
+      if (!card.isConnected || document.hidden || card.dataset.view !== 'media') return;
+      feedback.reported.add(profileId);
+      try {
+        const response = await fetch(feeds.profiles.url + '/recommendation-views', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deckId: feedback.deck, targetId: profileId }),
+          keepalive: true,
+        });
+        if (!response.ok) feedback.reported.delete(profileId);
+      } catch {
+        feedback.reported.delete(profileId);
+      }
+    }, 650);
+  }
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.intersectionRatio >= 0.45;
+      update();
+    },
+    { threshold: 0.45 },
+  );
+  observer.observe(card.querySelector('.profile-media'));
+  document.addEventListener('visibilitychange', update);
+  return () => {
+    observer.disconnect();
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', update);
+  };
 }
 
 function profilePhotos(profile) {
@@ -1037,10 +1151,17 @@ function showProfileAt(index = profileIndex, { slide = false } = {}) {
   const previousIndex = profileIndex;
   compatibilityRead?.abort();
   compatibilityRead = null;
+  stopWatchingRecommendation?.();
+  stopWatchingRecommendation = null;
   profileIndex = Math.max(0, Math.min(index, profileRows.length - 1));
   const profile = profileRows[profileIndex];
-  profileStage.replaceChildren(...(profile ? [renderProfile(profile, activeProfileList)] : []));
+  const feedback = activeProfileList === 'recommendations' ? recommendationFeedback : null;
+  profileStage.replaceChildren(
+    ...(profile ? [renderProfile(profile, activeProfileList, feedback)] : []),
+  );
   const incoming = profileStage.firstElementChild;
+  if (incoming)
+    stopWatchingRecommendation = watchRecommendation(incoming, profile.user_id, feedback);
   const direction = Math.sign(profileIndex - previousIndex);
   if (slide && direction && outgoing && incoming && !reducedMotion.matches) {
     slideProfiles(outgoing, incoming, direction);
@@ -1096,6 +1217,7 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
   if (!append) {
     profilesLoaded = false;
     profileRows = [];
+    recommendationFeedback = null;
     nextCompatibilityPage = null;
     searchStatus.hidden = true;
     searchBlocked.hidden = true;
@@ -1115,7 +1237,10 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
       const enabled = await isPersonalizationEnabled(request.signal);
       if (request.signal.aborted) return;
       personalizingRecommendations = enabled;
-      if (enabled) params.set('mode', 'for-you');
+      if (enabled) {
+        params.set('mode', 'for-you');
+        params.set('deck', '1');
+      }
       const heading = enabled ? 'For You' : profileView.heading;
       document.querySelector('#profiles-heading').textContent = heading;
       profileListsNav.querySelector('[data-list="recommendations"]').textContent = heading;
@@ -1170,7 +1295,16 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
     }
     if (!response.ok) throw new Error('Profile request failed');
     const result = await response.json();
-    const rows = isCompatibility ? result.profiles : result;
+    if (request.signal.aborted) return;
+    const rows = Array.isArray(result) ? result : result.profiles;
+    if (listName === 'recommendations' && result.feedback?.deck) {
+      recommendationFeedback = {
+        deck: result.feedback.deck,
+        interests: new Set(result.feedback.interests),
+        pending: new Set(),
+        reported: new Set(),
+      };
+    }
     const hint =
       !append && !isSearch && (isCompatibility || listName === 'recommendations') && !rows.length
         ? await readProfileSetupHint(request.signal)

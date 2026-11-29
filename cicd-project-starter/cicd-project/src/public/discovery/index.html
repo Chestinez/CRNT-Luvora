@@ -221,7 +221,11 @@
     </main>
 
     <template id="profile-card">
-      <article class="feed-card focused-profile" aria-labelledby="focused-profile-name">
+      <article
+        class="feed-card focused-profile"
+        aria-labelledby="focused-profile-name"
+        data-view="media"
+      >
         <section class="profile-media profile-deck-panel" aria-label="Profile gallery">
           <img class="profile-photo" alt="" referrerpolicy="no-referrer" hidden />
           <div class="profile-monogram" aria-hidden="true"></div>
@@ -287,6 +291,12 @@
             <section class="profile-interests">
               <h3>Interests</h3>
               <ul class="feed-tags" aria-label="Interests"></ul>
+              <details class="interest-feedback" hidden>
+                <summary><span aria-hidden="true">✦</span> More like this</summary>
+                <p>Pick an interest you’d like to see more often in For You.</p>
+                <ul class="interest-feedback-choices" aria-label="Interests to see more often"></ul>
+                <p class="interest-feedback-status" role="status"></p>
+              </details>
             </section>
             <section
               id="profile-fit"
