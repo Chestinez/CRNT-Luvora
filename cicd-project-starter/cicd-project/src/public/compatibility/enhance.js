@@ -26,6 +26,7 @@
       el('core').querySelector('strong').textContent = complete
         ? 'Edit my answers and partner preferences →'
         : 'Complete my core preferences →';
+      el('matches').hidden = !complete;
       el('delete').hidden = !assessment;
       el('content').hidden = false;
     } catch (error) {

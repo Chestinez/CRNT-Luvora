@@ -7,7 +7,7 @@ const profileLists = {
   recommendations: {
     heading: 'Compatibility recommendations',
     endpoint: '/api/compatibility/recommendations',
-    empty: 'No scored recommendations yet. Complete your compatibility questions and preferences.',
+    empty: 'No eligible questionnaire matches yet.',
   },
   saved: {
     heading: 'Liked profiles',
@@ -61,7 +61,10 @@ let nextCompatibilityPage = null;
 let profilesLoaded = false;
 let profileRows = [];
 let profileIndex = 0;
-let activeProfileList = 'compatibility';
+let activeProfileList =
+  new URLSearchParams(location.search).get('view') === 'matches'
+    ? 'recommendations'
+    : 'compatibility';
 let profileSearchQuery = '';
 let browseMode;
 let compatibilityRead;
@@ -904,10 +907,10 @@ function setStories(rows) {
 }
 
 function syncTopPicks(profile) {
-  const picks =
-    activeProfileList === 'compatibility' && !profileSearchQuery ? profileRows.slice(0, 4) : [];
+  const ranked = activeProfileList === 'compatibility' || activeProfileList === 'recommendations';
+  const picks = ranked && !profileSearchQuery ? profileRows.slice(0, 4) : [];
   const list = topPicks.querySelector('#top-pick-list');
-  const key = JSON.stringify(picks.map((pick) => pick.user_id));
+  const key = JSON.stringify(picks.map((pick) => [pick.user_id, pick.compatibility?.score]));
   if (list.dataset.picks !== key) {
     list.dataset.picks = key;
     list.replaceChildren(
@@ -928,9 +931,11 @@ function syncTopPicks(profile) {
         name.textContent = [pick.display_name, pick.age_years]
           .filter((value) => value != null)
           .join(', ');
-        const location = document.createElement('small');
-        location.textContent = profileLocation(pick) || '';
-        copy.append(name, location);
+        const detail = document.createElement('small');
+        detail.textContent = pick.compatibility
+          ? `${pick.compatibility.score}% alignment`
+          : profileLocation(pick) || '';
+        copy.append(name, detail);
         button.append(avatar, copy);
         button.addEventListener('click', () => {
           if (index !== profileIndex) showProfileAt(index, { slide: true });
@@ -1156,12 +1161,13 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
     }
     if (!response.ok) throw new Error('Profile request failed');
     const result = await response.json();
+    const rows = isCompatibility ? result.profiles : result;
     const hint =
-      !append && isCompatibility && !isSearch && !result.profiles.length
+      !append && !isSearch && (isCompatibility || listName === 'recommendations') && !rows.length
         ? await readProfileSetupHint(request.signal)
         : null;
     if (request.signal.aborted) return;
-    profileRows.push(...(isCompatibility ? result.profiles : result));
+    profileRows.push(...rows);
     nextCompatibilityPage = isCompatibility && !isSearch ? result.next : null;
     // Re-enable profile navigation before showing the new card.
     feed.request = null;
@@ -1290,6 +1296,7 @@ updateTabOrientation();
 compactNavigation.addEventListener('change', updateTabOrientation);
 
 for (const button of profileListsNav.querySelectorAll('[data-list]')) {
+  button.setAttribute('aria-pressed', String(button.dataset.list === activeProfileList));
   button.addEventListener('click', () => {
     const listName = button.dataset.list;
     if (listName === activeProfileList && !profileSearchQuery && profilesLoaded) return;
