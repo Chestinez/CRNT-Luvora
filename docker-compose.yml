@@ -1,0 +1,32 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: luvora
+      POSTGRES_PASSWORD: luvora
+      POSTGRES_DB: luvora
+    ports:
+      - "5433:5432"
+    volumes:
+      - luvora_lab_data_v2:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U luvora -d luvora"]
+      interval: 3s
+      retries: 20
+  pgadmin:
+    image: dpage/pgadmin4:9.19.0
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_DISABLE_POSTFIX: "1"
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - luvora_pgadmin_data:/var/lib/pgadmin
+      - ./configs/pgadmin-servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  luvora_lab_data_v2:
+  luvora_pgadmin_data:

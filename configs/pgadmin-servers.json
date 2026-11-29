@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Luvora PostgreSQL",
+      "Group": "Luvora",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "luvora",
+      "Username": "luvora",
+      "SSLMode": "prefer"
+    }
+  }
+}

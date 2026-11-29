@@ -1,0 +1,17 @@
+node_modules
+# Keep environment variables out of version control
+.env*
+!.env.example
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/coverage-report/
+/experiments/.model-cache/
+
+# Local research artifacts
+**/__pycache__/
+**/.venv/
+**/.model-cache/
+*.onnx
+*.trace.zip
