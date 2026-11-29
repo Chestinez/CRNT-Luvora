@@ -312,18 +312,30 @@ setup resets and seeds the starter `Person` and `Something` tables there.
 
 ### Profile setup and demo data
 
-Apply `db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql` to install
-the shared interest choices. Then open **My profile** from Discovery or the
-signed-in account page. Profile details and interests are saved to the same
-tables Browse uses. Saving completes profile setup. Discovery visibility is
-managed in Settings, and the current matching rules still require approved face verification.
+1. Complete [the local Auth setup](AUTH_SETUP.md) against your development
+   Supabase project. Apply the numbered schema migrations, including
+   [the interest catalog](db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql).
+   You can apply the catalog to an existing schema without changing user profiles.
+2. Start the app and sign in. Open **My profile** from Discovery or choose
+   **Set up or edit your Discovery profile** on the Account page. Save your
+   profile details and interests. The app writes to the same profile and interest
+   tables Browse uses.
+3. Open **Settings** and enable **Show my profile in Discovery** when ready.
+   Browse still requires approved face verification and applies the existing
+   reciprocal matching rules. Use a second eligible account to check that
+   the edited name, bio, and interests appear on the profile card.
 
-On an existing development database, run
-`scripts/preview-retire-demo-profiles.sql` to list visible profiles that still
-have a known seed identity and synthetic approval. Review the list before
-switching the script to apply mode. Applying it turns off Discovery visibility
-for the listed demo profiles. The returned user IDs identify which individual
-visibility settings to restore if needed.
+Run `npm run test:integration` for the profile and Browse checks on disposable
+PostgreSQL. The test simulates Supabase Auth and records verification approval
+only inside the test database.
+
+On an existing development database, use the
+[demo-profile script](scripts/preview-retire-demo-profiles.sql) to list visible
+profiles with a known seed identity and synthetic approval. Its default
+`luvora.retire_demo_profiles = 'off'` setting previews the rows. After reviewing
+the list, change the setting to `'on'` to turn off Discovery visibility for
+those profiles. Keep the returned user IDs if you need to restore visibility
+for individual demo profiles later. This preserves the accounts and their linked records.
 
 ---
 
