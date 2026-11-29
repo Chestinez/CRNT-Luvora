@@ -21,7 +21,8 @@ function bucket() {
       });
     }
     try {
-      storage = createClient(url, key, {
+      // Auth uses the project origin too. The SDK adds its own Storage API path.
+      storage = createClient(new URL(url).origin, key, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
     } catch (error) {
@@ -55,10 +56,12 @@ function storageFailure(operation, error) {
     reason = 'credentials';
     message =
       'Profile photo storage was denied access. Ask the app administrator to check the server key and project URL.';
-  } else if (operation === 'preview' && (code === 'NoSuchKey' || status === 404)) {
-    reason = 'missing-preview';
+  } else if (code === 'NoSuchKey' || status === 404 || legacyStatus === 404) {
+    reason = operation === 'upload' ? 'upload-not-found' : 'missing-preview';
     message =
-      'The saved photo could not be found in storage. Ask the app administrator to check it.';
+      operation === 'upload'
+        ? 'Photo Storage could not find the upload endpoint. Check the Supabase project URL and the private profile-photos bucket.'
+        : 'The saved photo could not be found in storage. Ask the app administrator to check it.';
   }
   console.error(
     'Luvora profile photo storage failed',

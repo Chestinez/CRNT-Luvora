@@ -51,12 +51,13 @@ beforeEach(() => {
   });
 });
 beforeAll(() => {
-  process.env.SUPABASE_URL = 'https://example.test';
+  process.env.SUPABASE_URL = 'https://example.test/rest/v1/';
   process.env.SUPABASE_SECRET_KEY = 'test-only';
 });
 test('converts a real PNG to WebP, serves only the owner and handles retries', async () => {
   const bytes = await pixel('red');
   expect((await send(bytes)).status).toBe(201);
+  expect(createClient.mock.calls[0][0]).toBe('https://example.test');
   const [path, converted] = upload.mock.calls[0];
   expect(path.startsWith(maya + '/')).toBe(true);
   expect((await sharp(converted).metadata()).format).toBe('webp');
@@ -83,6 +84,8 @@ test.each([
   ],
   [{ status: 403, code: 'AccessDenied', message: 'provider detail' }, 'denied access'],
   [{ status: 400, statusCode: '403', message: 'provider detail' }, 'denied access'],
+  [{ status: 404, message: 'provider detail' }, 'could not find the upload endpoint'],
+  [{ status: 400, statusCode: '404' }, 'could not find the upload endpoint'],
 ])(
   'describes storage errors safely and rolls back the photo record (%j)',
   async (error, expected) => {

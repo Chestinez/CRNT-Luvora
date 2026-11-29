@@ -333,8 +333,9 @@ setup resets and seeds the starter `Person` and `Something` tables there.
 For a hosted photo upload error, check that the same Supabase project has a
 private Storage bucket named `profile-photos`. Its allowed MIME types should
 include `image/webp` because the app converts uploaded images to WebP. Use the
-project's server secret for `SUPABASE_SECRET_KEY` and restart the app after
-changing its settings.
+project base URL, such as `https://your-project-ref.supabase.co`, for
+`SUPABASE_URL` and the project's server secret for `SUPABASE_SECRET_KEY`.
+Restart the app after changing its settings.
 
 Run `npm run test:integration` for the profile and Browse checks on disposable
 PostgreSQL. The test simulates Supabase Auth and records verification approval
