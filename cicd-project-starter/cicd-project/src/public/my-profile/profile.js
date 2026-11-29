@@ -2,7 +2,7 @@
 const el = (id) => document.getElementById(id);
 
 async function read(path) {
-  const response = await fetch('/api/profile-setup/me' + path, { cache: 'no-store' });
+  const response = await fetch(path, { cache: 'no-store' });
   if (response.status === 401) window.location.replace('/login');
   if (!response.ok) throw new Error('Profile request failed');
   return response.json();
@@ -16,7 +16,7 @@ function optional(id, value) {
 async function loadPhoto() {
   const image = el('photo');
   try {
-    const { photo } = await read('/photos/primary');
+    const { photo } = await read('/api/profile-setup/me/photos/primary');
     if (!photo) {
       el('photo-status').textContent = 'No profile photo yet';
       return;
@@ -31,9 +31,37 @@ async function loadPhoto() {
   }
 }
 
+async function loadPersonality() {
+  try {
+    const { assessment } = await read('/api/personality/assessment');
+    const type = assessment?.result?.type;
+    const character = assessment?.published && window.LuvoraPersonality.characters[type];
+    if (character) {
+      el('personality-type').textContent = type;
+      el('character-name').textContent = character.name;
+      el('character-symbol').textContent = character.symbol;
+      el('personality-result').hidden = false;
+      const image = el('character-image');
+      image.onload = () => {
+        image.hidden = false;
+        el('character-symbol').hidden = true;
+      };
+      image.src = '/personality/mascots/' + type + '.png';
+    } else {
+      const link = el('quiz-link');
+      if (assessment?.result) link.textContent = 'View my result';
+      else link.textContent = assessment ? 'Resume quiz' : 'Take the quiz';
+      link.hidden = false;
+    }
+    el('personality-status').hidden = true;
+  } catch {
+    el('personality-status').textContent = 'Couldn’t load your personality. Refresh to retry.';
+  }
+}
+
 async function loadProfile() {
   try {
-    const { profile } = await read('');
+    const { profile } = await read('/api/profile-setup/me');
     const name = profile.display_name || 'Your profile';
     el('identity').textContent = [name, profile.age].filter((v) => v != null).join(', ');
     el('initial').textContent = Array.from(name.trim())[0] || '♡';
@@ -49,7 +77,7 @@ async function loadProfile() {
     el('about').hidden = !profile.gender && !profile.zodiac_sign;
     el('profile').hidden = false;
     el('status').hidden = true;
-    await loadPhoto();
+    await Promise.all([loadPhoto(), loadPersonality()]);
   } catch {
     el('status').textContent = 'Couldn’t load your profile. Refresh to retry.';
   }

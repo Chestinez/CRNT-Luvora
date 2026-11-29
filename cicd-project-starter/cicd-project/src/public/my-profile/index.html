@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/theme.css" />
     <link rel="stylesheet" href="./profile.css" />
     <script src="/theme.js"></script>
+    <script src="/personality/personality-data.js" defer></script>
     <script src="./profile.js" defer></script>
   </head>
   <body>
@@ -39,6 +40,19 @@
               <li id="gender" hidden></li>
               <li id="zodiac" hidden></li>
             </ul>
+          </section>
+          <section id="personality" aria-labelledby="personality-heading">
+            <h3 id="personality-heading">Personality</h3>
+            <p id="personality-status" role="status">Loading personality…</p>
+            <div class="personality-result" id="personality-result" hidden>
+              <div>
+                <strong id="personality-type"></strong>
+                <p id="character-name"></p>
+              </div>
+              <span id="character-symbol" aria-hidden="true"></span>
+              <img id="character-image" alt="" hidden />
+            </div>
+            <a id="quiz-link" href="/personality/" hidden></a>
           </section>
         </div>
       </section>
