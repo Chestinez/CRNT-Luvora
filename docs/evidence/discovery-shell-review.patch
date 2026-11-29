@@ -1,0 +1,181 @@
+diff --git a/cicd-project-starter/cicd-project/src/public/index.html b/cicd-project-starter/cicd-project/src/public/index.html
+--- a/cicd-project-starter/cicd-project/src/public/index.html
++++ b/cicd-project-starter/cicd-project/src/public/index.html
+@@ -17,6 +17,8 @@
+   </head>
+   <body>
+     <h1>ST0526 CI/CD Project</h1>
++
++    <p><a href="/discovery/">Open Luvora Discovery</a></p>
+ 
+     <!-- Form to add new something -->
+     <form id="somethingForm">
+diff --git a/cicd-project-starter/cicd-project/src/public/discovery/index.html b/cicd-project-starter/cicd-project/src/public/discovery/index.html
+new file mode 100644
+--- /dev/null
++++ b/cicd-project-starter/cicd-project/src/public/discovery/index.html
+@@ -0,0 +1,27 @@
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1" />
++    <title>Discovery | Luvora</title>
++    <link rel="stylesheet" href="./discovery.css" />
++  </head>
++  <body>
++    <header class="masthead">
++      <div class="page-width">
++        <p class="wordmark">Luvora</p>
++      </div>
++    </header>
++
++    <main class="page-width">
++      <h1>Discovery</h1>
++      <p class="intro">Stories about dating, relationships, and single life.</p>
++
++      <section class="empty-feed" aria-labelledby="feed-heading">
++        <div class="heart" aria-hidden="true">&#9825;</div>
++        <h2 id="feed-heading">No stories yet</h2>
++        <p>Published stories will appear here.</p>
++      </section>
++    </main>
++  </body>
++</html>
+diff --git a/cicd-project-starter/cicd-project/src/public/discovery/discovery.css b/cicd-project-starter/cicd-project/src/public/discovery/discovery.css
+new file mode 100644
+--- /dev/null
++++ b/cicd-project-starter/cicd-project/src/public/discovery/discovery.css
+@@ -0,0 +1,98 @@
++:root {
++  color-scheme: dark;
++  --midnight-plum: #191622;
++  --rose-pink: #f6a4b1;
++  --muted-lavender: #d9b8df;
++  --text: #fff3fa;
++  --surface: #231d2e;
++  --border: #55445c;
++}
++
++* {
++  box-sizing: border-box;
++}
++
++body {
++  margin: 0;
++  min-height: 100vh;
++  background: var(--midnight-plum);
++  color: var(--text);
++  font-family: Inter, system-ui, sans-serif;
++  line-height: 1.55;
++}
++
++.page-width {
++  width: min(100% - 2.5rem, 52rem);
++  margin-inline: auto;
++}
++
++.masthead {
++  border-bottom: 1px solid var(--border);
++}
++
++.wordmark {
++  margin: 0;
++  padding-block: 1rem;
++  color: var(--rose-pink);
++  font-family: 'Instrument Serif', Georgia, serif;
++  font-size: 1.75rem;
++  letter-spacing: -0.035em;
++}
++
++main {
++  padding-block: clamp(3rem, 9vw, 6rem) 3rem;
++}
++
++h1,
++h2 {
++  margin: 0;
++  font-family: 'Instrument Serif', Georgia, serif;
++  font-weight: 400;
++  line-height: 1.1;
++}
++
++h1 {
++  font-size: clamp(3.25rem, 10vw, 6rem);
++  letter-spacing: -0.065em;
++}
++
++.intro {
++  margin: 0.75rem 0 0;
++  color: var(--muted-lavender);
++  font-size: clamp(1rem, 2vw, 1.15rem);
++}
++
++.empty-feed {
++  display: grid;
++  justify-items: center;
++  align-content: center;
++  min-height: 19rem;
++  margin-block-start: 2.5rem;
++  padding: 2rem 1rem;
++  border: 1px solid var(--border);
++  border-radius: 1.25rem;
++  background: radial-gradient(ellipse at top, #38273c, var(--surface) 70%);
++  text-align: center;
++}
++
++.heart {
++  display: grid;
++  place-items: center;
++  width: 3.25rem;
++  height: 3.25rem;
++  margin-block-end: 1rem;
++  border: 1px solid var(--border);
++  border-radius: 50%;
++  color: var(--rose-pink);
++  font-size: 1.75rem;
++  line-height: 1;
++}
++
++.empty-feed h2 {
++  font-size: clamp(1.75rem, 5vw, 2.25rem);
++}
++
++.empty-feed p {
++  margin: 0.5rem 0 0;
++  color: var(--muted-lavender);
++}
+diff --git a/cicd-project-starter/cicd-project/__tests__/unit/Discovery.shell.test.js b/cicd-project-starter/cicd-project/__tests__/unit/Discovery.shell.test.js
+new file mode 100644
+--- /dev/null
++++ b/cicd-project-starter/cicd-project/__tests__/unit/Discovery.shell.test.js
+@@ -0,0 +1,29 @@
++const request = require('supertest');
++const app = require('../../src/app');
++
++describe('Discovery shell', () => {
++  test('the starter homepage links to Discovery', async () => {
++    const response = await request(app).get('/').expect(200).expect('Content-Type', /html/);
++
++    expect(response.text).toContain('href="/discovery/"');
++  });
++
++  test('serves the Discovery heading and empty feed', async () => {
++    const response = await request(app).get('/discovery/').expect(200).expect('Content-Type', /html/);
++
++    expect(response.text).toContain('<h1>Discovery</h1>');
++    expect(response.text).toContain('No stories yet');
++    expect(response.text).toContain('href="./discovery.css"');
++  });
++
++  test('serves the Luvora palette as a stylesheet', async () => {
++    const response = await request(app)
++      .get('/discovery/discovery.css')
++      .expect(200)
++      .expect('Content-Type', /css/);
++
++    expect(response.text).toContain('--midnight-plum: #191622');
++    expect(response.text).toContain('--rose-pink: #f6a4b1');
++    expect(response.text).toContain('--muted-lavender: #d9b8df');
++  });
++});
