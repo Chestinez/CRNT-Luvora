@@ -6,6 +6,7 @@ const { Client } = require('pg');
 const migrations = require('./luvora-migrations.cjs');
 const fixtures = require('./signed-in-demo-roster.cjs');
 const { dimensions, questions } = require('../src/public/personality/personality-data');
+const privacyRoute = '/api/auth/privacy';
 
 function localUrl(value, name, protocols) {
   let url;
@@ -176,12 +177,33 @@ async function setupProfile(send, fixture) {
   assert.equal(current.profile.onboarding_complete, true);
 }
 
-async function seedExistingAccounts(origin, password) {
+async function enableDiscovery(send) {
+  const { data } = await send(privacyRoute, { method: 'POST', json: { discoverable: true } });
+  assert.equal(data.discoverable, true);
+}
+
+async function updateExistingAccounts(origin, password, visibilityOnly) {
   const members = [];
   // Validate the full roster before making any profile changes.
   for (const fixture of fixtures) {
     const member = await signIn(origin, fixture, password, false);
     members.push({ ...member, fixture });
+  }
+  if (visibilityOnly) {
+    for (const member of members) {
+      const { data } = await member.send(privacyRoute);
+      assert.equal(
+        data.onboardingComplete,
+        true,
+        `${member.fixture.email} must finish profile setup first.`,
+      );
+      member.discoverable = data.discoverable;
+    }
+    for (const { send, fixture, discoverable } of members) {
+      if (!discoverable) await enableDiscovery(send);
+      console.log(`${fixture.email}: Discovery visibility is on.`);
+    }
+    return;
   }
   for (const { send, fixture } of members) {
     await setupProfile(send, fixture);
@@ -192,13 +214,14 @@ async function seedExistingAccounts(origin, password) {
 async function main() {
   if (process.env.NODE_ENV === 'production')
     throw new Error('The demo script is for local development.');
-  const existing = process.argv.includes('--existing-users');
+  const visibilityOnly = process.argv.includes('--visibility-only');
+  const existing = visibilityOnly || process.argv.includes('--existing-users');
   const defaultOrigin = existing ? 'http://localhost:3000' : 'http://127.0.0.1:3020';
   const appOrigin = localUrl(process.env.APP_ORIGIN || defaultOrigin, 'APP_ORIGIN', ['http:']);
   const password = process.env.LUVORA_DEMO_PASSWORD;
   if (!password) throw new Error('Set LUVORA_DEMO_PASSWORD for the demo accounts.');
   if (existing) {
-    await seedExistingAccounts(appOrigin.origin, password);
+    await updateExistingAccounts(appOrigin.origin, password, visibilityOnly);
     return;
   }
 
@@ -220,7 +243,7 @@ async function main() {
     for (const fixture of fixtures) {
       const member = await signIn(appOrigin.origin, fixture, password, true);
       await setupProfile(member.send, fixture);
-      await member.send('/api/auth/privacy', { method: 'POST', json: { discoverable: true } });
+      await enableDiscovery(member.send);
       // An approved fixture exercises Discovery eligibility on this local stack.
       await db.query(
         `INSERT INTO public.face_verifications (user_id, storage_path, status, provider, reviewed_at)

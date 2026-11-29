@@ -36,6 +36,22 @@ primary photos. This mode uses only the app APIs and leaves face verification
 and Discovery visibility to the normal app rules. No second environment file is
 needed for this mode.
 
+### Turn on Discovery visibility for the roster
+
+Once the six accounts have completed profile setup, run this in PowerShell 7
+from the app folder. Set `APP_ORIGIN` to the local app URL if you are using a
+different port, such as `http://127.0.0.1:3012`.
+
+```powershell
+$env:LUVORA_DEMO_PASSWORD = Read-Host 'Seed account password' -MaskInput
+node scripts/create-signed-in-demo.cjs --visibility-only
+Remove-Item Env:LUVORA_DEMO_PASSWORD
+```
+
+This command checks every seed login and onboarding status before enabling
+visibility through the normal privacy settings API. It skips accounts that are
+already visible. For an account outside the roster, use **Settings → Privacy**.
+
 ### Test Discovery while face verification is unfinished
 
 Apply [the Discovery override migration](../db_Schema_Change_log/08_dev_discovery/001_face_verification_override.sql)
@@ -49,8 +65,8 @@ npm.cmd start
 
 Use the app on this computer. The override binds the app to loopback, is ignored
 in production, and applies only to transactions from this instance. It does not
-write verification records. Each account still needs completed onboarding and
-must turn on Discovery visibility in Settings.
+write verification records. Accounts still need completed onboarding and
+Discovery visibility enabled.
 
 To require approval again, stop the app with Ctrl+C and restart it after
 removing the flag from that PowerShell window:
