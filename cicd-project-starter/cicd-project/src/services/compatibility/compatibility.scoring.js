@@ -52,11 +52,25 @@ function similarity(question, first, second) {
   return 0;
 }
 
+function reciprocalFit(first, second) {
+  if (first === null || second === null) return first ?? second;
+  return first + second > 0 ? (2 * first * second) / (first + second) : 0;
+}
+
 function calculateCompatibility(first, second) {
   const unavailable = { score: null, status: 'incomplete', breakdown: [], shared: 0 };
   if (!validCompleted(first) || !validCompleted(second)) return unavailable;
   const totals = Object.fromEntries(
-    Object.keys(CATEGORIES).map((key) => [key, { sum: 0, weight: 0, count: 0 }]),
+    Object.keys(CATEGORIES).map((key) => [
+      key,
+      {
+        directions: [
+          { sum: 0, weight: 0 },
+          { sum: 0, weight: 0 },
+        ],
+        count: 0,
+      },
+    ]),
   );
   let shared = 0;
   for (const question of QUESTIONS) {
@@ -79,38 +93,56 @@ function calculateCompatibility(first, second) {
     if (!a?.length || !b?.length) continue;
     const baseline = similarity(question, a, b);
     const total = totals[question.category];
-    for (const [preference, answer] of [
+    const preferences = [
       [pa, b],
       [pb, a],
-    ]) {
+    ];
+    for (const [index, [preference, answer]] of preferences.entries()) {
       const weight = preference?.importance ?? 1;
       const score = preference
         ? answer.filter((value) => preference.accepted.includes(value)).length / answer.length
         : baseline;
-      total.sum += weight * score;
-      total.weight += weight;
+      total.directions[index].sum += weight * score;
+      total.directions[index].weight += weight;
     }
     if ((pa?.importance ?? 1) + (pb?.importance ?? 1) > 0) {
       total.count += 1;
       shared += 1;
     }
   }
-  const breakdown = Object.entries(CATEGORIES).map(([key, category]) => ({
-    category: key,
-    label: category.label,
-    weight: category.weight,
-    score: totals[key].weight ? Math.round((100 * totals[key].sum) / totals[key].weight) : null,
-    shared: totals[key].count,
-  }));
+  const fits = Object.fromEntries(
+    Object.entries(totals).map(([key, { directions }]) => [
+      key,
+      directions.map(({ sum, weight }) => (weight ? sum / weight : null)),
+    ]),
+  );
+  const breakdown = Object.entries(CATEGORIES).map(([key, category]) => {
+    const score = reciprocalFit(...fits[key]);
+    return {
+      category: key,
+      label: category.label,
+      weight: category.weight,
+      score: score === null ? null : Math.round(100 * score),
+      shared: totals[key].count,
+    };
+  });
   // Require evidence across every category; importance=0 can remove evidence.
   if (shared < 10 || breakdown.some((item) => item.shared < 2)) return { ...unavailable, shared };
-  const score = Math.round(
-    Object.entries(CATEGORIES).reduce(
-      (sum, [key, category]) =>
-        sum + (category.weight * 100 * totals[key].sum) / totals[key].weight,
-      0,
-    ),
-  );
+  const directions = [0, 1].map((direction) => {
+    let sum = 0;
+    let weight = 0;
+    // Redistribute a category's weight if this member skipped its importance entirely.
+    for (const [key, category] of Object.entries(CATEGORIES)) {
+      const fit = fits[key][direction];
+      if (fit === null) continue;
+      sum += category.weight * fit;
+      weight += category.weight;
+    }
+    return weight ? sum / weight : null;
+  });
+  if (directions.includes(null)) return { ...unavailable, shared };
+  // Agreement should be mutual. A high score from one side should not hide a poor fit on the other.
+  const score = Math.round(100 * reciprocalFit(...directions));
   return { score, status: 'ready', breakdown, shared };
 }
 

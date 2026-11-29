@@ -71,6 +71,32 @@ test('explicit partner preference supports complementary answers', () => {
   };
   expect(calculateCompatibility(a, b).score).toBeGreaterThan(baseline);
 });
+test('reciprocal fit weighs each person equally when one has a stronger preference', () => {
+  const a = completed();
+  const b = completed();
+  a.partner_preferences['goals-01'] = {
+    accepted: ['exploring'],
+    importance: 3,
+    dealbreaker: false,
+  };
+  // Goals fit is 2/5 in one direction and 1 in reverse. Total fit is 0.82 and 1.
+  const result = calculateCompatibility(a, b);
+  expect(result.score).toBe(90);
+  expect(result.breakdown[0]).toMatchObject({ category: 'goals', score: 57 });
+  expect(calculateCompatibility(b, a)).toEqual(result);
+});
+test('a one-sided fit cannot compensate for the other person having zero fit', () => {
+  const a = completed();
+  const b = completed();
+  for (const question of QUESTIONS) {
+    a.partner_preferences[question.id] = {
+      accepted: [question.options[1].value],
+      importance: 1,
+      dealbreaker: false,
+    };
+  }
+  expect(calculateCompatibility(a, b)).toMatchObject({ status: 'ready', score: 0, shared: 15 });
+});
 test('dealbreakers exclude in either direction', () => {
   const a = completed();
   const b = completed();
@@ -87,6 +113,7 @@ test('ignoring every question returns no fabricated score', () => {
       dealbreaker: false,
     };
   expect(calculateCompatibility(a, a).score).toBeNull();
+  expect(calculateCompatibility(a, completed()).score).toBeNull();
 });
 test('reciprocal age, gender, region and goal filters are enforced', () => {
   const a = member();
@@ -125,4 +152,23 @@ test('excluded and incomplete candidates are absent from recommendations', () =>
   const candidate = member('b');
   candidate.assessment.core_completed_at = null;
   expect(rankCandidates([{ viewer, candidate }])).toEqual([]);
+});
+test('publishing or skipping MBTI has no effect on questionnaire order or scores', () => {
+  const viewer = member();
+  const first = member('b');
+  const second = member('c');
+  second.assessment.answers['goals-02'] = ['steady'];
+  const rows = [first, second].map((candidate) => ({ viewer, candidate }));
+  const ranks = () =>
+    rankCandidates(rows).map(({ user_id, compatibility }) => [user_id, compatibility.score]);
+  expect(ranks()).toEqual([
+    ['b', 100],
+    ['c', 95],
+  ]);
+  viewer.profile.mbti_type = 'INFJ';
+  second.profile.mbti_type = 'INFJ';
+  expect(ranks()).toEqual([
+    ['b', 100],
+    ['c', 95],
+  ]);
 });
