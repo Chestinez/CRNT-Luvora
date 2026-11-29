@@ -66,7 +66,7 @@ let activeProfileList =
     ? 'recommendations'
     : 'compatibility';
 let profileSearchQuery = '';
-let browseMode;
+let personalizingRecommendations = false;
 let compatibilityRead;
 const deckWheel = { last: 0, total: 0, used: false, scrolledDetails: false };
 
@@ -825,7 +825,11 @@ async function changeProfileAction(profile, action, enable) {
     const addsRow =
       (action === 'saved' && listName === 'saved' && enable) ||
       (action === 'hidden' && (enable ? listName === 'hidden' : showsRecommendations));
-    if (addsRow || feeds.profiles.request) {
+    if (
+      addsRow ||
+      feeds.profiles.request ||
+      (listName === 'recommendations' && personalizingRecommendations)
+    ) {
       await loadProfiles({ selectId: shown?.user_id });
     } else if (removesRow && row) {
       profileRows = profileRows.filter(({ user_id }) => user_id !== profile.user_id);
@@ -970,14 +974,14 @@ function syncBrowseSidebar() {
   topPicks.hidden = !available || !topPicks.querySelector('.top-pick');
 }
 
-async function readBrowseMode(signal) {
+async function isPersonalizationEnabled(signal) {
   try {
     const response = await fetch(feeds.profiles.url + '/learning', { signal });
-    if (response.ok && (await response.json()).enabled === true) return 'for-you';
+    if (response.ok) return (await response.json()).enabled === true;
   } catch {
     // Compatibility order remains available if the learning setting cannot be read.
   }
-  return 'compatibility';
+  return false;
 }
 
 async function readProfileSetupHint(signal) {
@@ -1107,14 +1111,14 @@ async function loadProfiles({ append = false, selectIndex = 0, selectId = null }
 
   try {
     const params = new URLSearchParams(append ? nextCompatibilityPage : undefined);
-    if (isCompatibility && !isSearch) {
-      // A paging cursor belongs to the mode selected on its first page.
-      if (!append) {
-        const mode = await readBrowseMode(request.signal);
-        if (request.signal.aborted) return;
-        browseMode = mode;
-      }
-      if (browseMode === 'for-you') params.set('mode', browseMode);
+    if (listName === 'recommendations') {
+      const enabled = await isPersonalizationEnabled(request.signal);
+      if (request.signal.aborted) return;
+      personalizingRecommendations = enabled;
+      if (enabled) params.set('mode', 'for-you');
+      const heading = enabled ? 'For You' : profileView.heading;
+      document.querySelector('#profiles-heading').textContent = heading;
+      profileListsNav.querySelector('[data-list="recommendations"]').textContent = heading;
     }
     const endpoint = params.size ? url + '?' + params : url;
     const options = { signal: request.signal };

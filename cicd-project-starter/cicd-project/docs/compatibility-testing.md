@@ -110,8 +110,27 @@ These actions change demo account answers. Use only demo accounts for testing.
   Do not advertise working distance matching until the matching teammate adds a location-aware implementation.
 - Up to 500 visible candidates (stable UUID order) are scored, returning the best 30 of that pool. This is a
   bounded student-project implementation, not global ranking over an unlimited population.
-- **Compatibility recommendations** is the questionnaire-ranked list. **Discover people** uses the general
-  Discovery feed and its existing For You preference when enabled.
+- **Compatibility recommendations** is the questionnaire-ranked list. With personalization enabled,
+  that list becomes **For You**. **Discover people** remains available for general browsing and search.
+
+## Verify For You learning
+
+Apply [the For You migration](../db_Schema_Change_log/09_questionnaire_learning/001_for_you_questionnaire.sql)
+after the existing profile learning migrations. Use a signed-in test account with completed questionnaires
+on both sides and turn on **Personalize For You** in **Settings → Recommendation settings**.
+
+1. Open **For You** from Settings. With fresh learning history, the order matches the questionnaire baseline.
+2. Like a profile with known interests or send a connection request. Reload the list to compare order.
+   The displayed questionnaire percentages stay the same. Close scores can change order when candidates
+   have different overlap with the feedback. The order can stay the same when signals are weak or similar.
+3. Select **Reset learned preferences** in Settings. Return to For You and confirm the original order
+   and your existing Likes. Turn personalization off and confirm the same baseline under
+   **Compatibility recommendations**.
+
+The server combines the two directional questionnaire fits with bounded, confidence-weighted learning
+from already captured feedback. The private adjustment can change order by at most 10 alignment points
+and is excluded from the display score. Saved eligibility rules and questionnaire dealbreakers still
+exclude pairs. Missing evidence adds no adjustment. Fresh and reset viewers follow the stated baseline.
 
 ## Seed-account ranking check
 
