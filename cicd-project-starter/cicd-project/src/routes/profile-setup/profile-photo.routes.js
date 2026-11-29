@@ -15,9 +15,70 @@ function bucket() {
     const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env;
     if (!url || !key)
       throw createError(503, 'Profile photo storage is not configured.', { expose: true });
-    storage = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    if (key.startsWith('sb_publishable_')) {
+      throw createError(503, 'Profile photo storage requires a server secret key.', {
+        expose: true,
+      });
+    }
+    try {
+      storage = createClient(url, key, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+    } catch (error) {
+      throw createError(503, 'Profile photo storage configuration is invalid.', {
+        expose: true,
+        cause: error,
+      });
+    }
   }
   return storage.storage.from('profile-photos');
+}
+
+function storageFailure(operation, error) {
+  const status = Number(error?.status);
+  const legacyStatus = Number(error?.statusCode);
+  const code = error?.code ?? error?.statusCode;
+  let reason = 'upstream';
+  let message =
+    operation === 'upload'
+      ? 'Photo storage could not upload your picture. Try again shortly.'
+      : 'Photo storage could not load the preview. Try again shortly.';
+  if (code === 'NoSuchBucket' || error?.message === 'Bucket not found') {
+    reason = 'bucket';
+    message =
+      'Profile photo storage is missing the profile-photos bucket. Ask the app administrator to check Storage.';
+  } else if (
+    [401, 403].includes(status) ||
+    [401, 403].includes(legacyStatus) ||
+    ['InvalidJWT', 'AccessDenied'].includes(code)
+  ) {
+    reason = 'credentials';
+    message =
+      'Profile photo storage was denied access. Ask the app administrator to check the server key and project URL.';
+  } else if (operation === 'preview' && (code === 'NoSuchKey' || status === 404)) {
+    reason = 'missing-preview';
+    message =
+      'The saved photo could not be found in storage. Ask the app administrator to check it.';
+  }
+  console.error(
+    'Luvora profile photo storage failed',
+    operation,
+    reason,
+    Number.isInteger(status) ? status : 'unknown',
+  );
+  return createError(502, message, { expose: true, cause: error });
+}
+
+async function requestStorage(operation, run) {
+  const photos = bucket();
+  let result;
+  try {
+    result = await run(photos);
+  } catch (error) {
+    throw storageFailure(operation, error);
+  }
+  if (result.error) throw storageFailure(operation, result.error);
+  return result.data;
 }
 
 async function primary(db, id) {
@@ -66,8 +127,8 @@ router.get('/primary', async (_req, res) => {
   ) {
     throw createError(500, 'Invalid primary photo path.');
   }
-  const { data, error } = await bucket().createSignedUrl(path, 300);
-  if (error || !data?.signedUrl) throw createError(502, 'Could not retrieve photo.');
+  const data = await requestStorage('preview', (photos) => photos.createSignedUrl(path, 300));
+  if (!data?.signedUrl) throw storageFailure('preview');
   res.json({ photo: { url: data.signedUrl } });
 });
 
@@ -96,11 +157,12 @@ router.post(
         [id, path],
       );
       // Stable per-user key makes a retry safe if storage succeeds before a DB failure.
-      const { error } = await bucket().upload(path, image, {
-        contentType: 'image/webp',
-        upsert: true,
-      });
-      if (error) throw createError(502, 'Could not upload photo.');
+      await requestStorage('upload', (photos) =>
+        photos.upload(path, image, {
+          contentType: 'image/webp',
+          upsert: true,
+        }),
+      );
       return true;
     });
     res.status(created ? 201 : 200).json({ saved: true });

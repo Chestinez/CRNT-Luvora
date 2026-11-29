@@ -330,6 +330,12 @@ setup resets and seeds the starter `Person` and `Something` tables there.
    **My Profile** and an empty Discovery deck show the next profile setup step
    when the account needs one.
 
+For a hosted photo upload error, check that the same Supabase project has a
+private Storage bucket named `profile-photos`. Its allowed MIME types should
+include `image/webp` because the app converts uploaded images to WebP. Use the
+project's server secret for `SUPABASE_SECRET_KEY` and restart the app after
+changing its settings.
+
 Run `npm run test:integration` for the profile and Browse checks on disposable
 PostgreSQL. The test simulates Supabase Auth and records verification approval
 only inside the test database.

@@ -74,8 +74,32 @@ test('rejects unauthenticated, oversized, unsupported and corrupt uploads', asyn
   expect((await send(Buffer.from('wrong'))).status).toBe(400);
   expect(upload).not.toHaveBeenCalled();
 });
-test('storage failure leaves the assessment owner without a saved photo', async () => {
-  upload.mockResolvedValueOnce({ error: { message: 'test failure' } });
-  expect((await send(await pixel('red'))).status).toBe(502);
-  expect((await read(maya)).body.photo).toBeNull();
+test.each([
+  [{ message: 'provider detail' }, 'could not upload'],
+  [{ status: 400, message: 'Bucket not found' }, 'missing the profile-photos bucket'],
+  [
+    { status: 404, code: 'NoSuchBucket', message: 'provider detail' },
+    'missing the profile-photos bucket',
+  ],
+  [{ status: 403, code: 'AccessDenied', message: 'provider detail' }, 'denied access'],
+  [{ status: 400, statusCode: '403', message: 'provider detail' }, 'denied access'],
+])(
+  'describes storage errors safely and rolls back the photo record (%j)',
+  async (error, expected) => {
+    upload.mockResolvedValueOnce({ error });
+    const response = await send(await pixel('red'));
+    expect(response.status).toBe(502);
+    expect(response.body.error).toContain(expected);
+    expect(response.body.error).not.toContain('provider detail');
+    expect((await read(maya)).body.photo).toBeNull();
+  },
+);
+
+test('reports a missing signed preview without removing the saved photo', async () => {
+  expect((await send(await pixel('red'))).status).toBe(201);
+  sign.mockResolvedValueOnce({ error: { status: 404, code: 'NoSuchKey' } });
+  const response = await read(maya);
+  expect(response.status).toBe(502);
+  expect(response.body.error).toContain('saved photo could not be found');
+  expect((await read(maya)).body.photo.url).toContain('test-photo');
 });
