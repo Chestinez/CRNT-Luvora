@@ -133,12 +133,8 @@ function renderProfile(profile, listName) {
     .filter((value) => value != null)
     .join(', ');
   for (const heading of card.querySelectorAll('h2')) heading.textContent = name;
-  for (const location of card.querySelectorAll('.profile-location')) {
-    location.textContent = profileLocation(profile) || '';
-    location.hidden = !location.textContent;
-  }
   const bio = card.querySelector('.card-bio');
-  bio.textContent = profile.bio || '';
+  bio.textContent = profile.bio?.trim() || '';
   card.querySelector('.profile-summary').hidden = !bio.textContent;
   const interests = profile.interests ?? [];
   setTags(card, interests);
@@ -406,6 +402,7 @@ function setupProfileDeck(card, movePhoto) {
 function renderProfileDetails(card, profile, listName) {
   const details = card.querySelector('.profile-details');
   const facts = details.querySelector('.profile-basics .profile-facts');
+  addFact(facts, 'Location', profileLocation(profile));
   addFact(
     facts,
     'Looking for',
@@ -819,12 +816,13 @@ async function changeProfileAction(profile, action, enable) {
       );
     }
 
+    const showsRecommendations = listName === 'compatibility' || listName === 'recommendations';
     const removesRow =
       (action === 'saved' && listName === 'saved' && !enable) ||
-      (action === 'hidden' && listName === (enable ? 'compatibility' : 'hidden'));
+      (action === 'hidden' && (enable ? showsRecommendations : listName === 'hidden'));
     const addsRow =
       (action === 'saved' && listName === 'saved' && enable) ||
-      (action === 'hidden' && listName === (enable ? 'hidden' : 'compatibility'));
+      (action === 'hidden' && (enable ? listName === 'hidden' : showsRecommendations));
     if (addsRow || feeds.profiles.request) {
       await loadProfiles({ selectId: shown?.user_id });
     } else if (removesRow && row) {

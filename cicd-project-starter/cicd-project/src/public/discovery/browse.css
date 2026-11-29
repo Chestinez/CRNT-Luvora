@@ -414,12 +414,6 @@
   letter-spacing: -0.045em;
 }
 
-.profile-location {
-  margin: 0.2rem 0 0;
-  color: #ead2e5;
-  font-size: 0.88rem;
-}
-
 .media-actions {
   justify-content: center;
   gap: clamp(0.55rem, 1.5vw, 1rem);
@@ -588,6 +582,12 @@
 .details-scroll .profile-facts,
 .details-scroll .feed-tags {
   margin: 0.3rem 0 0;
+}
+
+.details-scroll .card-bio {
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .details-scroll .profile-facts {

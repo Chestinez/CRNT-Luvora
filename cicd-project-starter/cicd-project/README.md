@@ -316,14 +316,16 @@ setup resets and seeds the starter `Person` and `Something` tables there.
    Supabase project. Apply the numbered schema migrations, including
    [the interest catalog](db_Schema_Change_log/07_profile_setup/001_interest_catalog.sql).
    You can apply the catalog to an existing schema without changing user profiles.
-2. Start the app and sign in. Open **My profile** from Discovery or choose
-   **Set up or edit your Discovery profile** on the Account page. Save your
-   profile details and interests. The app writes to the same profile and interest
-   tables Browse uses.
-3. Open **Settings** and enable **Show my profile in Discovery** when ready.
-   Browse still requires approved face verification and applies the existing
-   reciprocal matching rules. Use a second eligible account to check that
-   the edited name, bio, and interests appear on the profile card.
+2. Start the app and sign in. Choose **Set up my profile** on the Account page.
+   Save your profile details and interests, upload a primary photo, and finish the
+   compatibility questionnaire to complete onboarding. Photo upload uses
+   `SUPABASE_SECRET_KEY` from the server environment with the private
+   `profile-photos` bucket.
+3. Open **My profile** to review or edit the saved data. In **Settings**, enable
+   **Show my profile in Discovery** when ready. Browse still requires approved
+   face verification and applies the existing reciprocal matching rules. Use a
+   second eligible account to check that the name appears on the front of the
+   Browse card and that the bio, facts, and interests appear in **Profile details**.
 
 Run `npm run test:integration` for the profile and Browse checks on disposable
 PostgreSQL. The test simulates Supabase Auth and records verification approval
