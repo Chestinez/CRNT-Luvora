@@ -1,0 +1,9 @@
+Edit the attached transparent Luvora mascot atlas. Preserve exactly all sixteen character designs, costumes, colors, poses and props. Fix ONLY their placement and scale on the canvas for accurate software sprite cropping.
+Output one square transparent image with an even four by four grid of invisible square cells. Keep the same row-major order. Make EVERY character and all of its props visibly SMALLER than in the reference: scale each entire character to about 70% of its cell's width and height, centered precisely in that cell. Put at least 15% of each cell width as fully transparent margin on EACH side. This is critical: the current characters touch or extend over invisible cell boundaries and their ears get cut off in the app. No character, ear, staff, flag, butterfly, building or prop may cross its own square cell boundary.
+Treat the square canvas as 100% by 100%. Character centers must be exactly at these normalized grid coordinates:
+row1 y12.5%, x12.5%,37.5%,62.5%,87.5%;
+row2 y37.5%, x12.5%,37.5%,62.5%,87.5%;
+row3 y62.5%, x12.5%,37.5%,62.5%,87.5%;
+row4 y87.5%, x12.5%,37.5%,62.5%,87.5%.
+Each mascot plus accessories fits inside an imaginary centered 17% canvas-width square, leaving an obvious fully transparent gutter between cells. Keep bodies equally sized, preserve feet and ears in full. First row INTJ, INTP, ENTJ, ENTP. Second INFJ, INFP, ENFJ, ENFP. Third ISTJ, ISFJ, ESTJ, ESFJ. Fourth ISTP, ISFP, ESTP, ESFP.
+Actual transparent alpha background, no checkerboard pattern, no labels, no letters, no grid lines, no shadows, no decorations. Do not change the faces or their styles. High-resolution square 2048x2048 requested. One single production sprite-sheet asset.

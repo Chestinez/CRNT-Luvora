@@ -27,6 +27,7 @@ function showNotice(message = '', error = false) {
 function showScreen(name) {
   state.screen = name;
   document.body.classList.toggle('quiz-active', name === 'quiz');
+  document.body.classList.toggle('result-active', name === 'result');
 
   for (const screen of screens) {
     element(`#${screen}`).hidden = screen !== name;
@@ -223,51 +224,62 @@ function renderInvitation() {
   showScreen('invitation');
 }
 
+const traitNames = {
+  E: 'Extraverted',
+  I: 'Introverted',
+  S: 'Observant',
+  N: 'Intuitive',
+  T: 'Thinking',
+  F: 'Feeling',
+  J: 'Judging',
+  P: 'Prospecting',
+};
+
 function renderBreakdown(result) {
   const container = element('#breakdown');
   container.replaceChildren();
 
   for (const item of result.breakdown) {
     const dimension = dimensions.find((entry) => entry.key === item.key);
+    const negative = item.letter === dimension.negative;
+    const preferred = negative ? dimension.negative : dimension.positive;
+    const opposite = negative ? dimension.positive : dimension.negative;
+    const percent = negative ? 100 - item.positivePercent : item.positivePercent;
+    const balanced = item.letter === 'X';
+    const detail = balanced ? 'Equal score' : item.close ? 'Slight preference' : 'Preference';
 
     const row = document.createElement('div');
+    row.className = 'dimension';
+    row.dataset.dimension = item.key;
+    row.dataset.balanced = String(balanced);
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', `${dimension.name}: ${detail.toLowerCase()}`);
 
     const heading = document.createElement('div');
     heading.className = 'dimension-heading';
-
-    const name = document.createElement('strong');
-    name.textContent = dimension.name;
-
-    const preference = document.createElement('span');
-    if (item.letter === 'X') {
-      preference.textContent = 'Equal score';
-    } else if (item.close) {
-      preference.textContent = `${item.letter} · slight preference`;
-    } else {
-      preference.textContent = `${item.letter} preference`;
-    }
-
-    heading.append(name, preference);
+    const preference = document.createElement('strong');
+    preference.textContent = `${percent}% ${traitNames[preferred]}`;
+    const other = document.createElement('span');
+    other.textContent = balanced
+      ? `${100 - percent}% ${traitNames[opposite]}`
+      : traitNames[opposite];
+    heading.append(preference, other);
 
     const bar = document.createElement('div');
     bar.className = 'dimension-bar';
-    bar.setAttribute('aria-hidden', 'true');
-
+    bar.setAttribute('role', 'meter');
+    bar.setAttribute('aria-label', `${dimension.name}: ${traitNames[preferred]}`);
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '100');
+    bar.setAttribute('aria-valuenow', String(percent));
+    bar.setAttribute(
+      'aria-valuetext',
+      `${percent}% ${traitNames[preferred]}, ${100 - percent}% ${traitNames[opposite]}. ${detail}.`,
+    );
     const fill = document.createElement('span');
-    fill.style.width = `${item.positivePercent}%`;
+    fill.style.width = `${percent}%`;
     bar.append(fill);
-
-    const labels = document.createElement('div');
-    labels.className = 'dimension-labels';
-
-    const positive = document.createElement('span');
-    positive.textContent = `${dimension.positive} · ${dimension.positiveLabel}`;
-
-    const negative = document.createElement('span');
-    negative.textContent = `${dimension.negative} · ${dimension.negativeLabel}`;
-
-    labels.append(positive, negative);
-    row.append(heading, bar, labels);
+    row.append(heading, bar);
     container.append(row);
   }
 }
@@ -275,52 +287,59 @@ function renderBreakdown(result) {
 function renderMascot(type, character) {
   const image = element('#mascot-image');
   const symbol = element('#mascot-symbol');
-
+  const catalog = window.LuvoraMascots;
   image.hidden = true;
-  symbol.hidden = false;
-  symbol.textContent = character?.symbol || '◇';
-
+  symbol.hidden = true;
+  image.classList.toggle('mascot-atlas', Boolean(character));
+  image.style.setProperty('--mascot-column', character?.column || 0);
+  image.style.setProperty('--mascot-row', character?.row || 0);
+  image.alt = character ? `${type} ${character.name} Luvora mascot` : 'Luvora personality mascot';
   image.onload = () => {
     image.hidden = false;
     symbol.hidden = true;
   };
-
   image.onerror = () => {
-    image.hidden = true;
-    symbol.hidden = false;
+    if (image.classList.contains('mascot-atlas')) {
+      image.classList.remove('mascot-atlas');
+      image.alt = 'Luvora personality mascot';
+      image.src = catalog.neutral;
+    } else {
+      image.hidden = true;
+      symbol.hidden = false;
+    }
   };
-
-  if (character) {
-    image.alt = `${character.name} mascot`;
-    image.src = `/personality/mascots/${type}.png`;
-  } else {
-    image.removeAttribute('src');
-  }
+  image.src = character ? catalog.atlas : catalog.neutral;
 }
 
 function renderResult() {
   const result = state.assessment.result;
-  const character = characters[result.type];
+  const character = window.LuvoraMascots.characters[result.type];
+  const description = characters[result.type]?.description;
+  const published = state.assessment.published;
+  const balanced = result.type.includes('X');
 
+  element('#result').dataset.theme = character?.theme || 'balanced';
   element('#result-type').textContent = result.type;
+  element('#result-group').textContent = character?.group || 'Balanced';
   element('#result-name').textContent = character?.name || 'Your preferences are balanced';
-
   element('#result-description').textContent =
-    character?.description || 'An X means your answers scored equally on that dimension.';
-
+    description || 'An X means your answers scored equally on that dimension.';
   renderMascot(result.type, character);
   renderBreakdown(result);
 
-  element('#publish').hidden = state.assessment.published || result.type.includes('X');
+  element('#publish').hidden = published || balanced;
   element('#mbti-comparison').hidden =
-    !state.assessment.published || !Object.hasOwn(state.assessment, 'allow_mbti_comparison');
+    !published || balanced || !Object.hasOwn(state.assessment, 'allow_mbti_comparison');
   element('#allow-mbti-comparison').checked = state.assessment.allow_mbti_comparison === true;
-
-  element('#published-status').textContent = state.assessment.published
-    ? 'Your personality type is on your profile.'
-    : 'Your answers are saved. Your type has not been added to your profile.';
-
+  element('#published-status').dataset.published = String(published);
+  element('#published-status').textContent = published
+    ? 'Added to your profile'
+    : balanced
+      ? 'Your answers are saved. An X marks an equal score.'
+      : 'Your result is saved privately.';
+  element('#assessment-options').open = false;
   showScreen('result');
+  element('#result-type').focus({ preventScroll: true });
 }
 
 async function openQuiz() {

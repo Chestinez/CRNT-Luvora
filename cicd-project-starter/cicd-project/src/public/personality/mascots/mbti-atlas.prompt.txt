@@ -1,0 +1,10 @@
+Edit task: background-extraction and sprite-atlas preparation.
+Use the attached approved Luvora MBTI mascot chart as the edit target. Produce ONE single square transparent PNG sprite atlas containing exactly the same 16 costumed mascot characters, no labels, no text, no headings, no separator lines, no panels, no background, no floor shadows. This is one image asset for rendering app icons.
+Preserve all character designs faithfully: same faces, cream-pink bodies, looping ears, four-point forehead star, outfit colors, poses, expressions and handheld props from the approved chart. Do not redesign or simplify the characters.
+Arrange in a mathematically EVEN 4 by 4 grid on a 2048 by 2048 square canvas, sixteen equal 512 by 512 square cells, with no outer margin beyond those cells and no spacing between cells. Each complete mascot is centered WITHIN its own cell with transparent breathing room of about 40 pixels from all four cell edges. Fit the full ears, feet and all props into the cell. Consistent character body scale. No piece crosses into a neighboring cell. All empty space is genuine alpha transparency. Absolutely no printed checkerboard.
+Exact grid reading order:
+Row 1: INTJ purple Architect with blueprint and small building; INTP lilac Logician with glasses and puzzle cube; ENTJ purple Commander cape and baton; ENTP purple Debater with lightbulb.
+Row 2: INFJ green Advocate cloak and star staff; INFP sage Mediator flower crown and flower; ENFJ emerald Protagonist cape and pennant; ENFP green Campaigner beret and lively pose.
+Row 3: ISTJ teal Logistician glasses and clipboard; ISFJ teal Defender cape and heart shield; ESTJ blue-teal Executive blazer and checklist; ESFJ blue Consul apron and two-cup tea tray.
+Row 4: ISTP gold Virtuoso goggles and wrench; ISFP yellow Adventurer beret palette and brush; ESTP gold Entrepreneur cap jacket and skateboard; ESFP gold Entertainer stage jacket and microphone.
+This must be a square 4x4 atlas, not a portrait chart. Do not include type names or any letters anywhere. Retain glossy soft 3D quality and sharp edges suitable for isolated icons. Use real transparent background.

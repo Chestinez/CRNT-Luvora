@@ -6,7 +6,9 @@
     <meta name="theme-color" content="#191622" />
     <title>Discover your personality | Luvora</title>
     <link rel="stylesheet" href="/personality/personality.css" />
+    <link rel="stylesheet" href="/personality/result.css" />
     <script src="/personality/personality-data.js" defer></script>
+    <script src="/personality/mascots/catalog.js" defer></script>
     <script src="/personality/personality.js" defer></script>
     <link rel="stylesheet" href="/logo.css" />
   </head>
@@ -101,50 +103,62 @@
         </div>
       </section>
 
-      <section id="result" class="result" hidden>
-        <p class="eyebrow">Your personality</p>
-        <h1 id="result-type" class="result-type"></h1>
-        <h2 id="result-name"></h2>
-
-        <div class="mascot-frame">
-          <img id="mascot-image" alt="" hidden />
-          <span id="mascot-symbol" aria-hidden="true"></span>
+      <section id="result" class="result" aria-labelledby="result-type" hidden>
+        <div class="result-art">
+          <div class="mascot-frame">
+            <img id="mascot-image" alt="" hidden />
+            <span id="mascot-symbol" aria-hidden="true" hidden>✦</span>
+          </div>
         </div>
 
-        <p id="result-description" class="lead"></p>
+        <div class="result-content">
+          <p class="eyebrow">Meet your personality</p>
+          <div class="result-title-line">
+            <h1 id="result-type" class="result-type" tabindex="-1"></h1>
+            <span id="result-group" class="result-group"></span>
+          </div>
+          <h2 id="result-name"></h2>
+          <p id="result-description" class="result-description"></p>
 
-        <div id="breakdown" class="breakdown"></div>
+          <div id="breakdown" class="breakdown"></div>
+          <p class="result-score-note">Based on your quiz answers.</p>
 
-        <p id="published-status" class="muted" aria-live="polite"></p>
-        <div id="mbti-comparison" hidden>
-          <label>
+          <div id="mbti-comparison" class="comparison-preference" hidden>
+            <label for="allow-mbti-comparison">Show MBTI similarity in matches</label>
             <input
               id="allow-mbti-comparison"
               type="checkbox"
+              role="switch"
               aria-describedby="mbti-comparison-help"
             />
-            Show MBTI similarity in matches
-          </label>
-          <p id="mbti-comparison-help" class="muted">
-            Show a similarity percentage when both people enable this option.
-          </p>
+            <p id="mbti-comparison-help">Visible when both people enable it.</p>
+          </div>
+
+          <div class="result-sharing">
+            <p id="published-status" aria-live="polite"></p>
+            <button id="publish" class="button secondary" type="button">Add to my profile</button>
+          </div>
+
+          <div class="result-actions">
+            <a id="continue-matches" class="button primary" href="/discovery/?view=matches"
+              >Continue to matches <span aria-hidden="true">→</span></a
+            >
+            <a class="profile-link" href="/my-profile/">My profile</a>
+          </div>
+
+          <div class="result-tools">
+            <button id="edit" class="text-button" type="button">Edit answers</button>
+            <details id="assessment-options">
+              <summary>Assessment options <span aria-hidden="true">⋯</span></summary>
+              <div class="assessment-menu">
+                <button id="delete" class="text-button danger" type="button">
+                  Delete my assessment
+                </button>
+                <p>Remove your quiz answers and the type shared by this assessment.</p>
+              </div>
+            </details>
+          </div>
         </div>
-
-        <div class="stack">
-          <button id="publish" class="button primary" type="button">Add to my profile</button>
-
-          <button id="edit" class="button secondary" type="button">Edit quiz answers</button>
-
-          <a class="text-button" href="/my-profile/">My profile</a>
-          <a class="text-button" href="/discovery/?view=matches">Continue to matches</a>
-
-          <button id="delete" class="text-button danger" type="button">Delete my assessment</button>
-        </div>
-
-        <p class="fine-print">
-          The bars summarise your responses. They describe preferences, rather than certainty or
-          romantic compatibility.
-        </p>
       </section>
     </main>
   </body>
