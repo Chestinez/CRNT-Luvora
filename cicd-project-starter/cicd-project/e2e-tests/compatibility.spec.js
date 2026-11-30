@@ -6,11 +6,16 @@ const base = 'https://luvora.test';
 
 test.beforeEach(async ({ page }) => {
   let assessment = null;
+  let choice = null;
   await page.route(`${base}/**`, async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     const json = (data, status = 200) =>
       route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
+    if (url.pathname === '/api/compatibility/gender-preference') {
+      if (req.method() === 'PUT') choice = req.postDataJSON().choice;
+      return json({ choice });
+    }
     if (url.pathname === '/api/compatibility/questions')
       return json({
         questions: bank.QUESTIONS,
@@ -62,10 +67,16 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+async function selectGender(page, choice) {
+  await page.getByRole('radio', { name: choice, exact: true }).check();
+  await page.locator('#gender-form button').click();
+}
+
 test('autosaves, resumes, edits preferences, completes 15 questions and deletes', async ({
   page,
 }) => {
   await page.goto(`${base}/compatibility/`);
+  await selectGender(page, 'Female');
   await expect(page.locator('#position')).toHaveText('Question 1 of 15');
   await expect(page.getByRole('button', { name: 'Skip', exact: true })).toHaveCount(0);
   await page.locator('#options input').first().check();
@@ -74,11 +85,7 @@ test('autosaves, resumes, edits preferences, completes 15 questions and deletes'
   await expect(page.locator('#position')).toHaveText('Question 2 of 15');
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.locator('#options input').first()).toBeChecked();
-  await page.locator('#use-preference').check();
-  await page.locator('#partner-options input').first().check();
-  await page.locator('#importance').selectOption('3');
-  await page.locator('#dealbreaker').check();
-  await expect(page.locator('#save-status')).toHaveText('Saved.');
+  await expect(page.locator('#preferences')).toHaveCount(0);
   for (let i = 0; i < 15; i += 1) {
     await expect(page.locator('#position')).toHaveText(`Question ${i + 1} of 15`);
     await page.locator('#options input').first().check();
@@ -92,8 +99,9 @@ test('autosaves, resumes, edits preferences, completes 15 questions and deletes'
     '/personality/',
   );
   await page.locator('#core').click();
-  await expect(page.locator('#use-preference')).toBeChecked();
-  await expect(page.locator('#dealbreaker')).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Female', exact: true })).toBeChecked();
+  await selectGender(page, 'Both');
+  await expect(page.locator('#position')).toHaveText('Question 1 of 15');
   await page.goto(`${base}/compatibility/enhance.html`);
   page.once('dialog', (dialog) => dialog.accept());
   await page.locator('#delete').click();
@@ -103,6 +111,7 @@ test('autosaves, resumes, edits preferences, completes 15 questions and deletes'
 test('mobile layout fits and missing answers cannot continue', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${base}/compatibility/`);
+  await selectGender(page, 'Female');
   await page.locator('#next').click();
   await expect(page.locator('#notice')).toContainText('Choose an answer');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
@@ -112,6 +121,7 @@ test('mobile layout fits and missing answers cannot continue', async ({ page }) 
 
 test('stale tab cannot overwrite a newer saved answer', async ({ page }) => {
   await page.goto(`${base}/compatibility/`);
+  await selectGender(page, 'Female');
   await expect(page.locator('#quiz')).toBeVisible();
   await page.evaluate(async () => {
     const { assessment } = await (await fetch('/api/compatibility/assessment')).json();

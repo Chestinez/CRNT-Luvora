@@ -2,6 +2,7 @@
 (() => {
   const el = (id) => document.getElementById(id);
   const editing = new URLSearchParams(window.location.search).get('edit') === '1';
+  let genderChoice;
   let questions = [];
   let categories = {};
   let assessment;
@@ -31,8 +32,7 @@
   function setBusy(value) {
     busy = value;
     el('choices').disabled = value || conflicted;
-    el('preferences').disabled = value || conflicted;
-    el('back').disabled = value || conflicted || index === 0;
+    el('back').disabled = value || conflicted;
     el('next').disabled = value || conflicted;
   }
   function option(container, option, name, checked, multiple) {
@@ -54,7 +54,6 @@
   }
   function render(focus = false) {
     const q = questions[index];
-    const preference = assessment.partner_preferences[q.id];
     el('quiz').hidden = false;
     el('category').textContent = categories[q.category].label;
     el('position').textContent = `Question ${index + 1} of ${questions.length}`;
@@ -62,7 +61,6 @@
     el('instruction').textContent =
       q.maxSelections === 1 ? 'Choose one answer.' : `Choose up to ${q.maxSelections} answers.`;
     el('options').replaceChildren();
-    el('partner-options').replaceChildren();
     for (const item of q.options) {
       option(
         el('options'),
@@ -71,18 +69,7 @@
         (assessment.answers[q.id] || []).includes(item.value),
         q.maxSelections > 1,
       );
-      option(
-        el('partner-options'),
-        item,
-        'partner',
-        (preference?.accepted || []).includes(item.value),
-        true,
-      );
     }
-    el('use-preference').checked = Boolean(preference);
-    el('preference-fields').hidden = !preference;
-    el('importance').value = String(preference?.importance ?? 1);
-    el('dealbreaker').checked = preference?.dealbreaker ?? false;
     el('next').textContent = index === questions.length - 1 ? 'Finish and save' : 'Continue';
     el('save-status').textContent = 'Answers save automatically.';
     progress();
@@ -97,24 +84,9 @@
     if (selected.length > q.maxSelections)
       throw new Error(`Choose no more than ${q.maxSelections} answers.`);
     const answers = { ...assessment.answers };
-    const preferences = { ...assessment.partner_preferences };
     if (selected.length) answers[q.id] = selected;
     else delete answers[q.id];
-    if (el('use-preference').checked) {
-      const accepted = [...el('partner-options').querySelectorAll('input:checked')].map(
-        (input) => input.value,
-      );
-      if (!accepted.length)
-        throw new Error(
-          'Choose at least one acceptable partner answer, or turn off this preference.',
-        );
-      const importance = Number(el('importance').value);
-      const dealbreaker = el('dealbreaker').checked;
-      if (dealbreaker && importance === 0)
-        throw new Error('A dealbreaker needs at least some importance.');
-      preferences[q.id] = { accepted, importance, dealbreaker };
-    } else delete preferences[q.id];
-    return { answers, preferences, selected };
+    return { answers, selected };
   }
   async function save(direction = 0) {
     clearTimeout(timer);
@@ -132,7 +104,7 @@
         revision: assessment.revision,
         action: complete ? 'complete' : 'draft',
         answers: form.answers,
-        partnerPreferences: form.preferences,
+        partnerPreferences: assessment.partner_preferences,
         skippedQuestionIds: [],
       });
       assessment = result.assessment;
@@ -143,8 +115,11 @@
         setBusy(false);
         window.location.assign('./enhance.html');
       } else if (direction) {
-        index += direction;
-        render(true);
+        if (direction < 0 && index === 0) showGender();
+        else {
+          index += direction;
+          render(true);
+        }
       }
     } catch (error) {
       el('notice').textContent = error.message;
@@ -159,6 +134,7 @@
     clearTimeout(timer);
     conflicted = false;
     dirty = false;
+    el('gender-form').hidden = true;
     el('loading').hidden = false;
     el('quiz').hidden = true;
     el('notice').textContent = '';
@@ -178,13 +154,11 @@
       }
       if (!assessment || assessment.questionnaire_version !== bank.version)
         throw new Error('Could not load a supported assessment.');
-      if (assessment.core_completed_at && !editing) {
-        window.location.replace('./enhance.html');
-        return;
-      }
+      genderChoice = (await request('/gender-preference')).choice;
       const next = questions.findIndex((q) => !assessment.answers[q.id]?.length);
       index = editing || next < 0 ? 0 : next;
-      render();
+      if (!genderChoice || editing || (!assessment.core_completed_at && next === 0)) showGender();
+      else openQuestions();
     } catch (error) {
       el('notice').textContent = error.message;
       el('retry').hidden = false;
@@ -192,9 +166,40 @@
       el('loading').hidden = true;
     }
   }
+  function showGender() {
+    el('quiz').hidden = true;
+    el('gender-form').hidden = false;
+    for (const input of el('gender-choices').querySelectorAll('input')) {
+      input.checked = input.value === genderChoice;
+    }
+    el('gender-heading').focus();
+  }
+  function openQuestions() {
+    el('gender-form').hidden = true;
+    if (assessment.core_completed_at && !editing) window.location.replace('./enhance.html');
+    else render(true);
+  }
+  el('gender-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const choice = new FormData(event.currentTarget).get('gender-choice');
+    busy = true;
+    el('gender-choices').disabled = true;
+    el('notice').textContent = '';
+    try {
+      if (choice !== genderChoice) {
+        genderChoice = (await request('/gender-preference', 'PUT', { choice })).choice;
+      }
+      openQuestions();
+    } catch (error) {
+      el('notice').textContent = error.message;
+    } finally {
+      busy = false;
+      el('gender-choices').disabled = false;
+    }
+  });
   el('answer-form').addEventListener('change', () => {
     dirty = true;
-    el('preference-fields').hidden = !el('use-preference').checked;
     el('save-status').textContent = 'Unsaved changes…';
     clearTimeout(timer);
     timer = setTimeout(() => save(), 600);
@@ -204,7 +209,7 @@
     save(1);
   });
   el('back').addEventListener('click', () => {
-    if (index > 0) save(-1);
+    save(-1);
   });
   el('retry').addEventListener('click', () => {
     if (!dirty || window.confirm('Reload saved answers? Unsaved selections will be lost.')) load();

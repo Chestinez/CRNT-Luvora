@@ -16,6 +16,23 @@
       <p id="loading" role="status">Loading your preferences…</p>
       <p id="notice" role="alert"></p>
       <button id="retry" type="button" hidden>Reload saved progress</button>
+      <form id="gender-form" hidden>
+        <div class="eyebrow">Discovery preference</div>
+        <h1 id="gender-heading" tabindex="-1">What is your preferred gender for a match?</h1>
+        <fieldset id="gender-choices" aria-labelledby="gender-heading">
+          <legend>Choose one before the 15 compatibility questions.</legend>
+          <label class="option"
+            ><input type="radio" name="gender-choice" value="male" required /> Male</label
+          >
+          <label class="option"
+            ><input type="radio" name="gender-choice" value="female" required /> Female</label
+          >
+          <label class="option"
+            ><input type="radio" name="gender-choice" value="both" required /> Both</label
+          >
+          <button class="primary" type="submit">Continue</button>
+        </fieldset>
+      </form>
       <section id="quiz" hidden>
         <div class="eyebrow" id="category"></div>
         <p class="muted" id="position"></p>
@@ -25,34 +42,6 @@
           <fieldset id="choices" aria-labelledby="question">
             <legend id="instruction"></legend>
             <div id="options"></div>
-          </fieldset>
-          <fieldset id="preferences" class="preferences">
-            <legend>What works for you in a partner?</legend>
-            <label class="check"
-              ><input id="use-preference" type="checkbox" />Set a preference for this
-              question</label
-            >
-            <p class="muted small">
-              Optional. Without a preference, matching compares your answers. Preferences are
-              private.
-            </p>
-            <div id="preference-fields" hidden>
-              <p id="partner-label">Acceptable partner answers — choose any that work for you.</p>
-              <div id="partner-options" role="group" aria-labelledby="partner-label"></div>
-              <label for="importance">How much does this matter?</label>
-              <select id="importance">
-                <option value="0">Does not matter</option>
-                <option value="1" selected>Somewhat important</option>
-                <option value="3">Very important</option>
-              </select>
-              <label class="check"
-                ><input id="dealbreaker" type="checkbox" />This is a dealbreaker</label
-              >
-              <p class="muted small">
-                A dealbreaker excludes recommendations with incompatible or unanswered preferences.
-                Choose at least some importance.
-              </p>
-            </div>
           </fieldset>
           <p class="muted" id="save-status" role="status">Answers save automatically.</p>
           <div class="actions">
