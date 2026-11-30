@@ -27,7 +27,6 @@ function validCompleted(assessment) {
       revision: assessment.revision,
       action: 'complete',
       answers: assessment.answers,
-      partnerPreferences: assessment.partner_preferences,
       skippedQuestionIds: assessment.skipped_question_ids,
     });
     return true;
@@ -61,90 +60,40 @@ function calculatePairFit(first, second) {
   const unavailable = { score: null, status: 'incomplete', breakdown: [], shared: 0 };
   if (!validCompleted(first) || !validCompleted(second)) return { compatibility: unavailable };
   const totals = Object.fromEntries(
-    Object.keys(CATEGORIES).map((key) => [
-      key,
-      {
-        directions: [
-          { sum: 0, weight: 0 },
-          { sum: 0, weight: 0 },
-        ],
-        count: 0,
-      },
-    ]),
+    Object.keys(CATEGORIES).map((key) => [key, { sum: 0, count: 0 }]),
   );
   let shared = 0;
   for (const question of QUESTIONS) {
     const a = first.answers[question.id];
     const b = second.answers[question.id];
-    const pa = first.partner_preferences[question.id];
-    const pb = second.partner_preferences[question.id];
-    // Unknown answers cannot satisfy a hard requirement. Do not reveal which one.
-    if (
-      [
-        { preference: pa, answer: b },
-        { preference: pb, answer: a },
-      ].some(
-        ({ preference, answer }) =>
-          preference?.dealbreaker &&
-          (!answer?.length || !answer.every((value) => preference.accepted.includes(value))),
-      )
-    )
-      return { compatibility: { ...unavailable, status: 'excluded' } };
     if (!a?.length || !b?.length) continue;
-    const baseline = similarity(question, a, b);
     const total = totals[question.category];
-    const preferences = [
-      [pa, b],
-      [pb, a],
-    ];
-    for (const [index, [preference, answer]] of preferences.entries()) {
-      const weight = preference?.importance ?? 1;
-      const score = preference
-        ? answer.filter((value) => preference.accepted.includes(value)).length / answer.length
-        : baseline;
-      total.directions[index].sum += weight * score;
-      total.directions[index].weight += weight;
-    }
-    if ((pa?.importance ?? 1) + (pb?.importance ?? 1) > 0) {
-      total.count += 1;
-      shared += 1;
-    }
+    total.sum += similarity(question, a, b);
+    total.count += 1;
+    shared += 1;
   }
-  const fits = Object.fromEntries(
-    Object.entries(totals).map(([key, { directions }]) => [
-      key,
-      directions.map(({ sum, weight }) => (weight ? sum / weight : null)),
-    ]),
-  );
+  let alignment = 0;
   const breakdown = Object.entries(CATEGORIES).map(([key, category]) => {
-    const score = reciprocalFit(...fits[key]);
+    const { sum, count } = totals[key];
+    const fit = count ? sum / count : null;
+    alignment += category.weight * (fit ?? 0);
     return {
       category: key,
       label: category.label,
       weight: category.weight,
-      score: score === null ? null : Math.round(100 * score),
-      shared: totals[key].count,
+      score: fit === null ? null : Math.round(100 * fit),
+      shared: count,
     };
   });
-  // Require evidence across every category; importance=0 can remove evidence.
+  // Require evidence across every category.
   if (shared < 10 || breakdown.some((item) => item.shared < 2))
     return { compatibility: { ...unavailable, shared } };
-  const directions = [0, 1].map((direction) => {
-    let sum = 0;
-    let weight = 0;
-    // Redistribute a category's weight if this member skipped its importance entirely.
-    for (const [key, category] of Object.entries(CATEGORIES)) {
-      const fit = fits[key][direction];
-      if (fit === null) continue;
-      sum += category.weight * fit;
-      weight += category.weight;
-    }
-    return weight ? sum / weight : null;
-  });
-  if (directions.includes(null)) return { compatibility: { ...unavailable, shared } };
-  // Agreement should be mutual. A high score from one side should not hide a poor fit on the other.
-  const score = Math.round(100 * reciprocalFit(...directions));
-  return { compatibility: { score, status: 'ready', breakdown, shared }, directions };
+  // Own-answer similarity is symmetric. For You can still apply separate learned signals per user.
+  const score = Math.round(100 * alignment);
+  return {
+    compatibility: { score, status: 'ready', breakdown, shared },
+    directions: [alignment, alignment],
+  };
 }
 
 function calculateCompatibility(first, second) {

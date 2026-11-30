@@ -2,8 +2,9 @@
 
 ## Implemented flow
 
-15 required questions (3 in each category) → enhancement choices → optional existing MBTI or discovery.
-There is no additional five-question step. Partner preferences appear alongside the same 15 questions.
+Discovery gender choice → 15 required questions (3 in each category) → optional MBTI or Discovery.
+The gender choice saves to `user_preferences.preferred_genders`. Older accounts can have an empty
+list. The quiz flow saves the 15 answers separately.
 Question IDs remain stable; gaps in numbering are deliberate because the optional questions were retired.
 The existing skipped_question_ids database column stays for migration compatibility but new submissions send [].
 
@@ -71,8 +72,8 @@ Start `npm run demo` (restart if already running).
 
 1. Open `http://127.0.0.1:3101/compatibility/` (Maya). Expect 15 questions and no Skip/extra-five option.
 2. Select an answer. Wait for Saved. Refresh: resume at the next unanswered question. Back restores the answer.
-3. Enable a partner preference, select accepted answers, importance and a dealbreaker. Wait for Saved.
-   Reopen editing and verify all controls persist. Turn the preference off and confirm it is removed after saving.
+3. Reopen editing and change who you would like to meet. Confirm that Male saves `man`, Female
+   saves `woman`, and Both saves those two values. A legacy empty list allows any eligible gender.
 4. Select four interests: an error must appear and no invalid answer must be saved. Select at most three to recover.
 5. Complete all 15. Expect enhancement choices for MBTI and discovery, plus edit/delete controls.
 6. Open two edit tabs. Save in tab A; save in stale tab B. B must show a conflict and disable saving until reloaded.
@@ -80,7 +81,7 @@ Start `npm run demo` (restart if already running).
 8. Select **See my matches** after completing the 15 questions, or choose **Compatibility recommendations**
    in Discovery. Eligible members with complete questionnaires and reciprocal preferences appear in score order.
    Top picks show the scores. Open Profile details for the category breakdowns.
-   Unmet dealbreakers exclude a candidate. Saved/hidden actions remain available; hiding removes a recommendation.
+   Verify the gender choice on both accounts. Saved/hidden actions remain available.
 9. Use My preferences to edit again. Return to Compatibility to refresh scores. MBTI completion is not required.
 10. On a disposable demo assessment, delete with confirmation. GET /api/compatibility/assessment must return null.
     The account and MBTI assessment must remain intact.
@@ -92,14 +93,11 @@ These actions change demo account answers. Use only demo accounts for testing.
 - Goals 30%, values 25%, communication 20%, lifestyle 15%, interests 10%.
 - Default comparison: identical option 1, different nominal option 0, flexible option 0.75, ordered partial
   credit for supported scales, Jaccard overlap for multi-select interests.
-- An explicit partner preference replaces default similarity in that direction. Weight 0/1/3 means ignore/normal/high.
-  The category weights are applied separately for each person, then the harmonic mean combines both directions.
-  A zero fit in either direction makes the combined score zero. Dealbreakers require every selected partner
-  value to be in the accepted set.
-- Scoring requires two valid completed questionnaires, at least 10 contributing questions, at least two in
-  each category, and some weighted answers in both directions. Category scores summarize available evidence.
-- Percentages summarize questionnaire alignment. The 15-question answers and per-question
-  partner preferences come from `compatibility_assessments`. MBTI and zodiac are profile details.
+- Scoring requires two valid completed questionnaires. Average the answers in each category,
+  then combine the category averages using the weights above.
+- Gender eligibility runs in both directions before candidate ordering. The displayed questionnaire
+  percentage compares each person's 15 answers by question ID. Legacy `partner_preferences` are
+  retained on save. MBTI similarity is a separate comparison.
 - Saved soft age, region, and relationship-goal preferences in `user_preferences` use the actual
   profile values on both sides. Optional scored preferences in `preference_items` also contribute when
   the corresponding `user_traits` exist. This can move the recommendation order by up to three points
@@ -143,12 +141,22 @@ You** in **Settings → Recommendation settings**.
 
 The server combines the two directional questionnaire fits with bounded, confidence-weighted learning
 from already captured feedback. The private adjustment can change order by at most 10 alignment points
-and is excluded from the display score. Saved eligibility rules and questionnaire dealbreakers still
-exclude pairs. Missing evidence adds no adjustment. Fresh and reset viewers follow the stated baseline.
+and is excluded from the display score. Saved profile eligibility rules still exclude pairs.
+Missing evidence adds no adjustment. Fresh and reset viewers follow the stated baseline.
 Chosen interests contribute up to three points within that same limit. With learned or chosen-interest
 evidence, For You can move one eligible profile to the fifth slot when its adjusted score is within
 three points and its interest tags are less similar to the first four. Views and acceptances are recorded
 for evaluation. Sending an invitation still contributes the existing learning signal.
+
+## Verify MBTI similarity
+
+Apply [the MBTI similarity migration](../db_Schema_Change_log/12_mbti_comparison/001_mbti_similarity.sql)
+after the existing Discovery migrations. On both test accounts, finish the optional MBTI quiz,
+publish the result, and enable **Show MBTI similarity in matches** on the results screen. In
+Compatibility or For You, open Profile Details for the other account and verify the separate
+percentage. Toggle comparison off on one account and reload to check that the percentage is gone.
+The recommendation order and questionnaire percentage follow the same rules with or without MBTI.
+Similarity is 100 minus the mean absolute gap between the four stored dimension scores.
 
 ## Seed-account ranking check
 

@@ -59,61 +59,20 @@ test('multi-select uses overlap instead of option count', () => {
   b.answers['interests-01'] = ['music', 'cooking'];
   expect(calculateCompatibility(a, b).score).toBe(98);
 });
-test('explicit partner preference supports complementary answers', () => {
+test('legacy partner preferences leave both scores and breakdowns unchanged', () => {
   const a = completed();
   const b = completed();
   b.answers['goals-01'] = ['exploring'];
-  const baseline = calculateCompatibility(a, b).score;
+  const baseline = calculateCompatibility(a, b);
   a.partner_preferences['goals-01'] = {
     accepted: ['exploring'],
     importance: 3,
-    dealbreaker: false,
+    dealbreaker: true,
   };
-  expect(calculateCompatibility(a, b).score).toBeGreaterThan(baseline);
-});
-test('reciprocal fit weighs each person equally when one has a stronger preference', () => {
-  const a = completed();
-  const b = completed();
-  a.partner_preferences['goals-01'] = {
-    accepted: ['exploring'],
-    importance: 3,
-    dealbreaker: false,
-  };
-  // Goals fit is 2/5 in one direction and 1 in reverse. Total fit is 0.82 and 1.
-  const result = calculateCompatibility(a, b);
-  expect(result.score).toBe(90);
-  expect(result.breakdown[0]).toMatchObject({ category: 'goals', score: 57 });
-  expect(calculateCompatibility(b, a)).toEqual(result);
-});
-test('a one-sided fit cannot compensate for the other person having zero fit', () => {
-  const a = completed();
-  const b = completed();
-  for (const question of QUESTIONS) {
-    a.partner_preferences[question.id] = {
-      accepted: [question.options[1].value],
-      importance: 1,
-      dealbreaker: false,
-    };
-  }
-  expect(calculateCompatibility(a, b)).toMatchObject({ status: 'ready', score: 0, shared: 15 });
-});
-test('dealbreakers exclude in either direction', () => {
-  const a = completed();
-  const b = completed();
-  a.partner_preferences['goals-01'] = { accepted: ['casual'], importance: 3, dealbreaker: true };
-  expect(calculateCompatibility(a, b).status).toBe('excluded');
-  expect(calculateCompatibility(b, a).status).toBe('excluded');
-});
-test('ignoring every question returns no fabricated score', () => {
-  const a = completed();
-  for (const q of QUESTIONS)
-    a.partner_preferences[q.id] = {
-      accepted: [q.options[0].value],
-      importance: 0,
-      dealbreaker: false,
-    };
-  expect(calculateCompatibility(a, a).score).toBeNull();
-  expect(calculateCompatibility(a, completed()).score).toBeNull();
+  b.partner_preferences['retired-question'] = { legacy: true };
+  expect(calculateCompatibility(a, b)).toEqual(baseline);
+  expect(calculateCompatibility(b, a)).toEqual(baseline);
+  expect(calculateCompatibility(a, completed()).score).toBe(100);
 });
 test('reciprocal age, gender, region and goal filters are enforced', () => {
   const a = member();
@@ -252,7 +211,7 @@ test('For You changes tied order using learned fit while retaining the questionn
     importance: 3,
     dealbreaker: true,
   };
-  expect(rankCandidates(candidates, signals).map(({ user_id }) => user_id)).toEqual(['b']);
+  expect(rankCandidates(candidates, signals).map(({ user_id }) => user_id)).toEqual(['c', 'b']);
 });
 
 test('chosen interests boost a matching profile once and preserve its displayed score', () => {
@@ -289,11 +248,7 @@ test('near-tie variety exposes a different interest once without changing the fi
     return { viewer, candidate };
   });
   const [, , , , , varied, excluded, distant] = candidates;
-  excluded.candidate.assessment.partner_preferences['goals-01'] = {
-    accepted: ['casual'],
-    importance: 3,
-    dealbreaker: true,
-  };
+  excluded.candidate.preferences.preferred_genders = ['man'];
   distant.candidate.assessment.answers['goals-02'] = ['steady'];
   distant.candidate.profile.interests = ['cooking'];
   const ids = (rank) => rank.map(({ user_id }) => user_id).join('');

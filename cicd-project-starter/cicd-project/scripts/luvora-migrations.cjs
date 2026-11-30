@@ -20,6 +20,7 @@ const discoveryUpgrade = [
   'db_Schema_Change_log/10_discovery_feedback/001_interest_feedback.sql',
   'db_Schema_Change_log/10_discovery_feedback/002_recommendation_views.sql',
   'db_Schema_Change_log/11_matching_preferences/001_saved_preference_ranking.sql',
+  'db_Schema_Change_log/12_mbti_comparison/001_mbti_similarity.sql',
 ];
 
 module.exports = { developmentBaseline, discoveryUpgrade };

@@ -77,6 +77,22 @@ router.get('/assessment', async (req, res) => {
   res.json({ assessment });
 });
 
+router.put('/matching', async (req, res) => {
+  const userId = getViewerId(req);
+  if (typeof req.body?.enabled !== 'boolean') {
+    throw createError(400, 'Choose whether to compare your personality results.');
+  }
+  const { rows: [assessment] } = await withViewer(userId, (client) =>
+    client.query(
+      `UPDATE public.personality_assessments SET allow_mbti_comparison = $2
+       WHERE user_id = $1 AND (published OR NOT $2) RETURNING *`,
+      [userId, req.body.enabled],
+    ),
+  );
+  if (!assessment) throw createError(409, 'Publish your personality type before enabling comparisons.');
+  res.json({ assessment });
+});
+
 router.post('/assessment', async (req, res) => {
   const userId = getViewerId(req);
 

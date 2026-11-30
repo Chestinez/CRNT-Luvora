@@ -137,7 +137,11 @@ async function recommendations(userId, personalize = false, withDeck = false) {
     await client.query('SET LOCAL ROLE service_role');
     await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [userId]);
     await applyFaceVerificationOverride(client);
-    const { rows } = await client.query('SELECT * FROM public.compatibility_candidate_snapshots()');
+    const { rows } = await client.query(
+      `SELECT viewer, candidate,
+        to_regprocedure('public.questionnaire_mbti_similarities(uuid[])') IS NOT NULL AS mbti_available
+      FROM public.compatibility_candidate_snapshots()`,
+    );
     let signals = [];
     let state;
     if (personalize && rows.length) {
@@ -154,6 +158,18 @@ async function recommendations(userId, personalize = false, withDeck = false) {
     const selectedInterests = state?.interests ?? [];
     const variety = signals.some(({ affinity }) => affinity !== 0) || selectedInterests.length > 0;
     const profiles = rankCandidates(rows, signals, { selectedInterests, variety });
+    if (profiles.length && rows[0]?.mbti_available) {
+      const { rows: comparisons } = await client.query(
+        'SELECT * FROM public.questionnaire_mbti_similarities($1)',
+        [profiles.map(({ user_id }) => user_id)],
+      );
+      const byId = new Map(
+        comparisons.map(({ candidate_id, similarity }) => [candidate_id, similarity]),
+      );
+      for (const profile of profiles) {
+        if (byId.has(profile.user_id)) profile.mbti_similarity = byId.get(profile.user_id);
+      }
+    }
     let deck = null;
     if (withDeck && state?.enabled && profiles.length) {
       const issued = await client.query(

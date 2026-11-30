@@ -23,7 +23,7 @@ test('scopes the server-only function to the authenticated viewer and releases',
     ['trusted-viewer'],
   );
   expect(client.query).toHaveBeenCalledWith(
-    'SELECT * FROM public.compatibility_candidate_snapshots()',
+    expect.stringContaining('FROM public.compatibility_candidate_snapshots()'),
   );
   expect(client.query).toHaveBeenCalledWith('COMMIT');
   expect(client.release).toHaveBeenCalledWith(false);

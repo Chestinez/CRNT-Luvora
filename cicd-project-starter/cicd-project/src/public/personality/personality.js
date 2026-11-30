@@ -46,7 +46,7 @@ function adoptAssessment(assessment) {
   state.dirty = false;
 }
 
-async function request(method, body) {
+async function request(method, body, url = API_URL) {
   const options = {
     method,
     credentials: 'same-origin',
@@ -57,7 +57,7 @@ async function request(method, body) {
     options.body = JSON.stringify(body);
   }
 
-  const response = await fetch(API_URL, options);
+  const response = await fetch(url, options);
 
   if (response.status === 204) {
     return null;
@@ -298,6 +298,9 @@ function renderResult() {
 
   element('#publish').hidden =
     state.assessment.published || result.type.includes('X');
+  element('#mbti-comparison').hidden =
+    !state.assessment.published || !Object.hasOwn(state.assessment, 'allow_mbti_comparison');
+  element('#allow-mbti-comparison').checked = state.assessment.allow_mbti_comparison === true;
 
   element('#published-status').textContent = state.assessment.published
     ? 'Your personality type is on your profile.'
@@ -360,6 +363,16 @@ element('#publish').addEventListener('click', () => {
     await saveAssessment('publish');
     renderResult();
     showNotice('Your personality type has been added to your profile.');
+  });
+});
+
+element('#allow-mbti-comparison').addEventListener('change', ({ currentTarget: control }) => {
+  const enabled = control.checked;
+  void perform(async () => {
+    state.assessment = await request('PUT', { enabled }, '/api/personality/matching');
+    showNotice('MBTI comparison preference saved.');
+  }).finally(() => {
+    control.checked = state.assessment.allow_mbti_comparison === true;
   });
 });
 

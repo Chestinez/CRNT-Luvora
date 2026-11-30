@@ -538,6 +538,8 @@ function renderProfileDetails(card, profile, listName) {
       if (Number.isInteger(category.score))
         addFact(directions, category.label, category.score + '%');
     }
+    if (Number.isInteger(profile.mbti_similarity))
+      addFact(directions, 'MBTI similarity', profile.mbti_similarity + '%');
     showCommonGround(common, profile);
     return;
   }
