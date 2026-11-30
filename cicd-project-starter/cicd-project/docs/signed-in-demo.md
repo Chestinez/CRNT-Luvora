@@ -59,11 +59,10 @@ already visible. For an account outside the roster, use **Settings → Privacy**
 ### Test Discovery while face verification is unfinished
 
 Apply [the Discovery override migration](../db_Schema_Change_log/08_dev_discovery/001_face_verification_override.sql)
-once to the development database after the other Luvora migrations. Start the
-app from PowerShell with the temporary override enabled:
+once to the development database if it is missing. The normal development
+startup enables the temporary override:
 
 ```powershell
-$env:LUVORA_DEV_SKIP_FACE_VERIFICATION = '1'
 npm.cmd start
 ```
 
@@ -72,11 +71,11 @@ in production, and applies only to transactions from this instance. It does not
 write verification records. Accounts still need completed onboarding and
 Discovery visibility enabled.
 
-To require approval again, stop the app with Ctrl+C and restart it after
-removing the flag from that PowerShell window:
+To require approval again, stop the app with Ctrl+C and restart it with the
+override disabled:
 
 ```powershell
-Remove-Item Env:LUVORA_DEV_SKIP_FACE_VERIFICATION
+$env:LUVORA_DEV_SKIP_FACE_VERIFICATION = '0'
 npm.cmd start
 ```
 

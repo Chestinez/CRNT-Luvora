@@ -24,7 +24,7 @@
   "scripts": {
     "demo": "node luvora-demo-runner.cjs",
     "demo:check": "node luvora-demo-runner.cjs --check",
-    "start": "dotenv -e .env.dev -- node ./src/server.js",
+    "start": "dotenv -e .env.dev -- node ./src/server.js --local-development",
     "seed": "dotenv -e .env.dev -- node scripts/seed.js",
     "migration:reset": "dotenv -e .env.dev -- node scripts/reset.js",
     "test:unit": "jest --testPathPatterns=__tests__/unit --silent",

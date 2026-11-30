@@ -26,8 +26,9 @@ the demo visibility reset script, and the fictional roster are optional tools.
    photo, and the 15-question compatibility questionnaire. Use My Profile to
    check the saved information and Settings to enable Discovery visibility.
    The MBTI assessment is optional.
-3. Approve the test accounts for face verification before browsing. The
-   [local demo guide](signed-in-demo.md) also describes the loopback-only override.
+3. The local startup skips face verification. To test the approval flow, follow
+   the [local demo guide](signed-in-demo.md#test-discovery-while-face-verification-is-unfinished)
+   to require verification again.
 4. Open Discovery and browse linked profiles, photos, details, and search. Check
    that Likes and invitations work and that connections pause single-profile browsing.
 5. Enable **Personalize For You** under **Settings → Recommendation settings**.

@@ -1,3 +1,7 @@
+if (process.argv.includes('--local-development')) {
+  process.env.LUVORA_DEV_SKIP_FACE_VERIFICATION ??= '1';
+}
+
 const app = require('./app');
 const { skipFaceVerification } = require('./db/dev-face-verification');
 
