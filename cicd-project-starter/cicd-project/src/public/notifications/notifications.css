@@ -40,6 +40,12 @@
   color: #d9b8df;
   font-size: 13px;
 }
+.notification-desktop-settings {
+  margin-block-start: 0.6rem;
+}
+.notification-desktop-settings p:empty {
+  display: none;
+}
 .notification-panel .notification-item {
   display: block;
   color: #d9b8df;

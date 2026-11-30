@@ -118,3 +118,14 @@ in-app panel works with the app and database once that migration is applied.
 routes use the app's existing session and same-origin checks. Chat previews show
 up to 160 characters of a message that the member can still read under RLS.
 Deleted messages and inaccessible conversations show status text.
+
+### Desktop notifications on Windows
+
+Open **Notifications** in Discovery or Chat, click **Enable desktop notifications**,
+and choose **Allow** in Edge or Chrome. With a Luvora tab open in the background,
+a new chat message can show **You have new messages on Luvora** in Windows.
+Click the alert to open Messages. The alert contains no sender name or message
+text. To turn it off, choose **Disable desktop notifications** in the same panel.
+The setting is saved for this browser and site. The browser needs permission
+and a secure origin (HTTPS or a local loopback address for the demo). Keep the
+Luvora tab open and connected to receive new desktop alerts.
