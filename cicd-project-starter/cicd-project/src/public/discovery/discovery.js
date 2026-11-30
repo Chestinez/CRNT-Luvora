@@ -51,7 +51,6 @@ const connectionUrl = '/api/discovery/connections';
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'code' });
 let stories = [];
-let selectedProfile = null;
 let lastHiddenProfile = null;
 let changingProfileAction = false;
 let connectionState = null;
@@ -202,13 +201,6 @@ function renderProfile(profile, listName, feedback) {
   setTags(card, interests);
   card.querySelector('.profile-interests').hidden = !interests.length;
   if (feedback) setupInterestFeedback(card, profile, feedback);
-  const storyButton = card.querySelector('.profile-stories');
-  storyButton.setAttribute('aria-label', `View stories by ${profile.display_name}`);
-  storyButton.addEventListener('click', () => {
-    selectedProfile = profile;
-    tabs[1].focus();
-    activateTab(tabs[1]);
-  });
 
   const saveButton = card.querySelector('.profile-save');
   updateLikeButton(saveButton, profile, listName);
@@ -1017,17 +1009,16 @@ function renderStories() {
 
 function setStories(rows) {
   stories = rows;
-  const selected = selectedProfile?.user_id ?? authorFilter.value;
+  const selected = authorFilter.value;
   const authors = new Map(
     stories
       .filter(({ author_id }) => author_id)
       .map(({ author_id, author_name }) => [author_id, author_name]),
   );
-  if (selectedProfile) authors.set(selectedProfile.user_id, selectedProfile.display_name);
   authorFilter.replaceChildren(new Option('All authors', ''));
   for (const [id, name] of authors) authorFilter.add(new Option(name, id));
   authorFilter.value = authors.has(selected) ? selected : '';
-  document.querySelector('#story-filter').hidden = authors.size < 2 && !selectedProfile;
+  document.querySelector('#story-filter').hidden = authors.size < 2;
   renderStories();
 }
 
@@ -1491,10 +1482,7 @@ window.addEventListener('pageshow', (event) => {
 undoButton.addEventListener('click', () => {
   if (lastHiddenProfile) changeProfileAction(lastHiddenProfile, 'hidden', false);
 });
-authorFilter.addEventListener('change', () => {
-  if (authorFilter.value !== selectedProfile?.user_id) selectedProfile = null;
-  renderStories();
-});
+authorFilter.addEventListener('change', renderStories);
 document.querySelector('#manage-connection').addEventListener('click', () => openConnections());
 document.querySelector('#refresh-connections').addEventListener('click', () => loadConnections());
 function refreshVisibleConnections() {
