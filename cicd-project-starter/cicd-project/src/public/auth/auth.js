@@ -191,6 +191,14 @@ async function loadAccount() {
       window.location.replace('/auth/security.html?login=1');
       return;
     }
+    if (page === 'settings') {
+      document.querySelector('#account-greeting').textContent =
+        `Welcome, ${data.user.displayName}.`;
+      document.querySelector('#account-email').textContent = data.user.email;
+      document.querySelector('#account-details').hidden = false;
+      showStatus('');
+      return;
+    }
     const profileResponse = await fetch('/api/profile-setup/me', {
       credentials: 'same-origin',
       signal: AbortSignal.timeout(45000),
@@ -233,7 +241,7 @@ async function loadAccount() {
   }
 }
 
-if (page === 'account') {
+if (page === 'account' || page === 'settings') {
   loadAccount();
   document.querySelector('#account-retry').addEventListener('click', loadAccount);
   window.addEventListener('pageshow', (event) => {
