@@ -12,7 +12,7 @@ let cursor;
 let sending = false;
 let refreshing = false;
 let refreshAgain = false;
-const socket = io({ transports: ["websocket"] });
+const socket = (window.luvoraSocket ||= io({ transports: ["websocket"] }));
 let retry;
 let messages = new Map();
 const drafts = new Map();
@@ -160,6 +160,15 @@ async function select(id) {
 async function loadInbox() {
   const data = await api();
   viewer = data.viewer_id;
+  const requested = new URLSearchParams(location.search).get("conversation");
+  if (
+    !selected &&
+    requested &&
+    data.conversations.some((c) => c.id === requested)
+  ) {
+    await select(requested);
+    return;
+  }
   list.replaceChildren();
   if (!data.conversations.length)
     list.textContent =

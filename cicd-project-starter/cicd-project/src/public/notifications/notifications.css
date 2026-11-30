@@ -1,0 +1,111 @@
+.notification-widget {
+  position: relative;
+  flex-shrink: 0;
+  font-family: system-ui, sans-serif;
+}
+.notification-bell,
+.notification-panel button {
+  padding: 10px 14px;
+  background: #221c2c;
+  color: #f6a4b1;
+  border: 1px solid #493b51;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.notification-panel {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 50;
+  right: 0;
+  top: calc(100% + 12px);
+  width: min(360px, calc(100vw - 32px));
+  max-height: 70vh;
+  overflow: auto;
+  padding: 20px;
+  background: #221c2c;
+  color: #fff4f8;
+  border: 1px solid #493b51;
+  border-radius: 16px;
+  box-shadow: 0 16px 50px #0006;
+}
+.notification-panel h2 {
+  margin: 0 0 14px;
+  font:
+    700 20px system-ui,
+    sans-serif;
+}
+.notification-panel p {
+  color: #d9b8df;
+  font-size: 13px;
+}
+.notification-panel .notification-item {
+  display: block;
+  color: #d9b8df;
+  padding: 14px 12px;
+  margin-top: 8px;
+  border-radius: 10px;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.notification-item.unread {
+  background: #382737;
+  border-color: #f6a4b1;
+}
+.notification-item strong,
+.notification-item time {
+  display: block;
+}
+.notification-item time {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.notification-toast {
+  position: fixed;
+  z-index: 60;
+  right: 24px;
+  bottom: 24px;
+  max-width: calc(100vw - 48px);
+  padding: 16px 22px;
+  border-radius: 12px;
+  background: #f6a4b1;
+  color: #191622;
+  font:
+    600 15px system-ui,
+    sans-serif;
+  box-shadow: 0 8px 32px #0006;
+}
+.notification-widget [hidden],
+.notification-toast[hidden] {
+  display: none !important;
+}
+.notification-widget :focus-visible {
+  outline: 3px solid #d9b8df;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .notification-panel {
+    position: fixed;
+    top: 90px;
+    right: 16px;
+  }
+  header:has(> .notification-widget) {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+}
+
+.discovery-sidebar .notification-bell {
+  width: 100%;
+  text-align: start;
+}
+
+.discovery-sidebar .notification-panel {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-height: min(46vh, 24rem);
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+}

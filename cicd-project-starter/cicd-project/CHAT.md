@@ -68,7 +68,7 @@ Both WebSocket and HTTP sends use the same database trigger.
 
 1. On the development project, apply the missing SQL files in the
    `chatUpgrade` section of `scripts/luvora-migrations.cjs`, in order. A database
-   already running chat and chat photos only needs `05_chat/003_chat_email.sql`.
+   already running chat and chat photos can start with `05_chat/003_chat_email.sql`.
    Keep **Confirm email** enabled under Supabase Auth's email provider settings.
 2. Verify the sender domain in Resend and create a sending API key. In the
    Supabase project's Edge Function Secrets, set `RESEND_API_KEY`,
@@ -99,3 +99,22 @@ queueing, opt-out, and database access. Run
 `node --test supabase/functions/chat-email/index.test.ts` on Node 22.18+ to test
 the worker with mocked sending. See [Supabase transactional email](https://supabase.com/docs/guides/functions/examples/send-emails)
 and [scheduled Edge Functions](https://supabase.com/docs/guides/functions/schedule-functions).
+
+## In-app notifications
+
+Open **Notifications** near the top of the Discovery sidebar or in the Chat
+header. The unread count and toast update through the shared Socket.IO
+connection. Notifications persist in PostgreSQL and link to Connections or to
+the relevant conversation. Open an item or choose **Mark shown as read** to
+clear its unread state across connected tabs.
+
+Apply `db_Schema_Change_log/06_notifications/001_notifications.sql` on databases
+that are missing it. It creates recipient-only access and triggers for new
+messages, incoming requests, accepted matches, and ended connections. The
+in-app panel works with the app and database once that migration is applied.
+
+`GET /api/notifications` lists the signed-in member's notifications.
+`PATCH /api/notifications/read` accepts a JSON `ids` array of 1–100 UUIDs. Both
+routes use the app's existing session and same-origin checks. Chat previews show
+up to 160 characters of a message that the member can still read under RLS.
+Deleted messages and inaccessible conversations show status text.

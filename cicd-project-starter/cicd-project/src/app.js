@@ -8,6 +8,7 @@ const personRouter = require('./routers/Person.router');
 const postRouter = require('./routes/posts/posts.routes');
 const discoveryRouter = require('./routes/discovery/discovery.routes');
 const chatRouter = require('./routes/chat/chat.routes');
+const notificationsRouter = require('./routes/notifications/notifications.routes');
 const personalityRouter = require('./routes/personality/personality.routes');
 const compatibilityRouter = require('./routes/compatibility/compatibility.routes');
 const profileSetupRouter = require('./routes/profile-setup/profile-setup.routes');
@@ -50,6 +51,7 @@ app.use(
     '/api/posts',
     '/api/discovery',
     '/api/chat',
+    '/api/notifications',
     '/api/personality',
     '/api/profile-setup',
     '/api/compatibility',
@@ -62,6 +64,7 @@ app.use(
 app.use('/api/posts', sameOrigin, authenticate, postRouter);
 app.use('/api/discovery', sameOrigin, authenticate, discoveryRouter);
 app.use('/api/chat', sameOrigin, authenticate, chatRouter);
+app.use('/api/notifications', sameOrigin, authenticate, notificationsRouter);
 app.use('/api/profile-setup/me/photos', sameOrigin, authenticate, profilePhotoRouter);
 app.use('/api/profile-setup', sameOrigin, authenticate, profileSetupRouter);
 app.use('/api/personality', sameOrigin, authenticate, personalityRouter);

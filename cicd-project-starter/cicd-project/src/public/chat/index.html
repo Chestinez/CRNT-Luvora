@@ -7,11 +7,13 @@
     <link rel="stylesheet" href="chat.css" />
     <script src="/socket.io/socket.io.js" defer></script>
     <script src="chat.js" defer></script>
+    <link rel="stylesheet" href="/notifications/notifications.css" />
+    <script src="/notifications/notifications.js" defer></script>
   </head>
   <body>
     <header>
-      <a href="/discovery/">Luvora ♡</a
-      ><a href="/discovery/">Back to Discovery</a>
+      <a href="/discovery/">Luvora ♡</a><a href="/discovery/">Back to Discovery</a>
+      <div class="notification-widget" data-notifications></div>
     </header>
     <main>
       <h1>Messages</h1>
@@ -27,9 +29,7 @@
             <div id="chat-avatar" hidden></div>
             <div class="chat-heading-details">
               <h2 id="name">Select a conversation</h2>
-              <p id="connection-status">
-                Your connected matches will appear here automatically.
-              </p>
+              <p id="connection-status">Your connected matches will appear here automatically.</p>
             </div>
           </div>
           <button id="older" hidden type="button">Load older messages</button>

@@ -11,6 +11,9 @@
     <script src="./discovery.js" defer></script>
     <link rel="stylesheet" href="/theme.css" />
     <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/notifications/notifications.css" />
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/notifications/notifications.js" defer></script>
   </head>
   <body class="feed-page discovery-page">
     <main class="feed-width">
@@ -21,6 +24,7 @@
             ><span class="mascot-mark" aria-hidden="true"></span
             ><span class="wordmark">Luvora</span></a
           >
+          <div class="notification-widget" data-notifications></div>
           <form id="profile-search" role="search" aria-label="Search profiles">
             <label class="visually-hidden" for="profile-query">Search by interests or traits</label>
             <div class="search-field">

@@ -47,6 +47,10 @@ BEGIN
   IF (SELECT count(*) FROM public.chat_email_outbox WHERE recipient_id = recipient) <> 1 THEN
     RAISE EXCEPTION 'A retry or additional message created a duplicate notification';
   END IF;
+  IF (SELECT count(*) FROM public.notifications
+      WHERE user_id = recipient AND kind = 'message' AND entity_id = conversation) <> 3 THEN
+    RAISE EXCEPTION 'In-app alerts should track every new message independently of email limits';
+  END IF;
   UPDATE auth.users SET email = 'chat-email-updated@example.test' WHERE id = recipient;
   PERFORM set_config('request.jwt.claim.sub', '', true);
   SET LOCAL ROLE service_role;
