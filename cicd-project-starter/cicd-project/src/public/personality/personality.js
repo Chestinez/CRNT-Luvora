@@ -309,15 +309,14 @@ function renderResult() {
   showScreen('result');
 }
 
-element('#start').addEventListener('click', () => {
-  void perform(async () => {
-    if (!state.assessment) {
-      adoptAssessment(await request('POST'));
-    }
+async function openQuiz() {
+  if (!state.assessment) adoptAssessment(await request('POST'));
+  state.page = firstUnansweredPage();
+  renderQuiz();
+}
 
-    state.page = firstUnansweredPage();
-    renderQuiz();
-  });
+element('#start').addEventListener('click', () => {
+  void perform(openQuiz);
 });
 
 element('#view-result').addEventListener('click', renderResult);
@@ -418,6 +417,8 @@ void perform(async () => {
 
   if (assessment?.result) {
     renderResult();
+  } else if (new URLSearchParams(window.location.search).get('start') === '1') {
+    await openQuiz();
   } else {
     renderInvitation();
   }

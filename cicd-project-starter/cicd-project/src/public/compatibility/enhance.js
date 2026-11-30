@@ -1,6 +1,7 @@
 'use strict';
 (() => {
   const el = (id) => document.getElementById(id);
+  const managing = new URLSearchParams(window.location.search).get('manage') === '1';
   let assessment;
   let busy = false;
   function routeSession(response, data) {
@@ -9,6 +10,8 @@
   }
   async function load() {
     el('content').hidden = true;
+    el('status').hidden = false;
+    el('discovery-link').hidden = !managing;
     el('retry').hidden = true;
     el('notice').textContent = '';
     el('status').textContent = 'Loading your progress…';
@@ -19,6 +22,16 @@
       if (!response.ok) throw new Error(data.error || 'Could not load progress.');
       assessment = data.assessment;
       const complete = Boolean(assessment?.core_completed_at);
+      if (!managing && !complete) {
+        window.location.replace('./');
+        return;
+      }
+      document.title = managing
+        ? 'My preferences · Luvora'
+        : 'Discover your MBTI character · Luvora';
+      el('invitation').hidden = managing;
+      el('management').hidden = !managing;
+      el('status').hidden = !managing;
       el('status').textContent = complete
         ? 'Your core preferences are saved.'
         : 'Complete your core preferences to receive compatibility recommendations.';
@@ -26,7 +39,6 @@
       el('core').querySelector('strong').textContent = complete
         ? 'Edit my Discovery preference and answers →'
         : 'Complete my core preferences →';
-      el('matches').hidden = !complete;
       el('delete').hidden = !assessment;
       el('content').hidden = false;
     } catch (error) {

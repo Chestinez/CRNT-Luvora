@@ -3,14 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Compatibility preferences · Luvora</title>
+    <title>Discover your MBTI character · Luvora</title>
     <link rel="stylesheet" href="./compatibility.css" />
-    <script src="./enhance.js" defer></script>
+    <link rel="stylesheet" href="./enhance.css" />
     <link rel="stylesheet" href="/logo.css" />
+    <script src="./enhance.js" defer></script>
   </head>
-  <body>
+  <body class="invitation-page">
     <header>
-      <div class="brand">
+      <a class="brand" href="/" aria-label="Luvora home">
         <span class="luvora-logo"
           ><img
             class="luvora-logo-image"
@@ -19,40 +20,51 @@
             width="2172"
             height="724"
         /></span>
-      </div>
-      <a href="/discovery/">Discovery</a>
+      </a>
+      <a id="discovery-link" href="/discovery/" hidden>Discovery</a>
     </header>
     <main>
       <p id="status" role="status">Loading your progress…</p>
       <p id="notice" role="alert"></p>
-      <button id="retry" hidden>Try again</button>
+      <button id="retry" type="button" hidden>Try again</button>
       <section id="content" hidden>
-        <h1>Compatibility preferences</h1>
-        <p class="muted">
-          The 15 compatibility questions are part of profile setup. Your answers help shape
-          compatibility recommendations.
-        </p>
-        <a id="core" class="choice" href="./"
-          ><strong>Complete your core preferences →</strong
-          ><span>Fifteen questions about your goals, values and everyday life.</span></a
-        >
-        <a class="choice" href="/personality/"
-          ><strong>Take the optional MBTI quiz →</strong
-          ><span
-            >100 statements for self-reflection. You can choose whether to share your result.</span
-          ></a
-        >
-        <a id="matches" class="link-button primary" href="/discovery/?view=matches" hidden
-          >See my matches →</a
-        >
-        <a class="link-button" href="/my-profile/">Review my profile →</a>
-        <button id="delete" class="danger" type="button" hidden>
-          Delete my compatibility answers
-        </button>
-        <p class="muted small">
-          Deleting removes your questionnaire answers and partner preferences. Your account and MBTI
-          result stay unchanged.
-        </p>
+        <div id="invitation" class="invitation-layout" hidden>
+          <div class="invitation-copy">
+            <h1>Discover your<br />MBTI character.</h1>
+            <p class="invitation-lead">
+              Enhance your matching experience with personality insights.
+            </p>
+            <p class="invitation-note">Optional · 100 statements</p>
+            <a id="find-character" class="invitation-primary" href="/personality/?start=1"
+              >Find my character <span aria-hidden="true">→</span></a
+            >
+            <a id="matches" class="skip-link" href="/discovery/?view=matches">Skip to matches</a>
+          </div>
+          <div class="invitation-art" aria-hidden="true">
+            <img src="/assets/luvora-curious.png" alt="" width="1280" height="1280" />
+          </div>
+        </div>
+        <section id="management" aria-labelledby="management-heading" hidden>
+          <h1 id="management-heading">My preferences</h1>
+          <a id="core" class="choice" href="./"
+            ><strong>Complete my core preferences →</strong
+            ><span>Fifteen questions about your goals, values and everyday life.</span></a
+          >
+          <a class="choice" href="/personality/"
+            ><strong>My MBTI character →</strong
+            ><span>Take the optional quiz or view your saved result.</span></a
+          >
+          <a class="link-button" href="/my-profile/">View my profile →</a>
+          <div class="delete-section">
+            <button id="delete" class="danger" type="button" hidden>
+              Delete my compatibility answers
+            </button>
+            <p class="muted small">
+              Deletes your questionnaire answers and partner preferences. Your account and MBTI
+              result are preserved.
+            </p>
+          </div>
+        </section>
       </section>
     </main>
   </body>
