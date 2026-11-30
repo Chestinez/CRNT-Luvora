@@ -54,14 +54,19 @@ test.beforeEach(async ({ page }) => {
       return json({ assessment });
     }
     let file = url.pathname === '/compatibility/' ? '/compatibility/index.html' : url.pathname;
-    if (!/^\/compatibility\/[a-z.-]+$/.test(file))
+    if (
+      !/^\/compatibility\/[a-z.-]+$/.test(file) &&
+      !['/logo.css', '/assets/luvora-logo.png'].includes(file)
+    )
       return route.fulfill({ status: 404, body: 'Not found' });
     const body = await fs.readFile(path.join(__dirname, '../src/public', file));
     const contentType = file.endsWith('.js')
       ? 'application/javascript'
       : file.endsWith('.css')
         ? 'text/css'
-        : 'text/html';
+        : file.endsWith('.png')
+          ? 'image/png'
+          : 'text/html';
     return route.fulfill({ body, contentType });
   });
 });

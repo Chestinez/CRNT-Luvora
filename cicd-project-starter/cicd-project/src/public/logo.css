@@ -1,0 +1,30 @@
+/* Use the approved wordmark consistently, cropping only its transparent padding. */
+.luvora-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10rem;
+  height: 2.75rem;
+  flex: none;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 1;
+}
+.luvora-logo > .luvora-logo-image {
+  display: block;
+  width: 155%;
+  max-width: none;
+  height: auto;
+  flex: none;
+  object-fit: contain;
+}
+.luvora-logo.luvora-logo-footer {
+  width: 4.5rem;
+  height: 1.5rem;
+}
+@media (max-width: 480px) {
+  .luvora-logo {
+    width: 8.5rem;
+    height: 2.35rem;
+  }
+}
