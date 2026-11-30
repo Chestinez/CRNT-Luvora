@@ -3,6 +3,7 @@ const content = document.querySelector('#security-content');
 const form = document.querySelector('#mfa-form');
 const code = document.querySelector('#code');
 const factorSelect = document.querySelector('#factor');
+const loginJourney = new URLSearchParams(window.location.search).get('login') === '1';
 let state;
 let mode;
 let pendingFactorId;
@@ -86,15 +87,21 @@ function render() {
   form.hidden = true;
   document.querySelector('#start-panel').hidden = state.enabled;
   document.querySelector('#enabled-panel').hidden = !state.enabled || state.mfaRequired;
-  document.querySelector('#back-account').hidden = state.mfaRequired;
+  document.querySelector('#back-account').hidden = loginJourney || state.mfaRequired;
   document.querySelector('#recovery-help').hidden = !state.mfaRequired;
   document.querySelector('#disable').hidden = !verified.length;
-  document.querySelector('#security-title').textContent = state.mfaRequired
-    ? 'One more step.'
-    : 'Account security.';
-  document.querySelector('#security-intro').textContent = state.mfaRequired
-    ? 'Enter a code from your authenticator app to finish logging in.'
-    : 'Keep your connections personal. Add another layer of protection to your account.';
+  document.querySelector('#security-title').textContent =
+    loginJourney && !state.enabled
+      ? 'Secure your account.'
+      : state.mfaRequired
+        ? 'One more step.'
+        : 'Account security.';
+  document.querySelector('#security-intro').textContent =
+    loginJourney && !state.enabled
+      ? 'Set up an authenticator and verify a code to continue to Luvora.'
+      : state.mfaRequired
+        ? 'Enter a code from your authenticator app to finish logging in.'
+        : 'Keep your connections personal. Add another layer of protection to your account.';
   if (state.mfaRequired && verified.length) chooseMode('challenge');
   if (state.mfaRequired && !verified.length)
     message(
@@ -113,6 +120,10 @@ async function load() {
   try {
     state = await api('mfa');
     message('');
+    if (loginJourney && state.enabled && state.aal === 'aal2' && !state.mfaRequired) {
+      window.location.replace('/auth/account.html');
+      return;
+    }
     render();
   } catch (error) {
     message(error.message || 'Could not connect. Check your connection and reload.', true);

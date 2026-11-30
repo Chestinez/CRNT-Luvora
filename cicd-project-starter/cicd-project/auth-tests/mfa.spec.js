@@ -149,6 +149,18 @@ test('expired sessions redirect to login, and provider failures can be retried',
   await expect(page).toHaveURL(/login.html$/);
 });
 
+test('first password login requires authenticator setup before the journey', async ({ page }) => {
+  await page.route('**/api/auth/login', (route) => route.fulfill({ json: { mfaRequired: false } }));
+  await page.route('**/api/auth/mfa', (route) => route.fulfill({ json: pending }));
+  await page.goto('/login');
+  await page.getByLabel('Email address', { exact: true }).fill('alex@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('existing-password');
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(page).toHaveURL(/security.html\?login=1$/);
+  await expect(page.getByRole('heading', { name: 'Secure your account.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Set up authenticator' })).toBeVisible();
+  await expect(page.locator('#back-account')).toBeHidden();
+});
 
 for (const [label, profile, destination] of [
   ['new', { onboarding_complete: false }, '/profile-setup/'],

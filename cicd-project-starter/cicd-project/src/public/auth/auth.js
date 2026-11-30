@@ -134,13 +134,7 @@ if (form) {
         showStatus('One more step: confirm your email, then log in.', false, true);
       } else {
         form.reset();
-        if (data.mfaRequired) {
-          window.location.assign('/auth/security.html');
-          return;
-        }
-        window.location.assign(
-          `/auth/account.html${data.profilePending ? '?profile=pending' : ''}`,
-        );
+        window.location.assign('/auth/security.html?login=1');
       }
     } catch {
       showStatus(
