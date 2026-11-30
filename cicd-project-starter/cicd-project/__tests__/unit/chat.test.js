@@ -3,6 +3,7 @@ const express = require("express");
 const request = require("supertest");
 const withViewer = require("../../src/db/with-viewer");
 const router = require("../../src/routes/chat/chat.routes");
+const events = require("../../src/services/chat/chat.events");
 const viewer = "11111111-1111-4111-8111-111111111111";
 const chat = "22222222-2222-4222-8222-222222222222";
 const message = "33333333-3333-4333-8333-333333333333";
@@ -96,4 +97,46 @@ test("invalid cursors are rejected", async () => {
     .get(`/api/chat/${chat}/messages?before=invalid`)
     .expect(400);
   expect(withViewer).not.toHaveBeenCalled();
+});
+
+test("marking chat read requires a session and a valid message cutoff", async () => {
+  const path = `/api/chat/${chat}/read`;
+  await request(app(null)).patch(path).send({ through_id: message }).expect(401);
+  await request(app()).patch(path).type("form").send({ through_id: message }).expect(415);
+  await request(app()).patch(path).send({ through_id: "invalid" }).expect(400);
+  expect(withViewer).not.toHaveBeenCalled();
+});
+
+test("marking read uses the trusted recipient and refreshes their other tabs only on a change", async () => {
+  const sender = "44444444-4444-4444-8444-444444444444";
+  const query = jest
+    .fn()
+    .mockResolvedValueOnce({ rows: [{ found: true, changed: true, sender_id: sender }] })
+    .mockResolvedValueOnce({ rows: [{ found: true, changed: true, sender_id: null }] })
+    .mockResolvedValueOnce({ rows: [{ found: true, changed: false, sender_id: null }] })
+    .mockResolvedValueOnce({ rows: [{ found: false, changed: false, sender_id: null }] });
+  withViewer.mockImplementation((_id, run) => run({ query }));
+  const onRead = jest.fn();
+  const onSeen = jest.fn();
+  events.on("notifications-read", onRead);
+  events.on("chat-seen", onSeen);
+  try {
+    const mark = () =>
+      request(app())
+        .patch(`/api/chat/${chat}/read`)
+        .send({ through_id: message, user_id: chat });
+    await mark().expect(200, { changed: true });
+    await mark().expect(200, { changed: true });
+    await mark().expect(200, { changed: false });
+    await mark().expect(404);
+    expect(withViewer.mock.calls[0][0]).toBe(viewer);
+    expect(query.mock.calls[0][1]).toEqual([viewer, chat, message]);
+    expect(onRead).toHaveBeenCalledTimes(2);
+    expect(onRead).toHaveBeenCalledWith(viewer);
+    expect(onSeen).toHaveBeenCalledTimes(1);
+    expect(onSeen).toHaveBeenCalledWith(sender);
+  } finally {
+    events.off("notifications-read", onRead);
+    events.off("chat-seen", onSeen);
+  }
 });

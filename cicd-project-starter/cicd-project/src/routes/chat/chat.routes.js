@@ -13,5 +13,6 @@ router.use((req, res, next) => {
 router.get("/", controller.list);
 router.get("/:id/messages", controller.history);
 router.get("/:id/photo", controller.photo);
+router.patch("/:id/read", controller.markRead);
 router.post("/:id/messages", controller.send);
 module.exports = router;

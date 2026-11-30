@@ -79,6 +79,20 @@ test("messages are acknowledged after save and notify clients across demo ports"
   });
   expect(model.send).toHaveBeenCalledWith(viewer, conversation, payload);
 });
+test("a Seen update sends a payload-free signal only to the author", async () => {
+  const sender = client(await start(viewer));
+  const other = client(await start("33333333-3333-4333-8333-333333333333"));
+  await Promise.all([once(sender, "connect"), once(other, "connect")]);
+  const seen = once(sender, "chat:seen");
+  const otherSeen = jest.fn();
+  other.on("chat:seen", otherSeen);
+  const delivered = once(other, "chat:changed");
+  events.emit("chat-seen", viewer);
+  events.emit("changed");
+  expect(await seen).toBeUndefined();
+  await delivered;
+  expect(otherSeen).not.toHaveBeenCalled();
+});
 test("an unmatch conflict is acknowledged without a new-message notification", async () => {
   const socket = client(await start(viewer));
   await once(socket, "connect");

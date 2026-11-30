@@ -130,6 +130,14 @@ button:disabled {
   color: #514052;
   margin-top: 6px;
 }
+.message-seen {
+  display: block;
+  margin-top: 4px;
+  color: #514052;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+}
 form {
   padding: 18px 24px;
   border-top: 1px solid var(--line);
@@ -271,8 +279,22 @@ a:hover {
   object-fit: cover;
 }
 .conversation .conversation-details {
+  flex: 1;
   min-width: 0;
   margin-top: 0;
+}
+.conversation .conversation-unread {
+  flex: none;
+  min-width: 1.5rem;
+  margin: 0;
+  padding: 0.15rem 0.4rem;
+  border-radius: 1rem;
+  background: var(--rose-pink);
+  color: var(--midnight-plum);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
 }
 .conversation-details strong {
   color: #fff4f8;

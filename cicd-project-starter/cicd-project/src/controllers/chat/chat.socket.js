@@ -35,9 +35,12 @@ function attachChat(server, { authenticate } = {}) {
   const read = (viewerId) =>
     io.to("user:" + viewerId).emit("notifications:changed");
   events.on("notifications-read", read);
+  const seen = (senderId) => io.to("user:" + senderId).emit("chat:seen");
+  events.on("chat-seen", seen);
   server.once("close", () => {
     events.off("changed", changed);
     events.off("notifications-read", read);
+    events.off("chat-seen", seen);
   });
   io.on("connection", (socket) => {
     socket.join("user:" + socket.data.viewerId);
