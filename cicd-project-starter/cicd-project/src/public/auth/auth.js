@@ -176,6 +176,7 @@ handleConfirmation();
 window.addEventListener('hashchange', handleConfirmation);
 
 async function loadAccount() {
+  document.querySelector('#account-retry').hidden = true;
   document.querySelector('#account-details').hidden = true;
   try {
     const { response, data } = await api('me');
@@ -184,31 +185,58 @@ async function loadAccount() {
       return;
     }
     if (!response.ok) {
-      showStatus(data.error || 'Could not load your account. Please reload to try again.', true);
+      showStatus(data.error || 'Could not load your account. Please try again.', true);
+      document.querySelector('#account-retry').hidden = false;
       return;
     }
-    if (data.mfaRequired) {
-      window.location.replace('/auth/security.html');
+    if (!data.enabled || data.mfaRequired || data.aal !== 'aal2') {
+      window.location.replace('/auth/security.html?login=1');
       return;
     }
-    document.querySelector('#account-greeting').textContent = `Welcome, ${data.user.displayName}.`;
-    document.querySelector('#account-email').textContent = data.user.email;
+    const profileResponse = await fetch('/api/profile-setup/me', {
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(45000),
+    });
+    const saved = await profileResponse.json();
+    if (profileResponse.status === 401) {
+      window.location.replace('/auth/login.html');
+      return;
+    }
+    if (saved.code === 'MFA_REQUIRED') {
+      window.location.replace('/auth/security.html?login=1');
+      return;
+    }
+    if (!profileResponse.ok || !saved.profile)
+      throw new Error(saved.error || 'Could not load your profile. Try again.');
+    const profile = saved.profile;
+    if (profile.onboarding_complete) {
+      window.location.replace('/discovery/');
+      return;
+    }
+    document.querySelector('#account-greeting').textContent =
+      `Welcome, ${data.user.displayName}. Let’s build your profile.`;
+    const hasBasics = Boolean(
+      profile.display_name?.trim() && profile.birthday && profile.gender?.trim(),
+    );
+    const resumeQuiz = hasBasics && profile.has_primary_photo && !profile.compatibility_complete;
+    const continuation = document.querySelector('#continue-setup');
+    continuation.href = resumeQuiz ? '/compatibility/' : '/profile-setup/';
+    continuation.textContent = hasBasics ? 'Continue profile setup →' : 'Start my profile →';
     document.querySelector('#account-details').hidden = false;
-    document.querySelector('#security-state').textContent = data.enabled
-      ? 'Two-factor authentication is on'
-      : 'Add two-factor authentication';
     showStatus(
       new URLSearchParams(window.location.search).get('profile') === 'pending'
-        ? 'You’re signed in, but your date of birth could not be saved. Log in again later to retry.'
+        ? 'Your birthday could not be saved. Add it during profile setup.'
         : '',
     );
-  } catch {
-    showStatus('Could not load your account. Check your connection and reload to try again.', true);
+  } catch (error) {
+    showStatus(error.message || 'Could not load your profile. Please try again.', true);
+    document.querySelector('#account-retry').hidden = false;
   }
 }
 
 if (page === 'account') {
   loadAccount();
+  document.querySelector('#account-retry').addEventListener('click', loadAccount);
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) loadAccount();
   });

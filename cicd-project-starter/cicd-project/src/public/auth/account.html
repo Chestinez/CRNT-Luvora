@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>Your account · Luvora</title>
+    <title>Start your journey · Luvora</title>
     <link rel="stylesheet" href="/auth/auth.css" />
     <script src="/auth/auth.js" defer></script>
     <link rel="stylesheet" href="/theme.css" />
@@ -17,23 +17,20 @@
       >
       <section class="account-card" aria-labelledby="account-title">
         <p class="eyebrow">A new chapter</p>
-        <h1 id="account-title">You in good company.</h1>
+        <h1 id="account-title">Your story starts here.</h1>
         <div id="form-status" class="notice" role="status" tabindex="-1">
           Checking your session…
         </div>
+        <button id="account-retry" class="secondary-button" type="button" hidden>Try again</button>
         <div id="account-details" hidden>
           <p class="intro" id="account-greeting"></p>
-          <p class="account-email" id="account-email"></p>
           <p>
-            Your account is ready. New profiles stay private until profile onboarding is complete.
+            Add your profile basics, a photo, and your answers to 15 compatibility questions. You
+            can explore your personality with the optional MBTI quiz afterwards.
           </p>
-          <a class="primary-button" href="/profile-setup/"
-            >Set up my profile <span aria-hidden="true">↗</span></a
+          <a id="continue-setup" class="primary-button" href="/profile-setup/"
+            >Start my profile →</a
           >
-          <p><a href="/my-profile/">My profile</a></p>
-          <p><a href="/discovery/">Explore Luvora</a></p>
-          <p><a href="/auth/security.html" id="security-state">Account security</a></p>
-          <p><a href="/auth/settings.html">Settings</a></p>
           <button class="secondary-button" id="logout" type="button">Log out</button>
         </div>
         <noscript><p>Please enable JavaScript to view your account.</p></noscript>

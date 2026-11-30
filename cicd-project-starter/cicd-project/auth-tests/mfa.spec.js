@@ -5,6 +5,15 @@ const enabled = { enabled: true, aal: 'aal2', mfaRequired: false, factors: [fact
 const pending = { enabled: false, aal: 'aal1', mfaRequired: false, factors: [] };
 const account = { user: { displayName: 'Alex', email: 'alex@example.com' }, ...enabled };
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/profile-setup/me', (route) =>
+    route.fulfill({ json: { profile: { onboarding_complete: true } } }),
+  );
+  await page.route('**/discovery/', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<h1>Discovery</h1>' }),
+  );
+});
+
 test('enrolls with a QR and setup key, requires a valid code and clears secrets', async ({
   page,
 }) => {
@@ -37,12 +46,13 @@ test('enrolls with a QR and setup key, requires a valid code and clears secrets'
   expect(verifications).toBe(0);
   await page.getByLabel('Six-digit code').fill('012345');
   await page.getByRole('button', { name: 'Enable two-factor authentication' }).click();
-  await expect(page).toHaveURL(/account.html$/);
-  await expect(page.locator('#security-state')).toHaveText('Two-factor authentication is on');
+  await expect(page).toHaveURL(/discovery\/$/);
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 });
 
-test('password login redirects to MFA, handles bad codes, then opens account', async ({ page }) => {
+test('password login redirects to MFA, handles bad codes, then opens Discovery', async ({
+  page,
+}) => {
   let attempts = 0;
   await page.route('**/api/auth/login', (route) => route.fulfill({ json: { mfaRequired: true } }));
   await page.route('**/api/auth/mfa', (route) =>
@@ -63,7 +73,7 @@ test('password login redirects to MFA, handles bad codes, then opens account', a
   await page.getByLabel('Email address', { exact: true }).fill('alex@example.com');
   await page.getByLabel('Password', { exact: true }).fill('existing-password');
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
-  await expect(page).toHaveURL(/security.html$/);
+  await expect(page).toHaveURL(/security.html(?:\?login=1)?$/);
   await expect(page.getByRole('heading', { name: 'One more step.' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to account' })).toBeHidden();
   await page.getByLabel('Six-digit code').fill('123456');
@@ -71,7 +81,7 @@ test('password login redirects to MFA, handles bad codes, then opens account', a
   await expect(page.getByRole('status')).toContainText('latest code');
   await expect(page.getByRole('button', { name: 'Verify and log in' })).toBeEnabled();
   await page.getByRole('button', { name: 'Verify and log in' }).click();
-  await expect(page).toHaveURL(/account.html$/);
+  await expect(page).toHaveURL(/discovery\/$/);
 });
 
 test('direct account navigation cannot skip the MFA screen', async ({ page }) => {
@@ -82,7 +92,7 @@ test('direct account navigation cannot skip the MFA screen', async ({ page }) =>
     route.fulfill({ json: { ...enabled, mfaRequired: true } }),
   );
   await page.goto('/auth/account.html');
-  await expect(page).toHaveURL(/security.html$/);
+  await expect(page).toHaveURL(/security.html(?:\?login=1)?$/);
   await expect(page.getByRole('button', { name: 'Verify and log in' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
@@ -137,4 +147,46 @@ test('expired sessions redirect to login, and provider failures can be retried',
   );
   await page.getByRole('button', { name: 'Reload security settings' }).click();
   await expect(page).toHaveURL(/login.html$/);
+});
+
+
+for (const [label, profile, destination] of [
+  ['new', { onboarding_complete: false }, '/profile-setup/'],
+  [
+    'partly completed',
+    {
+      onboarding_complete: false,
+      display_name: 'Alex',
+      birthday: '2000-06-15',
+      gender: 'woman',
+      has_primary_photo: true,
+      compatibility_complete: false,
+    },
+    '/compatibility/',
+  ],
+]) {
+  test(`verified ${label} profile resumes its setup step`, async ({ page }) => {
+    await page.route('**/api/auth/me', (route) => route.fulfill({ json: account }));
+    await page.route('**/api/profile-setup/me', (route) => route.fulfill({ json: { profile } }));
+    await page.goto('/auth/account.html');
+    await expect(page.locator('#account-details')).toBeVisible();
+    await expect(page.locator('#continue-setup')).toHaveAttribute('href', destination);
+    await expect(page.getByRole('link', { name: 'Explore Luvora' })).toHaveCount(0);
+  });
+}
+
+test('profile lookup failure offers retry instead of guessing a destination', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => route.fulfill({ json: account }));
+  await page.route('**/api/profile-setup/me', (route) =>
+    route.fulfill({ status: 503, json: { error: 'Temporarily unavailable' } }),
+  );
+  await page.goto('/auth/account.html');
+  await expect(page.locator('#account-retry')).toBeVisible();
+  await expect(page.locator('#account-details')).toBeHidden();
+  await page.unroute('**/api/profile-setup/me');
+  await page.route('**/api/profile-setup/me', (route) =>
+    route.fulfill({ json: { profile: { onboarding_complete: true } } }),
+  );
+  await page.locator('#account-retry').click();
+  await expect(page).toHaveURL(/discovery\/$/);
 });

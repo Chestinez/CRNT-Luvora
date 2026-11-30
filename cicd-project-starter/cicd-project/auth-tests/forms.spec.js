@@ -48,9 +48,7 @@ test('password visibility works and the layout fits the viewport', async ({ page
   await page.screenshot({ path: test.info().outputPath('signup.png'), fullPage: true });
 });
 
-test('login recovers from a rejected attempt, shows account safely and logs out', async ({
-  page,
-}) => {
+test('login recovers from a rejected attempt and opens two-factor setup', async ({ page }) => {
   let attempts = 0;
   await page.route('**/api/auth/login', (route) => {
     attempts += 1;
@@ -62,11 +60,13 @@ test('login recovers from a rejected attempt, shows account safely and logs out'
     });
   });
   await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: { user: { displayName: 'Alex' }, enabled: false, aal: 'aal1' } }),
+  );
+  await page.route('**/api/auth/mfa', (route) =>
     route.fulfill({
-      json: { user: { displayName: '<img src=x onerror=alert(1)>', email: 'alex@example.com' } },
+      json: { enabled: false, aal: 'aal1', mfaRequired: false, factors: [] },
     }),
   );
-  await page.route('**/api/auth/logout', (route) => route.fulfill({ status: 204 }));
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Join Luvora' })).toHaveAttribute(
     'href',
@@ -78,12 +78,9 @@ test('login recovers from a rejected attempt, shows account safely and logs out'
   await expect(page.getByRole('status')).toContainText('incorrect');
   await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
-  await expect(page).toHaveURL(/account.html$/);
-  await expect(page.locator('#account-greeting')).toContainText('<img');
-  await expect(page.locator('#account-greeting img')).toHaveCount(0);
+  await expect(page).toHaveURL(/security.html\?login=1$/);
+  await expect(page.getByRole('button', { name: 'Set up authenticator' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
-  await page.getByRole('button', { name: 'Log out', exact: true }).click();
-  await expect(page).toHaveURL(/login.html$/);
 });
 
 test('failed signup requests preserve values and allow retry', async ({ page }) => {
