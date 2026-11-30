@@ -90,6 +90,7 @@ function renderMessages() {
     (a, b) =>
       a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
   );
+  const lastSeen = sorted.findLast((message) => message.sender_id === viewer && message.seen);
   if (!sorted.length)
     history.textContent = selectedConversation?.can_send
       ? "No messages yet. Start with a hello!"
@@ -103,6 +104,12 @@ function renderMessages() {
     time.dateTime = message.created_at;
     time.textContent = `${message.sender_id === viewer ? "You" : "Them"} · ${new Date(message.created_at).toLocaleString()}`;
     bubble.append(body, time);
+    if (message === lastSeen) {
+      const seen = document.createElement("span");
+      seen.className = "message-seen";
+      seen.textContent = "Seen";
+      bubble.append(seen);
+    }
     history.append(bubble);
   }
   history.scrollTop = nearBottom ? history.scrollHeight : scrollTop;
@@ -368,6 +375,7 @@ socket.on("connect", () => {
   refresh();
 });
 socket.on("chat:changed", refresh);
+socket.on("chat:seen", refresh);
 socket.on("notifications:changed", refresh);
 socket.on("disconnect", () => {
   status.textContent = "Reconnecting… Your draft is saved.";

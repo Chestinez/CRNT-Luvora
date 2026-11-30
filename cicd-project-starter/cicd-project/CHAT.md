@@ -128,6 +128,9 @@ Other conversations, connection alerts, and messages that arrive after that
 cutoff keep their unread state. Dismissing a notification from the panel
 leaves the conversation's unread count separate until you open it.
 
+The sender sees **Seen** under the latest message the other person has read.
+The label updates while Chat is open. Read times stay in the database.
+
 ### Desktop notifications on Windows
 
 Open **Notifications** in Discovery or Chat, click **Enable desktop notifications**,

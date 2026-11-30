@@ -55,12 +55,18 @@ async function history(viewerId, conversationId, before) {
       if (!cursor.rowCount) throw createError(400, "Message cursor not found.");
     }
     const { rows } = await db.query(
-      `SELECT id, sender_id,
-      CASE WHEN deleted_at IS NULL THEN body ELSE 'Message deleted' END AS body, created_at
-      FROM public.messages WHERE conversation_id = $1
-      AND ($2::uuid IS NULL OR (created_at, id) < (SELECT created_at, id FROM public.messages WHERE id = $2))
-      ORDER BY created_at DESC, id DESC LIMIT 51`,
-      [conversationId, before || null],
+      `SELECT m.id, m.sender_id,
+      CASE WHEN m.deleted_at IS NULL THEN m.body ELSE 'Message deleted' END AS body, m.created_at,
+      CASE WHEN m.sender_id = $3 AND m.deleted_at IS NULL THEN EXISTS (
+        SELECT 1 FROM public.message_reads receipt
+        JOIN public.conversation_members member
+          ON member.conversation_id = m.conversation_id AND member.user_id = receipt.user_id
+        WHERE receipt.message_id = m.id AND receipt.user_id <> $3
+      ) ELSE false END AS seen
+      FROM public.messages m WHERE m.conversation_id = $1
+      AND ($2::uuid IS NULL OR (m.created_at, m.id) < (SELECT created_at, id FROM public.messages WHERE id = $2))
+      ORDER BY m.created_at DESC, m.id DESC LIMIT 51`,
+      [conversationId, before || null, viewerId],
     );
     const more = rows.length > 50;
     const messages = rows.slice(0, 50).reverse();
@@ -81,14 +87,14 @@ async function markRead(viewerId, conversationId, throughId) {
       `WITH cutoff AS (
         SELECT created_at, id FROM public.messages WHERE conversation_id = $2 AND id = $3
       ), incoming AS (
-        SELECT m.id FROM public.messages m CROSS JOIN cutoff
+        SELECT m.id, m.sender_id, m.deleted_at FROM public.messages m CROSS JOIN cutoff
         WHERE m.conversation_id = $2 AND m.sender_id <> $1
           AND (m.created_at, m.id) <= (cutoff.created_at, cutoff.id)
       ), message_updates AS (
         INSERT INTO public.message_reads (message_id, user_id)
         SELECT id, $1 FROM incoming ORDER BY id
         ON CONFLICT (message_id, user_id) DO NOTHING
-        RETURNING 1
+        RETURNING message_id
       ), notification_updates AS (
         UPDATE public.notifications n SET read_at = now()
         FROM incoming m
@@ -98,11 +104,13 @@ async function markRead(viewerId, conversationId, throughId) {
       )
       SELECT EXISTS (SELECT 1 FROM cutoff) AS found,
         EXISTS (SELECT 1 FROM message_updates) OR EXISTS (SELECT 1 FROM notification_updates)
-          AS changed`,
+          AS changed,
+        (SELECT m.sender_id FROM incoming m JOIN message_updates u ON u.message_id = m.id
+          WHERE m.deleted_at IS NULL LIMIT 1) AS sender_id`,
       [viewerId, conversationId, throughId],
     );
     if (!result.found) throw createError(404, "Message not found in this conversation.");
-    return result.changed;
+    return { changed: result.changed, senderId: result.sender_id };
   });
 }
 

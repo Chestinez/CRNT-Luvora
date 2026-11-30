@@ -108,27 +108,35 @@ test("marking chat read requires a session and a valid message cutoff", async ()
 });
 
 test("marking read uses the trusted recipient and refreshes their other tabs only on a change", async () => {
+  const sender = "44444444-4444-4444-8444-444444444444";
   const query = jest
     .fn()
-    .mockResolvedValueOnce({ rows: [{ found: true, changed: true }] })
-    .mockResolvedValueOnce({ rows: [{ found: true, changed: false }] })
-    .mockResolvedValueOnce({ rows: [{ found: false, changed: false }] });
+    .mockResolvedValueOnce({ rows: [{ found: true, changed: true, sender_id: sender }] })
+    .mockResolvedValueOnce({ rows: [{ found: true, changed: true, sender_id: null }] })
+    .mockResolvedValueOnce({ rows: [{ found: true, changed: false, sender_id: null }] })
+    .mockResolvedValueOnce({ rows: [{ found: false, changed: false, sender_id: null }] });
   withViewer.mockImplementation((_id, run) => run({ query }));
   const onRead = jest.fn();
+  const onSeen = jest.fn();
   events.on("notifications-read", onRead);
+  events.on("chat-seen", onSeen);
   try {
     const mark = () =>
       request(app())
         .patch(`/api/chat/${chat}/read`)
         .send({ through_id: message, user_id: chat });
     await mark().expect(200, { changed: true });
+    await mark().expect(200, { changed: true });
     await mark().expect(200, { changed: false });
     await mark().expect(404);
     expect(withViewer.mock.calls[0][0]).toBe(viewer);
     expect(query.mock.calls[0][1]).toEqual([viewer, chat, message]);
-    expect(onRead).toHaveBeenCalledTimes(1);
+    expect(onRead).toHaveBeenCalledTimes(2);
     expect(onRead).toHaveBeenCalledWith(viewer);
+    expect(onSeen).toHaveBeenCalledTimes(1);
+    expect(onSeen).toHaveBeenCalledWith(sender);
   } finally {
     events.off("notifications-read", onRead);
+    events.off("chat-seen", onSeen);
   }
 });
