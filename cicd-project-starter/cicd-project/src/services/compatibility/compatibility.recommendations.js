@@ -11,6 +11,12 @@ const {
 } = require('./compatibility.scoring');
 const recommendationLimit = 30;
 
+function statedPreferenceAdjustment(viewer, candidate) {
+  // Missing profile preferences are neutral. Support both directions without changing quiz scores.
+  const fit = reciprocalFit(viewer.stated_fit ?? 0.5, candidate.stated_fit ?? 0.5);
+  return 6 * (fit - 0.5);
+}
+
 function personalizedOrder(score, directions, signals = [], interestBoost) {
   const adjusted = directions.map((base, index) => {
     const affinity = signals[index] ?? 0;
@@ -85,7 +91,7 @@ function rankCandidates(rows, learning = [], { selectedInterests = [], variety =
           interests,
           interestOverlap,
           orderScore: personalizedOrder(
-            compatibility.score,
+            compatibility.score + statedPreferenceAdjustment(viewer, candidate),
             directions,
             byCandidate.get(p.user_id),
             topicBoost,
