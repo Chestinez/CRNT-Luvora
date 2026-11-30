@@ -207,15 +207,16 @@ async function loadAccount() {
       window.location.replace('/discovery/');
       return;
     }
-    document.querySelector('#account-greeting').textContent =
-      `Welcome, ${data.user.displayName}. Let’s build your profile.`;
+    document.querySelector('#account-greeting').textContent = `Welcome, ${data.user.displayName}.`;
     const hasBasics = Boolean(
       profile.display_name?.trim() && profile.birthday && profile.gender?.trim(),
     );
     const resumeQuiz = hasBasics && profile.has_primary_photo && !profile.compatibility_complete;
     const continuation = document.querySelector('#continue-setup');
     continuation.href = resumeQuiz ? '/compatibility/' : '/profile-setup/';
-    continuation.textContent = hasBasics ? 'Continue profile setup →' : 'Start my profile →';
+    document.querySelector('#continue-label').textContent = hasBasics
+      ? 'Continue profile setup'
+      : 'Start my profile';
     document.querySelector('#account-details').hidden = false;
     showStatus(
       new URLSearchParams(window.location.search).get('profile') === 'pending'

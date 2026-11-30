@@ -6,13 +6,14 @@
     <meta name="referrer" content="no-referrer" />
     <title>Start your journey · Luvora</title>
     <link rel="stylesheet" href="/auth/auth.css" />
+    <link rel="stylesheet" href="/auth/journey.css" />
     <script src="/auth/auth.js" defer></script>
     <link rel="stylesheet" href="/theme.css" />
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/logo.css" />
   </head>
-  <body data-page="account">
-    <main class="account-shell">
+  <body data-page="account" class="journey-page">
+    <header class="journey-header">
       <a class="wordmark" href="/" aria-label="Luvora home"
         ><span class="luvora-logo"
           ><img
@@ -22,26 +23,35 @@
             width="2172"
             height="724" /></span
       ></a>
-      <section class="account-card" aria-labelledby="account-title">
-        <p class="eyebrow">A new chapter</p>
-        <h1 id="account-title">Your story starts here.</h1>
+      <button id="logout" class="journey-logout" type="button">Log out</button>
+    </header>
+    <main class="journey-main">
+      <section class="journey-copy" aria-labelledby="account-title">
         <div id="form-status" class="notice" role="status" tabindex="-1">
           Checking your session…
         </div>
         <button id="account-retry" class="secondary-button" type="button" hidden>Try again</button>
         <div id="account-details" hidden>
-          <p class="intro" id="account-greeting"></p>
-          <p>
-            Add your profile basics, a photo, and your answers to 15 compatibility questions. You
-            can explore your personality with the optional MBTI quiz afterwards.
+          <p id="account-greeting" class="journey-greeting"></p>
+          <h1 id="account-title">Your story<br />starts here.</h1>
+          <p class="journey-lead">Let’s create a profile that feels like you.</p>
+          <ul class="journey-steps">
+            <li><strong>Your basics</strong><span>Name, birthday, and a short bio</span></li>
+            <li><strong>A photo of you</strong><span>Put a face to your profile</span></li>
+            <li><strong>What matters to you</strong><span>15 compatibility questions</span></li>
+          </ul>
+          <a id="continue-setup" class="journey-start" href="/profile-setup/">
+            <span id="continue-label">Start my profile</span><span aria-hidden="true">→</span>
+          </a>
+          <p class="journey-optional">
+            Explore your personality with the optional MBTI quiz afterwards.
           </p>
-          <a id="continue-setup" class="primary-button" href="/profile-setup/"
-            >Start my profile →</a
-          >
-          <button class="secondary-button" id="logout" type="button">Log out</button>
         </div>
         <noscript><p>Please enable JavaScript to view your account.</p></noscript>
       </section>
+      <div class="journey-art" aria-hidden="true">
+        <img src="/assets/luvora-happy.png" alt="" width="1024" height="1024" />
+      </div>
     </main>
   </body>
 </html>
