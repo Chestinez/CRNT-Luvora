@@ -96,6 +96,7 @@ async function main() {
 
     const app = fromApp('./src/app.js');
     const http = require('node:http');
+    const attachChat = fromApp('./src/controllers/chat/chat.socket');
     for (const { name, email, port } of demoAccounts) {
       const host = `127.0.0.1:${port}`;
       const server = http.createServer((req, res) => {
@@ -110,6 +111,19 @@ async function main() {
         }
         req.user = { id: users.get(email) };
         app(req, res);
+      });
+
+      attachChat(server, {
+        authenticate(req, _res, next) {
+          if (
+            req.headers.host !== host ||
+            (req.headers.origin && req.headers.origin !== `http://${host}`)
+          ) {
+            return next(new Error('Open the printed local URL.'));
+          }
+          req.user = { id: users.get(email) };
+          next();
+        },
       });
 
       await new Promise((resolve, reject) => {

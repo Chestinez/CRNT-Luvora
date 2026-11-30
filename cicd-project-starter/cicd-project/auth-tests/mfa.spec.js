@@ -100,6 +100,34 @@ test('direct account navigation cannot skip the MFA screen', async ({ page }) =>
   await page.screenshot({ path: test.info().outputPath('mfa.png'), fullPage: true, scale: 'css' });
 });
 
+test('opening Messages returns to Chat after login and MFA', async ({ page }) => {
+  let verified = false;
+  await page.route('**/api/chat', (route) =>
+    verified
+      ? route.fulfill({ json: { viewer_id: factorId, conversations: [] } })
+      : route.fulfill({ status: 401, json: { error: 'Log in to continue.' } }),
+  );
+  await page.route('**/api/auth/login', (route) => route.fulfill({ json: { mfaRequired: true } }));
+  await page.route('**/api/auth/mfa', (route) =>
+    route.fulfill({ json: { ...enabled, aal: 'aal1', mfaRequired: true } }),
+  );
+  await page.route('**/api/auth/mfa/verify', (route) => {
+    verified = true;
+    return route.fulfill({ json: { verified: true } });
+  });
+
+  await page.goto('/chat/');
+  await expect(page).toHaveURL(/login\.html\?next=chat$/);
+  await page.getByLabel('Email address', { exact: true }).fill('alex@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('existing-password');
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(page).toHaveURL(/security\.html\?login=1&next=chat$/);
+  await page.getByLabel('Six-digit code').fill('123456');
+  await page.getByRole('button', { name: 'Verify and log in' }).click();
+  await expect(page).toHaveURL(/\/chat\/$/);
+  await expect(page.getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
+});
+
 test('removing an authenticator requires an explicit code submission', async ({ page }) => {
   await page.route('**/api/auth/mfa', (route) => route.fulfill({ json: enabled }));
   await page.route('**/api/auth/mfa/disable', (route) => {

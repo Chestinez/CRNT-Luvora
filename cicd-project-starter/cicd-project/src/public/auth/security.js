@@ -3,7 +3,9 @@ const content = document.querySelector('#security-content');
 const form = document.querySelector('#mfa-form');
 const code = document.querySelector('#code');
 const factorSelect = document.querySelector('#factor');
-const loginJourney = new URLSearchParams(window.location.search).get('login') === '1';
+const journey = new URLSearchParams(window.location.search);
+const loginJourney = journey.get('login') === '1';
+const openChat = journey.get('next') === 'chat';
 let state;
 let mode;
 let pendingFactorId;
@@ -43,7 +45,7 @@ async function api(path = '', body) {
   const data = response.status === 204 ? {} : await response.json();
   if (response.status === 401) {
     clearSecret();
-    window.location.replace('/auth/login.html');
+    window.location.replace(openChat ? '/auth/login.html?next=chat' : '/auth/login.html');
     throw new Error('Your session expired. Please log in again.');
   }
   if (!response.ok) {
@@ -122,7 +124,7 @@ async function load() {
     state = await api('mfa');
     message('');
     if (loginJourney && state.enabled && state.aal === 'aal2' && !state.mfaRequired) {
-      window.location.replace('/auth/account.html');
+      window.location.replace(openChat ? '/chat/' : '/auth/account.html');
       return;
     }
     render();
@@ -196,7 +198,9 @@ form.addEventListener('submit', (event) => {
       statusBox.after(link);
     } else {
       window.location.replace(
-        `/auth/account.html${result.profilePending ? '?profile=pending' : ''}`,
+        openChat
+          ? '/chat/'
+          : `/auth/account.html${result.profilePending ? '?profile=pending' : ''}`,
       );
     }
   });

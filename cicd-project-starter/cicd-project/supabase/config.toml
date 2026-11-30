@@ -1,0 +1,4 @@
+project_id = "luvora"
+
+[functions.chat-email]
+verify_jwt = false

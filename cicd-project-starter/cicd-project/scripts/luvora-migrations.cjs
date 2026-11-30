@@ -23,4 +23,11 @@ const discoveryUpgrade = [
   'db_Schema_Change_log/12_mbti_comparison/001_mbti_similarity.sql',
 ];
 
-module.exports = { developmentBaseline, discoveryUpgrade };
+const chatUpgrade = [
+  'db_Schema_Change_log/05_chat/001_chat.sql',
+  'db_Schema_Change_log/05_chat/002_chat_photos.sql',
+  'db_Schema_Change_log/05_chat/003_chat_email.sql',
+  'db_Schema_Change_log/06_notifications/001_notifications.sql',
+];
+
+module.exports = { developmentBaseline, discoveryUpgrade, chatUpgrade };

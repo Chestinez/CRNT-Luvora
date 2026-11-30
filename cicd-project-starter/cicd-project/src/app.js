@@ -7,14 +7,27 @@ const somethingRouter = require('./routers/Something.router');
 const personRouter = require('./routers/Person.router');
 const postRouter = require('./routes/posts/posts.routes');
 const discoveryRouter = require('./routes/discovery/discovery.routes');
+const chatRouter = require('./routes/chat/chat.routes');
+const notificationsRouter = require('./routes/notifications/notifications.routes');
 const personalityRouter = require('./routes/personality/personality.routes');
 const compatibilityRouter = require('./routes/compatibility/compatibility.routes');
 const profileSetupRouter = require('./routes/profile-setup/profile-setup.routes');
 const profilePhotoRouter = require('./routes/profile-setup/profile-photo.routes');
 const createAuthRouter = require('./auth/auth.routes');
 const { authenticate, sameOrigin } = require('./auth/session');
+const chatEvents = require('./services/chat/chat.events');
 
 const app = express();
+
+// Refresh open chat pages after a successful connection change.
+app.use('/api/discovery', (req, res, next) => {
+  if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method)) {
+    res.once('finish', () => {
+      if (res.statusCode < 300) chatEvents.emit('changed');
+    });
+  }
+  next();
+});
 
 // Parse incoming JSON request bodies (e.g. from POST/PUT requests)
 app.use(express.json());
@@ -34,7 +47,15 @@ app.use('/somethings', somethingRouter);
 app.use('/persons', personRouter);
 // Supabase-verified identity supplies the existing social routes with req.user.id.
 app.use(
-  ['/api/posts', '/api/discovery', '/api/personality', '/api/profile-setup', '/api/compatibility'],
+  [
+    '/api/posts',
+    '/api/discovery',
+    '/api/chat',
+    '/api/notifications',
+    '/api/personality',
+    '/api/profile-setup',
+    '/api/compatibility',
+  ],
   (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
@@ -42,6 +63,8 @@ app.use(
 );
 app.use('/api/posts', sameOrigin, authenticate, postRouter);
 app.use('/api/discovery', sameOrigin, authenticate, discoveryRouter);
+app.use('/api/chat', sameOrigin, authenticate, chatRouter);
+app.use('/api/notifications', sameOrigin, authenticate, notificationsRouter);
 app.use('/api/profile-setup/me/photos', sameOrigin, authenticate, profilePhotoRouter);
 app.use('/api/profile-setup', sameOrigin, authenticate, profileSetupRouter);
 app.use('/api/personality', sameOrigin, authenticate, personalityRouter);
