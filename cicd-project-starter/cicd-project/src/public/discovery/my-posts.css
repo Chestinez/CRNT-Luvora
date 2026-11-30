@@ -1,3 +1,10 @@
+.masthead .page-width {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .masthead a {
   display: inline-block;
   text-decoration: none;
@@ -36,7 +43,7 @@
   color: var(--muted-lavender);
 }
 
-.discover-link {
+.story-link {
   padding: 0.55rem 1.1rem;
   border-radius: 2rem;
   background: var(--rose-pink);
@@ -45,7 +52,7 @@
   text-decoration: none;
 }
 
-.discover-link:hover {
+.story-link:hover {
   background: #ffd0dd;
 }
 
