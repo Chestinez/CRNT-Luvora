@@ -39,6 +39,10 @@ beforeEach(() => {
         if (sql.includes('FOR UPDATE')) return { rowCount: 1 };
         if (sql.includes('SELECT storage_path'))
           return { rows: tx.has(id) ? [{ storage_path: tx.get(id) }] : [] };
+        if (sql.includes('UPDATE public.profile_photos')) {
+          tx.delete(id);
+          return { rowCount: 1 };
+        }
         if (sql.includes('INSERT INTO')) {
           tx.set(id, args[1]);
           return { rowCount: 1 };
@@ -65,8 +69,9 @@ test('converts a real PNG to WebP, serves only the owner and handles retries', a
   expect(sign).not.toHaveBeenCalled();
   expect((await read(maya)).body.photo.url).toContain('test-photo');
   expect((await send(bytes)).status).toBe(200);
-  expect((await send(await pixel('blue'))).status).toBe(409);
-  expect(upload).toHaveBeenCalledTimes(1);
+  expect((await send(await pixel('blue'))).status).toBe(200);
+  expect(rows.get(maya)).not.toBe(path);
+  expect(upload).toHaveBeenCalledTimes(2);
 });
 test('rejects unauthenticated, oversized, unsupported and corrupt uploads', async () => {
   expect((await request(server, 'GET', url)).status).toBe(401);
@@ -104,5 +109,14 @@ test('reports a missing signed preview without removing the saved photo', async 
   const response = await read(maya);
   expect(response.status).toBe(502);
   expect(response.body.error).toContain('saved photo could not be found');
+  expect((await read(maya)).body.photo.url).toContain('test-photo');
+});
+
+test('a failed replacement preserves the previously saved photo', async () => {
+  expect((await send(await pixel('red'))).status).toBe(201);
+  const original = rows.get(maya);
+  upload.mockResolvedValueOnce({ error: { status: 503 } });
+  expect((await send(await pixel('blue'))).status).toBe(502);
+  expect(rows.get(maya)).toBe(original);
   expect((await read(maya)).body.photo.url).toContain('test-photo');
 });

@@ -2,15 +2,14 @@
 (() => {
   const el = (id) => document.getElementById(id);
   const editing = new URLSearchParams(window.location.search).get('mode') === 'edit';
-  if (editing) {
-    document.title = 'Edit profile · Luvora';
-    el('section-label').textContent = 'My profile';
-    el('title').textContent = 'Edit profile';
-    el('save-basics').textContent = 'Save changes';
-    el('cancel-edit').hidden = false;
-    el('cancel-edit').addEventListener('click', () => window.location.replace('/my-profile/'));
-  }
+  const photoPath = '/photos/primary';
+  const fileInput = el('photo-file');
   let profile;
+  let selectedFile = null;
+  let localPhotoUrl;
+  let savedPhotoUrl;
+  let photoSaved = false;
+  let busy = false;
   const signs = [
     'Capricorn',
     'Aquarius',
@@ -27,22 +26,31 @@
   ];
   const boundaries = [20, 19, 21, 20, 21, 21, 23, 23, 23, 23, 22, 22];
 
+  if (editing) {
+    document.title = 'Edit profile · Luvora';
+    el('section-label').textContent = 'My profile';
+    el('title').textContent = 'Edit profile';
+    el('save-basics').textContent = 'Save changes';
+    el('cancel-edit').hidden = false;
+    el('cancel-edit').addEventListener('click', () => window.location.replace('/my-profile/'));
+  }
+
+  function genderChoice() {
+    return document.querySelector('input[name="gender"]:checked');
+  }
+  function genderValue() {
+    return genderChoice()?.value === ':custom:'
+      ? el('custom-gender').value.trim()
+      : genderChoice()?.value || '';
+  }
   function syncGenderField() {
-    const custom = el('gender').value === ':custom:';
+    const custom = genderChoice()?.value === ':custom:';
     el('custom-field').hidden = !custom;
     el('custom-gender').disabled = !custom;
     el('custom-gender').required = custom;
   }
-  function genderValue() {
-    return el('gender').value === ':custom:'
-      ? el('custom-gender').value.trim()
-      : el('gender').value;
-  }
-  el('gender').addEventListener('change', () => {
-    syncGenderField();
-    updatePreview();
-  });
   function updatePreview() {
+    if (!profile) return;
     const name = el('name').value.trim();
     const birthday = el('birthday').value;
     const tooYoung = birthday && birthday > profile.latest_birthday;
@@ -69,20 +77,18 @@
         .map((word) => Array.from(word)[0])
         .join('')
         .toLocaleUpperCase() || '♡';
+    const choice = genderChoice();
     const genderLabel =
-      el('gender').value && el('gender').value !== ':custom:'
-        ? el('gender').selectedOptions[0].textContent
-        : genderValue();
-    const byline = [genderLabel, el('pronouns').value]
+      choice?.value === ':custom:' ? genderValue() : choice?.nextElementSibling.textContent;
+    const byline = [genderLabel || '', el('pronouns').value]
       .map((v) => v.trim())
       .filter(Boolean)
       .join(' · ');
     el('byline').textContent = byline;
     el('byline').hidden = !byline;
-    const field = el('bio');
-    const bio = field.value.trim();
+    const bio = el('bio').value.trim();
     const length = Array.from(bio).length;
-    field.setCustomValidity(
+    el('bio').setCustomValidity(
       length > 150 && bio !== (profile.bio ?? '').trim()
         ? 'Shorten your bio to 150 characters.'
         : '',
@@ -92,35 +98,50 @@
     el('preview-bio').hidden = !bio;
     el('sign').textContent = sign || '';
     el('sign').hidden = !sign;
+    el('preview-interests').replaceChildren(
+      ...Array.from(el('interest-choices').querySelectorAll('input:checked'), (input) => {
+        const tag = document.createElement('span');
+        tag.textContent = input.nextElementSibling.textContent;
+        return tag;
+      }),
+    );
     el('preview').hidden = false;
   }
-  el('basics').addEventListener('input', updatePreview);
+
   async function request(path, options) {
     const response = await fetch('/api/profile-setup/me' + path, options);
     const result = await response.json();
     if (response.status === 401) window.location.replace('/login');
     if (result.code === 'MFA_REQUIRED') window.location.replace('/auth/security.html');
     if (!response.ok)
-      throw Object.assign(new Error(result.error || 'Could not load your profile.'), {
+      throw Object.assign(new Error(result.error || 'Profile request failed.'), {
         status: response.status,
       });
-    return result.profile;
+    return result;
   }
-  function showInterests() {
-    const catalog = profile.interest_catalog ?? [];
-    const selected = new Set(profile.interests);
-    el('interest-field').hidden = !catalog.length;
-    el('interest-choices').replaceChildren(
-      ...catalog.map(({ slug, label }) => {
-        const choice = document.createElement('label');
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.value = slug;
-        checkbox.checked = selected.has(slug);
-        choice.append(checkbox, label);
-        return choice;
-      }),
-    );
+  function showPhoto(url) {
+    for (const id of ['primary-photo', 'photo-thumbnail']) {
+      const img = el(id);
+      img.hidden = !url;
+      if (url) img.src = url;
+      else img.removeAttribute('src');
+    }
+    el('avatar').hidden = Boolean(url);
+    el('photo-initial').hidden = Boolean(url);
+    el('choose-photo').textContent = url || photoSaved ? 'Change photo' : 'Add photo';
+  }
+  async function loadPhoto() {
+    el('retry-photo').hidden = true;
+    el('photo-error').textContent = '';
+    try {
+      const { photo } = await request(photoPath);
+      photoSaved = Boolean(photo);
+      savedPhotoUrl = photo?.url;
+      if (!selectedFile) showPhoto(savedPhotoUrl);
+    } catch (error) {
+      el('photo-error').textContent = error.message;
+      el('retry-photo').hidden = false;
+    }
   }
   function showForm() {
     el('name').value = profile.display_name ?? '';
@@ -128,18 +149,36 @@
     el('birthday').max = profile.latest_birthday;
     el('birthday').value = profile.birthday ?? '';
     const savedGender = profile.gender ?? '';
-    const preset = Array.from(el('gender').options).some(
-      (option) => option.value !== ':custom:' && option.value === savedGender,
+    const radios = [...document.querySelectorAll('input[name="gender"]')];
+    const preset = radios.some(
+      (radio) => radio.value === savedGender && savedGender !== ':custom:',
     );
-    el('gender').value = preset ? savedGender : ':custom:';
+    for (const radio of radios)
+      radio.checked = Boolean(savedGender) && radio.value === (preset ? savedGender : ':custom:');
     el('custom-gender').value = preset ? '' : savedGender;
     syncGenderField();
     el('pronouns').value = profile.pronouns ?? '';
-    showInterests();
+    const catalog = profile.interest_catalog ?? [];
+    const selected = new Set(profile.interests ?? []);
+    el('interest-field').hidden = !catalog.length;
+    el('interest-choices').replaceChildren(
+      ...catalog.map(({ slug, label }) => {
+        const choice = document.createElement('label');
+        choice.className = 'choice';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = slug;
+        checkbox.checked = selected.has(slug);
+        const text = document.createElement('span');
+        text.textContent = label;
+        choice.append(checkbox, text);
+        return choice;
+      }),
+    );
     el('status').textContent = '';
     el('basics').hidden = false;
-    el('saved').hidden = true;
     el('fields').disabled = false;
+    el('cancel-edit').disabled = false;
     updatePreview();
   }
   async function load() {
@@ -147,7 +186,9 @@
     el('error').textContent = '';
     el('status').textContent = 'Loading your profile…';
     try {
-      profile = await request('');
+      ({ profile } = await request(''));
+      photoSaved = profile.has_primary_photo === true;
+      await loadPhoto();
       showForm();
     } catch (error) {
       el('status').textContent = '';
@@ -155,15 +196,61 @@
       el('reload').hidden = false;
     }
   }
+
+  el('basics').addEventListener('input', () => {
+    syncGenderField();
+    updatePreview();
+  });
+  el('choose-photo').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    el('photo-error').textContent = '';
+    if (localPhotoUrl) URL.revokeObjectURL(localPhotoUrl);
+    localPhotoUrl = undefined;
+    selectedFile = null;
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      !file.size ||
+      file.size > 8 * 1024 * 1024
+    ) {
+      fileInput.value = '';
+      el('photo-status').textContent = '';
+      el('photo-error').textContent = 'Choose a JPEG, PNG or WebP between 1 byte and 8 MiB.';
+      showPhoto(savedPhotoUrl);
+      return;
+    }
+    selectedFile = file;
+    localPhotoUrl = URL.createObjectURL(file);
+    showPhoto(localPhotoUrl);
+    el('photo-status').textContent = 'Photo ready to save.';
+  });
+  el('primary-photo').addEventListener('error', () => {
+    el('primary-photo').hidden = true;
+    el('avatar').hidden = false;
+    el('photo-thumbnail').hidden = true;
+    el('photo-initial').hidden = false;
+    el('photo-error').textContent =
+      'Could not display this photo. Choose another photo or retry the saved preview.';
+    el('retry-photo').hidden = !photoSaved;
+  });
+  el('retry-photo').addEventListener('click', loadPhoto);
+
   el('basics').addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (el('fields').disabled) return;
+    if (busy || el('fields').disabled) return;
+    if (!editing && !photoSaved && !selectedFile) {
+      el('photo-error').textContent = 'Add a profile photo before continuing.';
+      el('choose-photo').focus();
+      return;
+    }
+    busy = true;
     el('fields').disabled = true;
     el('error').textContent = '';
-    el('status').textContent = 'Saving…';
-    el('cancel-edit').disabled = true;
+    el('status').textContent = 'Saving your profile…';
+    let uploadingPhoto = false;
     try {
-      profile = await request('/basics', {
+      ({ profile } = await request('/basics', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -184,28 +271,36 @@
             : {}),
           revision: profile.revision,
         }),
-      });
-      if (editing) {
-        window.location.replace('/my-profile/');
-        return;
+      }));
+      if (selectedFile) {
+        uploadingPhoto = true;
+        el('status').textContent = 'Saving your photo…';
+        const result = await request(photoPath, {
+          method: 'POST',
+          headers: { 'Content-Type': selectedFile.type },
+          body: selectedFile,
+        });
+        if (result.saved !== true)
+          throw new Error('Your photo could not be confirmed. Please try again.');
+        photoSaved = true;
+        savedPhotoUrl = localPhotoUrl;
+        selectedFile = null;
+        fileInput.value = '';
+        el('photo-status').textContent = 'Your photo is saved.';
       }
-      updatePreview();
-      el('basics').hidden = true;
-      el('saved').hidden = false;
-      document.dispatchEvent(new Event('luvora:basics-saved'));
+      window.location.replace(editing ? '/my-profile/' : '/compatibility/');
     } catch (error) {
-      el('error').textContent = error.message;
+      el('error').textContent = uploadingPhoto
+        ? 'Your details are saved. ' + error.message + ' Your selected photo is ready to retry.'
+        : error.message;
       el('reload').hidden = error.status !== 409;
       el('fields').disabled = error.status === 409;
-      el('cancel-edit').disabled = false;
     } finally {
+      busy = false;
+      if (el('reload').hidden) el('fields').disabled = false;
       el('status').textContent = '';
     }
   });
   el('reload').addEventListener('click', load);
-  el('edit').addEventListener('click', () => {
-    showForm();
-    el('name').focus();
-  });
   load();
 })();

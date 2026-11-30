@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>About you · Luvora</title>
     <link rel="stylesheet" href="./basics.css" />
-    <script src="./basics.js" defer></script>
-    <script src="./photos.js" defer></script>
     <link rel="stylesheet" href="/logo.css" />
+    <script src="./basics.js" defer></script>
   </head>
   <body>
     <header>
@@ -19,59 +18,111 @@
               src="/assets/luvora-logo.png"
               alt="Luvora"
               width="2172"
-              height="724" /></span></a
-        ><span id="section-label" class="nav-label">Profile setup</span>
+              height="724" /></span
+        ></a>
+        <span id="section-label" class="nav-label">About you</span>
       </nav>
     </header>
     <main>
       <section class="editor" aria-labelledby="title">
-        <h1 id="title">About you</h1>
+        <div class="page-heading">
+          <h1 id="title">About you</h1>
+          <img
+            class="heading-mascot"
+            src="/assets/luvora-curious.png"
+            alt=""
+            width="1024"
+            height="1024"
+          />
+        </div>
         <p id="status" role="status">Loading your profile…</p>
         <form id="basics" hidden>
           <fieldset id="fields">
-            <div class="field">
-              <label for="name">Display name</label
-              ><input id="name" autocomplete="nickname" maxlength="80" required />
-            </div>
-            <div class="field">
-              <label for="birthday">Birthday</label
-              ><input
-                id="birthday"
-                type="date"
-                autocomplete="bday"
-                aria-describedby="birthday-note birthday-error"
-                required
-              />
-              <small id="birthday-note">Only your age and zodiac sign appear on your profile.</small
-              ><small id="birthday-error" class="error" aria-live="polite"></small>
-            </div>
+            <legend class="sr-only">Profile details and photo</legend>
+            <section class="photo-upload" aria-label="Profile photo">
+              <div class="photo-thumbnail" aria-hidden="true">
+                <span id="photo-initial">＋</span><img id="photo-thumbnail" alt="" hidden />
+              </div>
+              <div class="photo-controls">
+                <input
+                  id="photo-file"
+                  class="sr-only"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label="Choose your primary photo"
+                  aria-describedby="photo-help photo-error"
+                />
+                <button id="choose-photo" class="photo-button" type="button">Add photo</button>
+                <small id="photo-help">JPG, PNG or WebP · Up to 8 MiB</small>
+                <p id="photo-status" role="status"></p>
+                <p id="photo-error" class="error" role="alert"></p>
+                <button id="retry-photo" class="secondary" type="button" hidden>
+                  Retry photo check
+                </button>
+              </div>
+            </section>
             <div class="pair">
               <div class="field">
-                <label for="gender">Gender</label>
-                <select id="gender" required>
-                  <option value="" disabled>Select your gender</option>
-                  <option value="woman">Woman</option>
-                  <option value="man">Man</option>
-                  <option value="non-binary">Non-binary</option>
-                  <option value=":custom:">Self-describe…</option>
-                </select>
-                <div id="custom-field" hidden>
-                  <label for="custom-gender">Your gender, in your words</label>
-                  <input id="custom-gender" maxlength="40" disabled />
-                </div>
+                <label for="name">Display name</label
+                ><input id="name" autocomplete="nickname" maxlength="80" required />
               </div>
+              <div class="field">
+                <label for="birthday">Birthday</label
+                ><input
+                  id="birthday"
+                  type="date"
+                  autocomplete="bday"
+                  aria-describedby="birthday-note birthday-error"
+                  required
+                />
+                <small id="birthday-note"
+                  >Only your age and zodiac sign appear on your profile.</small
+                >
+                <small id="birthday-error" class="error" aria-live="polite"></small>
+              </div>
+            </div>
+            <div class="identity-row">
+              <fieldset class="field gender-field">
+                <legend>Gender</legend>
+                <div class="gender-choices">
+                  <label class="choice"
+                    ><input type="radio" name="gender" value="man" required /><span
+                      >Man</span
+                    ></label
+                  >
+                  <label class="choice"
+                    ><input type="radio" name="gender" value="woman" required /><span
+                      >Woman</span
+                    ></label
+                  >
+                  <label class="choice"
+                    ><input type="radio" name="gender" value="non-binary" required /><span
+                      >Non-binary</span
+                    ></label
+                  >
+                  <label class="choice"
+                    ><input type="radio" name="gender" value=":custom:" required /><span
+                      >Self-describe</span
+                    ></label
+                  >
+                </div>
+                <div id="custom-field" hidden>
+                  <label for="custom-gender">Your gender, in your words</label
+                  ><input id="custom-gender" maxlength="40" disabled />
+                </div>
+              </fieldset>
               <div class="field">
                 <label for="pronouns">Pronouns <span>(optional)</span></label
                 ><input id="pronouns" placeholder="e.g. she/her" maxlength="40" />
               </div>
             </div>
-            <div class="field">
-              <label for="bio">Bio <span>(optional)</span></label>
+            <div class="field bio-field">
+              <label for="bio">A little about you <span>(optional)</span></label>
               <textarea
                 id="bio"
-                rows="3"
+                rows="2"
                 aria-describedby="bio-count"
-                placeholder="Sunday café hunts and long walks by the water."
+                placeholder="A perfect Sunday for me is…"
               ></textarea>
               <small id="bio-count">0 / 150</small>
             </div>
@@ -79,34 +130,13 @@
               <legend>Interests <span>(optional)</span></legend>
               <div id="interest-choices" class="interest-choices"></div>
             </fieldset>
-            <button id="save-basics" class="primary" type="submit">
-              Save and continue <span aria-hidden="true">→</span>
-            </button>
+            <div class="actions">
+              <button id="save-basics" class="primary" type="submit">
+                Save and continue <span aria-hidden="true">→</span></button
+              ><button id="cancel-edit" class="secondary" type="button" hidden>Cancel</button>
+            </div>
           </fieldset>
         </form>
-        <button id="cancel-edit" class="secondary" type="button" hidden>Cancel</button>
-        <section id="saved" hidden>
-          <h2>Profile photo</h2>
-          <form id="photo-form" hidden>
-            <label for="photo-file">Choose your primary photo</label>
-            <input
-              id="photo-file"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              aria-describedby="photo-help"
-              required
-            />
-            <small id="photo-help">JPEG, PNG or WebP · up to 8 MiB</small>
-            <button class="primary" type="submit" id="upload-photo">Upload photo</button>
-          </form>
-          <p id="photo-status" role="status"></p>
-          <p id="photo-error" class="error" role="alert"></p>
-          <button id="retry-photo" class="secondary" type="button" hidden>Retry photo check</button>
-          <a id="photo-continue" class="primary" href="/compatibility/" hidden
-            >Continue to the 15 compatibility questions →</a
-          >
-          <button id="edit" class="secondary" type="button">Edit my basics</button>
-        </section>
         <p id="error" class="error" role="alert"></p>
         <button id="reload" class="secondary" type="button" hidden>Reload saved profile</button>
       </section>
@@ -114,7 +144,6 @@
         <h2 id="preview-label">Profile preview</h2>
         <article class="card">
           <div class="cover" aria-hidden="true">
-            <div class="orbit"></div>
             <div id="avatar">♡</div>
             <img id="primary-photo" alt="" hidden />
           </div>
@@ -122,7 +151,10 @@
             <h3 id="identity">Your name</h3>
             <p id="byline" hidden></p>
             <p id="preview-bio" hidden></p>
-            <span id="sign" hidden></span>
+            <div class="profile-tags">
+              <span id="sign" hidden></span>
+              <div id="preview-interests"></div>
+            </div>
           </div>
         </article>
       </aside>

@@ -78,11 +78,6 @@ router.post(
       if (!profile.rowCount) throw createError(404, 'Finish creating your profile first.');
       const current = await primary(db, id);
       if (current === path) return false;
-      if (current) throw createError(409, 'A primary photo is already saved. Reload to view it.');
-      await db.query(
-        'INSERT INTO public.profile_photos (user_id,storage_path,is_primary,sort_order) VALUES ($1,$2,true,0)',
-        [id, path],
-      );
       // Stable per-user key makes a retry safe if storage succeeds before a DB failure.
       await requestStorage('upload', (photos) =>
         photos.upload(path, image, {
@@ -90,7 +85,20 @@ router.post(
           upsert: true,
         }),
       );
-      return true;
+      if (current) {
+        await db.query(
+          'UPDATE public.profile_photos SET is_primary = false WHERE user_id = $1 AND is_primary',
+          [id],
+        );
+      }
+      await db.query(
+        `INSERT INTO public.profile_photos (user_id,storage_path,is_primary,sort_order)
+         VALUES ($1,$2,true,0)
+         ON CONFLICT (user_id,storage_path)
+         DO UPDATE SET is_primary = true, sort_order = 0`,
+        [id, path],
+      );
+      return !current;
     });
     res.status(created ? 201 : 200).json({ saved: true });
   },
