@@ -249,9 +249,12 @@ test('optional MBTI shows a separate aggregate only when both members opt in', a
   expect(before.every((profile) => !Object.hasOwn(profile, 'mbti_similarity'))).toBe(true);
   await setComparison(older, true).expect(200);
   const after = await getMatches();
-  expect(after.map(({ mbti_similarity, ...profile }) => profile)).toEqual(before);
+  expect(after).toEqual(
+    before.map((profile) =>
+      profile.user_id === older ? { ...profile, mbti_similarity: 90 } : profile,
+    ),
+  );
   const optedIn = after.find(({ user_id }) => user_id === older);
-  expect(optedIn.mbti_similarity).toBe(90);
   expect(optedIn).not.toHaveProperty('breakdown');
   await setComparison(older, false).expect(200);
   expect(await getMatches()).toEqual(before);
