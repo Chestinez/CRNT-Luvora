@@ -24,7 +24,7 @@
         : 'Complete your core preferences to receive compatibility recommendations.';
       el('core').href = complete ? './?edit=1' : './';
       el('core').querySelector('strong').textContent = complete
-        ? 'Edit my answers and partner preferences →'
+        ? 'Edit my Discovery preference and answers →'
         : 'Complete my core preferences →';
       el('matches').hidden = !complete;
       el('delete').hidden = !assessment;

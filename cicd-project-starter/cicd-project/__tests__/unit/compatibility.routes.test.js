@@ -129,3 +129,19 @@ test('masks database failures', async () => {
   expect(JSON.stringify(response.body)).not.toContain('private database');
   log.mockRestore();
 });
+
+test.each([
+  ['male', ['man']],
+  ['female', ['woman']],
+  ['both', ['man', 'woman']],
+])('saves and reads the signed-in viewer’s %s Discovery choice', async (choice, genders) => {
+  query.mockResolvedValueOnce({ rowCount: 1 });
+  expect((await call('PUT', '/gender-preference', { choice })).body).toEqual({ choice });
+  expect(query).toHaveBeenCalledWith(expect.stringContaining('user_preferences'), [alice, genders]);
+  query.mockResolvedValueOnce({ rows: [{ preferred_genders: genders }] });
+  expect((await call('GET', '/gender-preference')).body).toEqual({ choice });
+});
+test('rejects unsupported Discovery choices before writing', async () => {
+  expect((await call('PUT', '/gender-preference', { choice: 'other' })).status).toBe(400);
+  expect(query).not.toHaveBeenCalled();
+});

@@ -63,6 +63,44 @@ router.get('/recommendations', async (req, res) => {
   res.json(await recommendations(res.locals.viewerId, mode === 'for-you', deck === '1'));
 });
 
+// Store the discovery preference separately from the scored answers.
+const discoveryChoices = new Map([
+  ['male', ['man']],
+  ['female', ['woman']],
+  ['both', ['man', 'woman']],
+]);
+
+router.get('/gender-preference', async (_req, res) => {
+  const userId = res.locals.viewerId;
+  const { rows } = await withViewer(userId, (client) =>
+    client.query('SELECT preferred_genders FROM public.user_preferences WHERE user_id = $1', [
+      userId,
+    ]),
+  );
+  const saved = new Set(
+    (rows[0]?.preferred_genders ?? []).map((value) => value.trim().toLowerCase()),
+  );
+  const match = [...discoveryChoices].find(
+    ([, genders]) => genders.length === saved.size && genders.every((gender) => saved.has(gender)),
+  );
+  res.json({ choice: match?.[0] ?? null });
+});
+
+router.put('/gender-preference', async (req, res) => {
+  const choice = req.body?.choice;
+  const genders = discoveryChoices.get(choice);
+  if (!genders) throw createError(400, 'Choose Male, Female, or Both.');
+  const userId = res.locals.viewerId;
+  const { rowCount } = await withViewer(userId, (client) =>
+    client.query('UPDATE public.user_preferences SET preferred_genders = $2 WHERE user_id = $1', [
+      userId,
+      genders,
+    ]),
+  );
+  if (!rowCount) throw createError(409, 'Your profile preferences are missing.');
+  res.json({ choice });
+});
+
 // Read the question bank.
 router.get('/questions', (_req, res) => {
   res.json({

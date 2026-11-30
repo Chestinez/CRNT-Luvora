@@ -135,8 +135,6 @@
     el('custom-gender').value = preset ? '' : savedGender;
     syncGenderField();
     el('pronouns').value = profile.pronouns ?? '';
-    el('region-code').value = profile.region_code ?? '';
-    el('relationship-goal').value = profile.relationship_goal ?? '';
     showInterests();
     el('status').textContent = '';
     el('basics').hidden = false;
@@ -176,8 +174,6 @@
           ...(el('bio').value.trim() !== (profile.bio ?? '').trim()
             ? { bio: el('bio').value.trim() }
             : {}),
-          region_code: el('region-code').value.trim(),
-          relationship_goal: el('relationship-goal').value.trim(),
           ...(!el('interest-field').hidden
             ? {
                 interests: Array.from(
