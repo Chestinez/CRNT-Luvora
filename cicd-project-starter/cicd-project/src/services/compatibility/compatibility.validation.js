@@ -136,7 +136,7 @@ function validateAssessment(payload) {
     fail('The assessment contains an unknown field.');
   }
 
-  const { revision, action, answers, partnerPreferences, skippedQuestionIds } = payload;
+  const { revision, action, answers, partnerPreferences = {}, skippedQuestionIds } = payload;
 
   validateRevision(revision);
 

@@ -104,7 +104,6 @@
         revision: assessment.revision,
         action: complete ? 'complete' : 'draft',
         answers: form.answers,
-        partnerPreferences: assessment.partner_preferences,
         skippedQuestionIds: [],
       });
       assessment = result.assessment;

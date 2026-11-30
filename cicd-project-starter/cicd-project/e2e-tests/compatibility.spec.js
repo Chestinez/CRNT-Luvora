@@ -47,7 +47,6 @@ test.beforeEach(async ({ page }) => {
         ...assessment,
         revision: assessment.revision + 1,
         answers: body.answers,
-        partner_preferences: body.partnerPreferences,
         skipped_question_ids: body.skippedQuestionIds,
         core_completed_at:
           body.action === 'complete' ? new Date().toISOString() : assessment.core_completed_at,

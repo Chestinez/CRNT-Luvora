@@ -45,12 +45,11 @@ beforeEach(() => {
     }
     if (sql.includes('UPDATE public')) {
       const row = records.get(id);
-      if (!row || row.revision !== params[5]) return { rows: [] };
+      if (!row || row.revision !== params[4]) return { rows: [] };
       Object.assign(row, {
         answers: JSON.parse(params[1]),
-        partner_preferences: JSON.parse(params[2]),
-        skipped_question_ids: JSON.parse(params[3]),
-        core_completed_at: params[4],
+        skipped_question_ids: JSON.parse(params[2]),
+        core_completed_at: params[3],
         revision: row.revision + 1,
       });
       return { rows: [structuredClone(row)] };

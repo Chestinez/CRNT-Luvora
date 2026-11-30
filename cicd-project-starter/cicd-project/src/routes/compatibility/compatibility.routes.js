@@ -168,16 +168,14 @@ router.put('/assessment', async (req, res) => {
     const { rows } = await client.query(
       `UPDATE public.compatibility_assessments
        SET answers = $2::jsonb,
-           partner_preferences = $3::jsonb,
-           skipped_question_ids = $4::jsonb,
-           core_completed_at = $5
+           skipped_question_ids = $3::jsonb,
+           core_completed_at = $4
        WHERE user_id = $1
-         AND revision = $6
+         AND revision = $5
        RETURNING *`,
       [
         userId,
         JSON.stringify(input.answers),
-        JSON.stringify(input.partnerPreferences),
         JSON.stringify(input.skippedQuestionIds),
         completedAt,
         input.revision,
