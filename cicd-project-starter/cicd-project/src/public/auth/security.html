@@ -54,67 +54,75 @@
               Remove an authenticator
             </button>
           </div>
-          <div id="setup-panel" hidden>
-            <ol class="setup-steps">
-              <li>Open your authenticator app and choose to add an account.</li>
-              <li>Scan this QR code, or enter the setup key below.</li>
-              <li>Enter the code from your app to finish setup.</li>
-            </ol>
-            <img
-              id="qr-code"
-              class="qr-code"
-              width="220"
-              height="220"
-              alt="Scan this QR code in your authenticator app to add Luvora"
-            />
-            <details id="manual-setup">
-              <summary>Can’t scan? Use a setup key</summary>
-              <p class="hint">Add a time-based account named Luvora with this key:</p>
-              <code id="setup-key"></code>
-              <p class="hint">Keep this key private. Anyone with it can generate your codes.</p>
-            </details>
-            <p class="hint">2FA is enabled only after you successfully verify a code.</p>
-          </div>
-          <form id="mfa-form" novalidate hidden>
-            <div id="factor-choice" class="field" hidden>
-              <label for="factor">Authenticator</label
-              ><select id="factor" name="factor"></select>
-            </div>
-            <div class="field">
-              <label for="code">Six-digit code</label
-              ><input
-                id="code"
-                name="code"
-                type="text"
-                inputmode="numeric"
-                autocomplete="one-time-code"
-                pattern="[0-9]{6}"
-                minlength="6"
-                maxlength="6"
-                placeholder="000000"
-                required
-                aria-describedby="code-hint code-error"
+          <div class="verification-layout">
+            <div id="setup-panel" hidden>
+              <ol class="setup-steps">
+                <li>Open your authenticator app and choose to add an account.</li>
+                <li>Scan this QR code, or enter the setup key below.</li>
+                <li>Enter the code from your app to finish setup.</li>
+              </ol>
+              <img
+                id="qr-code"
+                class="qr-code"
+                width="220"
+                height="220"
+                alt="Scan this QR code in your authenticator app to add Luvora"
               />
-              <p id="code-hint" class="hint">
-                Use the current code shown in your authenticator app.
-              </p>
-              <p id="code-error" class="field-error"></p>
+              <details id="manual-setup">
+                <summary>Can’t scan? Use a setup key</summary>
+                <p class="hint">Add a time-based account named Luvora with this key:</p>
+                <code id="setup-key"></code>
+                <p class="hint">Keep this key private. Anyone with it can generate your codes.</p>
+              </details>
             </div>
-            <p id="disable-warning" class="notice" hidden>
-              Removing this authenticator stops its codes from working and logs you out. If it is
-              your last authenticator, 2FA will be turned off.
-            </p>
-            <button id="verify" class="primary-button" type="submit">Verify code</button>
-            <button id="cancel" class="secondary-button" type="button" hidden>Cancel setup</button>
-          </form>
+            <form id="mfa-form" novalidate hidden>
+              <div id="factor-choice" class="field" hidden>
+                <label for="factor">Authenticator</label
+                ><select id="factor" name="factor"></select>
+              </div>
+              <div class="field">
+                <label for="code">Six-digit code</label
+                ><input
+                  id="code"
+                  name="code"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  minlength="6"
+                  maxlength="6"
+                  placeholder="000000"
+                  required
+                  aria-describedby="code-hint code-error"
+                />
+                <p id="code-hint" class="hint">
+                  Use the current code shown in your authenticator app.
+                </p>
+                <p id="code-error" class="field-error"></p>
+              </div>
+              <p id="setup-confirmation" class="hint" hidden>
+                2FA is enabled only after you successfully verify a code.
+              </p>
+              <p id="disable-warning" class="notice" hidden>
+                Removing this authenticator stops its codes from working and logs you out. If it is
+                your last authenticator, 2FA will be turned off.
+              </p>
+              <button id="verify" class="primary-button" type="submit">Verify code</button>
+              <button id="cancel" class="secondary-button" type="button" hidden>
+                Cancel setup
+              </button>
+            </form>
+          </div>
           <p id="recovery-help" class="hint" hidden>
             Lost access to your authenticator? Use its secure backup, or contact the project team to
             verify your identity and recover access. Your password alone cannot turn off 2FA.
           </p>
-          <p class="security-links">
-            <a id="back-account" href="/auth/account.html">Back to account</a>
-          </p>
-          <button id="signout" class="secondary-button" type="button">Log out</button>
+          <div class="security-footer">
+            <p class="security-links">
+              <a id="back-account" href="/auth/account.html">Back to account</a>
+            </p>
+            <button id="signout" class="secondary-button" type="button">Log out</button>
+          </div>
         </div>
         <noscript
           ><p class="notice">

@@ -66,6 +66,7 @@ function chooseMode(nextMode) {
   document.querySelector('#start-panel').hidden = true;
   document.querySelector('#enabled-panel').hidden = true;
   document.querySelector('#disable-warning').hidden = mode !== 'disable';
+  document.querySelector('#setup-confirmation').hidden = mode !== 'setup';
   document.querySelector('#cancel').hidden = mode === 'challenge';
   document.querySelector('#cancel').textContent =
     mode === 'setup' ? 'Cancel setup' : 'Keep authenticator';
@@ -157,7 +158,8 @@ document.querySelector('#start').addEventListener('click', () =>
     document.querySelector('#setup-key').textContent = data.secret;
     document.querySelector('#setup-panel').hidden = false;
     chooseMode('setup');
-    message('Scan the QR code, then enter the code from your app.', false, true);
+    message('');
+    code.focus();
   }),
 );
 
