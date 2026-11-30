@@ -59,10 +59,10 @@ Photo-access unit tests mock storage; the browser smoke check verified avatars a
 
 Chat emails use the current confirmed address in Supabase Auth and are enabled by
 default. Members can turn them off in **Settings → Notifications**. Luvora queues
-at most one alert per recipient per 15-minute window. Each email links to Messages
-and Settings and omits the message text and sender identity. Previously saved
-messages are not queued.
-Both WebSocket and HTTP sends use the same database trigger.
+at most one alert per recipient per 15-minute window. The subject is
+**You have new messages on Luvora**. Each email links to Messages and Settings
+and omits message text and sender identity. Both WebSocket and HTTP sends
+record in-app and email alerts when the message is saved.
 
 ### Enable delivery in Supabase
 

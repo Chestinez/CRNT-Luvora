@@ -65,5 +65,10 @@ test('only sends to the claimed recipients and records accepted, skipped, and re
   assert.equal(deliveries[0].key, 'luvora-chat/deliver');
   assert.equal(deliveries[1].key, 'luvora-chat/retry');
   assert.deepEqual(deliveries[0].body.to, ['recipient@example.test']);
-  assert.match(String(deliveries[0].body.text), /https:\/\/luvora\.example\.test\/chat\//);
+  assert.equal(deliveries[0].body.subject, 'You have new messages on Luvora');
+  assert.equal(
+    deliveries[0].body.text,
+    'Open Messages to read your new chats: https://luvora.example.test/chat/\n\n' +
+      'Manage chat emails in Settings: https://luvora.example.test/auth/settings.html',
+  );
 });

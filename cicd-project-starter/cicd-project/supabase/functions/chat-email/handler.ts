@@ -67,8 +67,8 @@ export async function handleRequest(request: Request, env: Env, send = fetch) {
         body: JSON.stringify({
           from,
           to: [email],
-          subject: 'You have a new message on Luvora',
-          text: `Someone sent you a message on Luvora.\n\nOpen Messages: ${app.origin}/chat/\n\nManage chat emails in Settings: ${app.origin}/auth/settings.html`,
+          subject: 'You have new messages on Luvora',
+          text: `Open Messages to read your new chats: ${app.origin}/chat/\n\nManage chat emails in Settings: ${app.origin}/auth/settings.html`,
         }),
         signal: AbortSignal.timeout(5000),
         redirect: 'error',
