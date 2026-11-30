@@ -98,8 +98,13 @@ These actions change demo account answers. Use only demo accounts for testing.
   value to be in the accepted set.
 - Scoring requires two valid completed questionnaires, at least 10 contributing questions, at least two in
   each category, and some weighted answers in both directions. Category scores summarize available evidence.
-- Percentages summarize questionnaire alignment. MBTI and zodiac are profile details.
-- When displayed questionnaire scores tie, shared profile interests decide the order. The matcher
+- Percentages summarize questionnaire alignment. The 15-question answers and per-question
+  partner preferences come from `compatibility_assessments`. MBTI and zodiac are profile details.
+- Saved soft age, region, and relationship-goal preferences in `user_preferences` use the actual
+  profile values on both sides. Optional scored preferences in `preference_items` also contribute when
+  the corresponding `user_traits` exist. This can move the recommendation order by up to three points
+  without changing the questionnaire percentage. An unavailable direction contributes neutral fit.
+- When ranking scores tie, shared profile interests decide the order. The matcher
   divides the shared tags by the number of distinct tags across the pair, then uses the account ID
   for any remaining ties. Missing interests or an opt-out on either side give no interest tie-break.
   Profile details can show shared tags and a matching public relationship goal.
