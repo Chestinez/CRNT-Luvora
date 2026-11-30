@@ -1,9 +1,15 @@
+const http = require('node:http');
 const app = require('./app');
+const { authenticate } = require('./auth/session');
+const attachChat = require('./controllers/chat/chat.socket');
 const { skipFaceVerification } = require('./db/dev-face-verification');
 
 const port = process.env.PORT || 3000;
+const server = http.createServer(app);
 
-const server = skipFaceVerification ? app.listen(port, '127.0.0.1') : app.listen(port);
+attachChat(server, { authenticate });
+if (skipFaceVerification) server.listen(port, '127.0.0.1');
+else server.listen(port);
 
 server.once('listening', () => console.log(`App listening on port ${port}`));
 server.once('error', (error) => {
