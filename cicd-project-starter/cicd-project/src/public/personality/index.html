@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -41,9 +41,7 @@
         </ul>
 
         <div class="stack">
-          <button id="start" class="button primary" type="button">
-            Take the personality quiz
-          </button>
+          <button id="start" class="button primary" type="button">Take the personality quiz</button>
           <a class="button secondary" href="/discovery/?view=matches">Skip for now</a>
           <button id="view-result" class="text-button" type="button" hidden>
             View saved result
@@ -51,46 +49,56 @@
         </div>
 
         <p class="fine-print">
-          An original MBTI-inspired quiz for self-reflection.
-          Your preferences can evolve.
+          An original MBTI-inspired quiz for self-reflection. Your preferences can evolve.
         </p>
       </section>
 
-      <section id="quiz" hidden>
-        <div class="page-heading">
-          <p class="eyebrow">Discover your personality</p>
-          <h1>A little more about you.</h1>
-          <p class="muted">
-            Choose how much you agree with each statement.
-          </p>
+      <section id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-layout">
+          <div class="quiz-content">
+            <div class="page-heading">
+              <h1 id="quiz-title" tabindex="-1">How do these statements fit you?</h1>
+              <p class="muted">Choose how much you agree with each statement.</p>
+            </div>
+
+            <div class="progress-heading">
+              <span id="answer-count"></span>
+              <span id="page-count" aria-live="polite"></span>
+            </div>
+            <progress id="progress" aria-label="Statements answered" max="100" value="0">
+              0 of 100 answered
+            </progress>
+
+            <form id="quiz-form">
+              <div class="scale-heading" aria-hidden="true">
+                <span></span>
+                <div class="scale-labels">
+                  <span>Strongly<br />disagree</span>
+                  <span>Disagree</span>
+                  <span>Neutral</span>
+                  <span>Agree</span>
+                  <span>Strongly<br />agree</span>
+                </div>
+              </div>
+              <div id="questions"></div>
+
+              <nav class="quiz-navigation" aria-label="Question pages">
+                <button id="back" class="button secondary" type="button">Back</button>
+                <button id="save-exit" class="text-button" type="button">Save and exit</button>
+                <span id="quiz-save-status" class="quiz-save-status" role="status"></span>
+                <button id="next" class="button primary" type="submit">
+                  <span id="next-label">Continue</span><span aria-hidden="true">→</span>
+                </button>
+              </nav>
+            </form>
+          </div>
+
+          <aside class="quiz-companion" aria-label="A little encouragement">
+            <img src="/assets/luvora-curious.png" alt="" width="1280" height="1280" />
+            <h2>Take your time.</h2>
+            <p>Go with what feels most like you.</p>
+          </aside>
         </div>
-
-        <div class="progress-heading">
-          <span id="answer-count"></span>
-          <span id="page-count"></span>
-        </div>
-
-        <progress id="progress" max="100" value="0">
-          0 of 100 answered
-        </progress>
-
-        <form id="quiz-form">
-          <div id="questions"></div>
-
-          <nav class="quiz-navigation" aria-label="Question pages">
-            <button id="back" class="button secondary" type="button">
-              Back
-            </button>
-
-            <button id="save-exit" class="text-button" type="button">
-              Save and exit
-            </button>
-
-            <button id="next" class="button primary" type="submit">
-              Continue
-            </button>
-          </nav>
-        </form>
       </section>
 
       <section id="result" class="result" hidden>
@@ -110,7 +118,11 @@
         <p id="published-status" class="muted" aria-live="polite"></p>
         <div id="mbti-comparison" hidden>
           <label>
-            <input id="allow-mbti-comparison" type="checkbox" aria-describedby="mbti-comparison-help" />
+            <input
+              id="allow-mbti-comparison"
+              type="checkbox"
+              aria-describedby="mbti-comparison-help"
+            />
             Show MBTI similarity in matches
           </label>
           <p id="mbti-comparison-help" class="muted">
@@ -119,25 +131,19 @@
         </div>
 
         <div class="stack">
-          <button id="publish" class="button primary" type="button">
-            Add to my profile
-          </button>
+          <button id="publish" class="button primary" type="button">Add to my profile</button>
 
-          <button id="edit" class="button secondary" type="button">
-            Edit quiz answers
-          </button>
+          <button id="edit" class="button secondary" type="button">Edit quiz answers</button>
 
           <a class="text-button" href="/my-profile/">My profile</a>
           <a class="text-button" href="/discovery/?view=matches">Continue to matches</a>
 
-          <button id="delete" class="text-button danger" type="button">
-            Delete my assessment
-          </button>
+          <button id="delete" class="text-button danger" type="button">Delete my assessment</button>
         </div>
 
         <p class="fine-print">
-          The bars summarise your responses. They describe preferences,
-          rather than certainty or romantic compatibility.
+          The bars summarise your responses. They describe preferences, rather than certainty or
+          romantic compatibility.
         </p>
       </section>
     </main>

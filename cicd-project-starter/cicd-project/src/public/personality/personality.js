@@ -1,10 +1,4 @@
-const {
-  version,
-  displayQuestions,
-  dimensions,
-  choices,
-  characters,
-} = window.LuvoraPersonality;
+const { version, displayQuestions, dimensions, choices, characters } = window.LuvoraPersonality;
 
 const PAGE_SIZE = 5;
 const API_URL = '/api/personality/assessment';
@@ -32,6 +26,7 @@ function showNotice(message = '', error = false) {
 
 function showScreen(name) {
   state.screen = name;
+  document.body.classList.toggle('quiz-active', name === 'quiz');
 
   for (const screen of screens) {
     element(`#${screen}`).hidden = screen !== name;
@@ -78,9 +73,7 @@ async function perform(action) {
   state.busy = true;
   showNotice('');
 
-  const controls = Array.from(
-    document.querySelectorAll('button, input, select'),
-  );
+  const controls = Array.from(document.querySelectorAll('button, input, select'));
 
   const previousDisabled = controls.map((control) => control.disabled);
 
@@ -103,11 +96,22 @@ async function perform(action) {
 }
 
 function firstUnansweredPage() {
-  const index = displayQuestions.findIndex(
-    (question) => state.answers[question.id] === undefined,
-  );
+  const index = displayQuestions.findIndex((question) => state.answers[question.id] === undefined);
 
   return index < 0 ? 0 : Math.floor(index / PAGE_SIZE);
+}
+
+function updateSaveStatus(saving = false) {
+  const status = element('#quiz-save-status');
+  const saved = !state.dirty && Object.keys(state.answers).length > 0;
+  status.dataset.saved = String(saved && !saving);
+  status.textContent = saving
+    ? 'Saving…'
+    : state.dirty
+      ? 'Unsaved changes'
+      : saved
+        ? 'Answers saved'
+        : 'Progress saves when you continue';
 }
 
 function updateProgress() {
@@ -120,6 +124,7 @@ function updateProgress() {
 
   progress.value = count;
   progress.textContent = `${count} of 100 answered`;
+  updateSaveStatus();
 }
 
 function renderQuiz() {
@@ -136,6 +141,14 @@ function renderQuiz() {
     const legend = document.createElement('legend');
     legend.textContent = `${start + index + 1}. ${question.text}`;
     fieldset.append(legend);
+
+    const row = document.createElement('div');
+    row.className = 'question-content';
+    const statement = document.createElement('p');
+    statement.className = 'question-text';
+    statement.textContent = legend.textContent;
+    statement.setAttribute('aria-hidden', 'true');
+    row.append(statement);
 
     const scale = document.createElement('div');
     scale.className = 'answer-scale';
@@ -165,25 +178,31 @@ function renderQuiz() {
       scale.append(label);
     }
 
-    fieldset.append(scale);
+    row.append(scale);
+    fieldset.append(row);
     container.append(fieldset);
   }
 
-  element('#next').textContent =
-    state.page === 19 ? 'See my result' : 'Continue';
+  element('#next-label').textContent = state.page === 19 ? 'See my result' : 'Continue';
 
   updateProgress();
   showScreen('quiz');
+  element('#quiz-title').focus({ preventScroll: true });
 }
 
 async function saveAssessment(action) {
-  const assessment = await request('PUT', {
-    revision: state.assessment.revision,
-    action,
-    answers: state.answers,
-  });
+  updateSaveStatus(true);
+  try {
+    const assessment = await request('PUT', {
+      revision: state.assessment.revision,
+      action,
+      answers: state.answers,
+    });
 
-  adoptAssessment(assessment);
+    adoptAssessment(assessment);
+  } finally {
+    updateSaveStatus();
+  }
 }
 
 async function saveDraftIfNeeded() {
@@ -242,12 +261,10 @@ function renderBreakdown(result) {
     labels.className = 'dimension-labels';
 
     const positive = document.createElement('span');
-    positive.textContent =
-      `${dimension.positive} · ${dimension.positiveLabel}`;
+    positive.textContent = `${dimension.positive} · ${dimension.positiveLabel}`;
 
     const negative = document.createElement('span');
-    negative.textContent =
-      `${dimension.negative} · ${dimension.negativeLabel}`;
+    negative.textContent = `${dimension.negative} · ${dimension.negativeLabel}`;
 
     labels.append(positive, negative);
     row.append(heading, bar, labels);
@@ -286,18 +303,15 @@ function renderResult() {
   const character = characters[result.type];
 
   element('#result-type').textContent = result.type;
-  element('#result-name').textContent =
-    character?.name || 'Your preferences are balanced';
+  element('#result-name').textContent = character?.name || 'Your preferences are balanced';
 
   element('#result-description').textContent =
-    character?.description ||
-    'An X means your answers scored equally on that dimension.';
+    character?.description || 'An X means your answers scored equally on that dimension.';
 
   renderMascot(result.type, character);
   renderBreakdown(result);
 
-  element('#publish').hidden =
-    state.assessment.published || result.type.includes('X');
+  element('#publish').hidden = state.assessment.published || result.type.includes('X');
   element('#mbti-comparison').hidden =
     !state.assessment.published || !Object.hasOwn(state.assessment, 'allow_mbti_comparison');
   element('#allow-mbti-comparison').checked = state.assessment.allow_mbti_comparison === true;
