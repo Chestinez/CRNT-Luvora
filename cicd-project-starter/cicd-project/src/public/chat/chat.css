@@ -271,8 +271,22 @@ a:hover {
   object-fit: cover;
 }
 .conversation .conversation-details {
+  flex: 1;
   min-width: 0;
   margin-top: 0;
+}
+.conversation .conversation-unread {
+  flex: none;
+  min-width: 1.5rem;
+  margin: 0;
+  padding: 0.15rem 0.4rem;
+  border-radius: 1rem;
+  background: var(--rose-pink);
+  color: var(--midnight-plum);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
 }
 .conversation-details strong {
   color: #fff4f8;

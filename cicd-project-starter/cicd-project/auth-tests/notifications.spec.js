@@ -45,7 +45,9 @@ async function installFixtures(context, rows) {
   await context.route('**/api/**', (route) => {
     const { pathname } = new URL(route.request().url());
     if (pathname === '/api/notifications')
-      return route.fulfill({ json: { notifications: rows, unread: rows.length } });
+      return route.fulfill({
+        json: { notifications: rows, unread: rows.filter((row) => !row.read_at).length },
+      });
     if (pathname === '/api/chat')
       return route.fulfill({ json: { viewer_id: 'test-viewer', conversations: [] } });
     return route.fulfill({ status: 404, json: {} });
@@ -118,6 +120,15 @@ test('desktop alerts show every new item with its text in the foreground and bac
       { title: 'Luvora', body: 'You’re connected!', tag: 'luvora-notification-match' },
       { title: 'Luvora', body: 'Connection ended', tag: 'luvora-notification-ended' },
     ]);
+  rows.unshift({ ...notification('already-read'), read_at: '2026-11-30T00:00:01Z' });
+  await refreshNotifications(page, 7);
+  await expect
+    .poll(async () => (await desktopAlerts(page)).at(-1))
+    .toEqual({
+      title: 'Luvora',
+      body: 'Maya: Message text for already-read',
+      tag: 'luvora-notification-already-read',
+    });
   await page.evaluate(() => window.notificationTest.clicks['luvora-notification-chat-two']());
   await expect(page).toHaveURL(/\/chat\/\?conversation=test-conversation$/);
 });

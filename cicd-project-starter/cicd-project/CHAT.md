@@ -119,6 +119,15 @@ routes use the app's existing session and same-origin checks. Chat previews show
 up to 160 characters of a message that the member can still read under RLS.
 Deleted messages and inaccessible conversations show status text.
 
+### Unread chats
+
+The Messages list shows the unread count for each conversation. Opening a
+conversation in a focused tab marks incoming messages as read through the
+newest message shown and clears the matching unread items in Notifications.
+Other conversations, connection alerts, and messages that arrive after that
+cutoff keep their unread state. Dismissing a notification from the panel
+leaves the conversation's unread count separate until you open it.
+
 ### Desktop notifications on Windows
 
 Open **Notifications** in Discovery or Chat, click **Enable desktop notifications**,

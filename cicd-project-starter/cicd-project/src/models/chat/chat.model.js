@@ -4,7 +4,14 @@ const { uuid } = require("../../controllers/viewer");
 const conversationSql = `SELECT c.id, r.status, r.stage,
   public.connection_member_name(CASE WHEN r.user_low = $1 THEN r.user_high ELSE r.user_low END) AS name,
   public.can_send_conversation(c.id, $1) AS can_send,
-  latest.body AS last_message, latest.created_at AS last_message_at
+  latest.body AS last_message, latest.created_at AS last_message_at,
+  (
+    SELECT count(*)::int FROM public.messages m
+    WHERE m.conversation_id = c.id AND m.sender_id <> $1 AND m.deleted_at IS NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM public.message_reads mr WHERE mr.message_id = m.id AND mr.user_id = $1
+      )
+  ) AS unread_count
   FROM public.conversations c JOIN public.relationships r ON r.id = c.relationship_id
   LEFT JOIN LATERAL (
     SELECT CASE WHEN deleted_at IS NULL THEN body ELSE 'Message deleted' END AS body, created_at
@@ -65,6 +72,40 @@ async function history(viewerId, conversationId, before) {
   });
   return result;
 }
+
+async function markRead(viewerId, conversationId, throughId) {
+  return withViewer(viewerId, async (db) => {
+    const {
+      rows: [result],
+    } = await db.query(
+      `WITH cutoff AS (
+        SELECT created_at, id FROM public.messages WHERE conversation_id = $2 AND id = $3
+      ), incoming AS (
+        SELECT m.id FROM public.messages m CROSS JOIN cutoff
+        WHERE m.conversation_id = $2 AND m.sender_id <> $1
+          AND (m.created_at, m.id) <= (cutoff.created_at, cutoff.id)
+      ), message_updates AS (
+        INSERT INTO public.message_reads (message_id, user_id)
+        SELECT id, $1 FROM incoming ORDER BY id
+        ON CONFLICT (message_id, user_id) DO NOTHING
+        RETURNING 1
+      ), notification_updates AS (
+        UPDATE public.notifications n SET read_at = now()
+        FROM incoming m
+        WHERE n.user_id = $1 AND n.kind = 'message' AND n.entity_id = $2
+          AND n.event_key = 'message:' || m.id::text AND n.read_at IS NULL
+        RETURNING 1
+      )
+      SELECT EXISTS (SELECT 1 FROM cutoff) AS found,
+        EXISTS (SELECT 1 FROM message_updates) OR EXISTS (SELECT 1 FROM notification_updates)
+          AS changed`,
+      [viewerId, conversationId, throughId],
+    );
+    if (!result.found) throw createError(404, "Message not found in this conversation.");
+    return result.changed;
+  });
+}
+
 async function send(viewerId, conversationId, payload) {
   const { body, id } = payload || {};
   if (
@@ -109,4 +150,4 @@ async function photo(viewerId, conversationId) {
     return result?.path || null;
   });
 }
-module.exports = { list, history, send, photo };
+module.exports = { list, history, markRead, send, photo };

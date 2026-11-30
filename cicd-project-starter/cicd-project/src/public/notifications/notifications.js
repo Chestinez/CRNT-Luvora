@@ -220,9 +220,10 @@
       });
       items.append(link);
     }
-    const fresh = rows.filter((row) => !row.read_at && !seen.has(row.id));
+    const arrived = rows.filter((row) => !seen.has(row.id));
+    if (initialized && arrived.length) showDesktopNotifications(arrived);
+    const fresh = arrived.filter((row) => !row.read_at);
     if (initialized && fresh.length) {
-      showDesktopNotifications(fresh);
       toast.textContent =
         fresh.length === 1 ? notificationText(fresh[0]) : `${fresh.length} new notifications`;
       toast.hidden = false;
@@ -292,6 +293,7 @@
     window.dispatchEvent(new Event('luvora:changed'));
   });
   socket.on('notifications:changed', refresh);
+  window.addEventListener('luvora:notifications-read', refresh);
   if (new URLSearchParams(location.search).get('tab') === 'connections')
     document.querySelector('#connections-tab')?.click();
   refresh();

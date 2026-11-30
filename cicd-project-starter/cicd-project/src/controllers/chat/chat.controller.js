@@ -29,6 +29,18 @@ async function history(req, res) {
     ),
   );
 }
+async function markRead(req, res) {
+  const viewerId = getViewerId(req);
+  const conversationId = requireId(req.params.id);
+  if (!req.is("application/json"))
+    throw createError(415, "Send an application/json request.");
+  const throughId = req.body?.through_id;
+  if (typeof throughId !== "string" || !uuid.test(throughId))
+    throw createError(400, "Invalid last-read message ID.");
+  const changed = await model.markRead(viewerId, conversationId, throughId);
+  if (changed) events.emit("notifications-read", viewerId);
+  res.json({ changed });
+}
 async function send(req, res) {
   res
     .status(201)
@@ -50,4 +62,4 @@ async function photo(req, res) {
     .type(image.type)
     .send(image.body);
 }
-module.exports = { list, history, send, sendMessage, photo };
+module.exports = { list, history, markRead, send, sendMessage, photo };

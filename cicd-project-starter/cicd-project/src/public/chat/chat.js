@@ -16,6 +16,7 @@ const socket = (window.luvoraSocket ||= io({ transports: ["websocket"] }));
 let retry;
 let messages = new Map();
 const drafts = new Map();
+const readThrough = new Map();
 
 function avatar(conversation) {
   const container = document.createElement("span");
@@ -110,6 +111,7 @@ function renderMessages() {
 async function loadMessages(id, before) {
   const data = await api(`/${id}/messages${before ? `?before=${before}` : ""}`);
   if (selected !== id) return;
+  const latest = before ? undefined : data.messages.at(-1);
   controls(data.conversation);
   // Refetch all loaded pages on refresh, so a burst of >50 messages cannot leave gaps.
   if (!before && messages.size) {
@@ -132,6 +134,25 @@ async function loadMessages(id, before) {
   cursor = data.next_cursor;
   older.hidden = !cursor;
   renderMessages();
+  if (latest) return markConversationRead(id, latest.id);
+}
+
+async function markConversationRead(id, throughId) {
+  if (document.hidden || !document.hasFocus() || readThrough.get(id) === throughId)
+    return false;
+  readThrough.set(id, throughId);
+  try {
+    const { changed } = await api(`/${id}/read`, {
+      method: "PATCH",
+      body: JSON.stringify({ through_id: throughId }),
+    });
+    if (changed && !socket.connected)
+      window.dispatchEvent(new Event("luvora:notifications-read"));
+    return changed;
+  } catch (error) {
+    if (readThrough.get(id) === throughId) readThrough.delete(id);
+    throw error;
+  }
 }
 
 async function select(id) {
@@ -215,6 +236,18 @@ async function loadInbox() {
       details.className = "conversation-details";
       details.append(name, preview);
       button.append(avatar(conversation), details);
+      const unread = conversation.unread_count;
+      if (unread > 0) {
+        const badge = document.createElement("span");
+        badge.className = "conversation-unread";
+        badge.textContent = unread > 99 ? "99+" : String(unread);
+        badge.setAttribute("aria-hidden", "true");
+        button.setAttribute(
+          "aria-label",
+          `${name.textContent}, ${unread} unread ${unread === 1 ? "message" : "messages"}`,
+        );
+        button.append(badge);
+      }
       button.onclick = () => select(conversation.id);
       section.append(button);
     }
@@ -319,7 +352,7 @@ async function refresh() {
   refreshing = true;
   try {
     await loadInbox();
-    if (selected) await loadMessages(selected);
+    if (selected && (await loadMessages(selected))) await loadInbox();
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -335,6 +368,7 @@ socket.on("connect", () => {
   refresh();
 });
 socket.on("chat:changed", refresh);
+socket.on("notifications:changed", refresh);
 socket.on("disconnect", () => {
   status.textContent = "Reconnecting… Your draft is saved.";
 });
@@ -343,3 +377,4 @@ socket.on("connect_error", (error) => {
 });
 refresh();
 document.addEventListener("visibilitychange", refresh);
+window.addEventListener("focus", refresh);
