@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Your preferences · Luvora</title>
     <link rel="stylesheet" href="./compatibility.css" />
+    <link rel="stylesheet" href="./questionnaire.css" />
     <script src="./compatibility.js" defer></script>
     <link rel="stylesheet" href="/logo.css" />
   </head>
-  <body>
+  <body class="questionnaire-page">
     <header>
-      <div class="brand">
+      <a class="brand" href="/" aria-label="Luvora home">
         <span class="luvora-logo"
           ><img
             class="luvora-logo-image"
@@ -19,46 +20,74 @@
             width="2172"
             height="724"
         /></span>
-      </div>
-      <a href="./enhance.html">My preferences</a>
+      </a>
+      <a href="./enhance.html?manage=1">My preferences</a>
     </header>
     <main>
       <p id="loading" role="status">Loading your preferences…</p>
       <p id="notice" role="alert"></p>
       <button id="retry" type="button" hidden>Reload saved progress</button>
       <form id="gender-form" hidden>
-        <div class="eyebrow">Discovery preference</div>
-        <h1 id="gender-heading" tabindex="-1">What is your preferred gender for a match?</h1>
-        <fieldset id="gender-choices" aria-labelledby="gender-heading">
-          <legend>Choose one before the 15 compatibility questions.</legend>
-          <label class="option"
-            ><input type="radio" name="gender-choice" value="male" required /> Male</label
-          >
-          <label class="option"
-            ><input type="radio" name="gender-choice" value="female" required /> Female</label
-          >
-          <label class="option"
-            ><input type="radio" name="gender-choice" value="both" required /> Both</label
-          >
-          <button class="primary" type="submit">Continue</button>
-        </fieldset>
+        <div class="screen-layout">
+          <div class="screen-copy">
+            <div class="eyebrow">Discovery preference</div>
+            <h1 id="gender-heading" tabindex="-1">What is your preferred gender for a match?</h1>
+            <fieldset id="gender-choices" aria-labelledby="gender-heading">
+              <legend>Choose who you would like to meet.</legend>
+              <div class="gender-options">
+                <label class="option">
+                  <input type="radio" name="gender-choice" value="male" required />
+                  <span class="selection-indicator" aria-hidden="true"></span
+                  ><span class="option-label">Male</span>
+                </label>
+                <label class="option">
+                  <input type="radio" name="gender-choice" value="female" required />
+                  <span class="selection-indicator" aria-hidden="true"></span
+                  ><span class="option-label">Female</span>
+                </label>
+                <label class="option">
+                  <input type="radio" name="gender-choice" value="both" required />
+                  <span class="selection-indicator" aria-hidden="true"></span
+                  ><span class="option-label">Both</span>
+                </label>
+              </div>
+              <button class="primary" type="submit">
+                Continue <span aria-hidden="true">→</span>
+              </button>
+            </fieldset>
+          </div>
+          <div class="mascot-panel" aria-hidden="true">
+            <img src="/assets/luvora-happy.png" alt="" width="1280" height="1280" />
+          </div>
+        </div>
       </form>
       <section id="quiz" hidden>
-        <div class="eyebrow" id="category"></div>
-        <p class="muted" id="position"></p>
-        <progress id="progress" max="15" value="0" aria-label="Saved answers"></progress>
-        <h1 id="question" tabindex="-1"></h1>
-        <form id="answer-form">
-          <fieldset id="choices" aria-labelledby="question">
-            <legend id="instruction"></legend>
-            <div id="options"></div>
-          </fieldset>
-          <p class="muted" id="save-status" role="status">Answers save automatically.</p>
-          <div class="actions">
-            <button id="back" type="button">Back</button
-            ><button id="next" class="primary" type="submit">Continue</button>
+        <div class="screen-layout">
+          <div class="screen-copy">
+            <div class="question-meta">
+              <div class="eyebrow" id="category"></div>
+              <p class="muted" id="position"></p>
+            </div>
+            <progress id="progress" max="15" value="0" aria-label="Saved answers"></progress>
+            <h1 id="question" tabindex="-1"></h1>
+            <form id="answer-form">
+              <fieldset id="choices" aria-labelledby="question">
+                <legend id="instruction"></legend>
+                <div id="options"></div>
+              </fieldset>
+              <div class="actions">
+                <button id="back" type="button"><span aria-hidden="true">←</span> Back</button>
+                <p class="muted" id="save-status" role="status">Answers save automatically.</p>
+                <button id="next" class="primary" type="submit">
+                  <span id="next-label">Continue</span><span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
+          <div class="mascot-panel" aria-hidden="true">
+            <img src="/assets/luvora-curious.png" alt="" width="1280" height="1280" />
+          </div>
+        </div>
       </section>
     </main>
   </body>

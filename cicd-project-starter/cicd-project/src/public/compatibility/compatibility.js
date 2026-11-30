@@ -44,9 +44,17 @@
     input.value = option.value;
     input.checked = checked;
     const text = document.createElement('span');
+    text.className = 'option-label';
     text.textContent = option.label;
-    label.append(input, text);
+    const indicator = document.createElement('span');
+    indicator.className = 'selection-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    label.append(input, indicator, text);
     container.append(label);
+  }
+  function saveStatus(message, state = '') {
+    el('save-status').textContent = message;
+    el('save-status').dataset.state = state;
   }
   function progress() {
     el('progress').max = questions.length;
@@ -70,8 +78,11 @@
         q.maxSelections > 1,
       );
     }
-    el('next').textContent = index === questions.length - 1 ? 'Finish and save' : 'Continue';
-    el('save-status').textContent = 'Answers save automatically.';
+    el('next-label').textContent = index === questions.length - 1 ? 'Finish and save' : 'Continue';
+    saveStatus(
+      assessment.answers[q.id]?.length ? 'Saved.' : 'Answers save automatically.',
+      assessment.answers[q.id]?.length ? 'saved' : '',
+    );
     progress();
     setBusy(false);
     if (focus) el('question').focus();
@@ -99,7 +110,7 @@
         throw new Error('Choose an answer before continuing.');
       const complete = direction > 0 && index === questions.length - 1;
       setBusy(true);
-      el('save-status').textContent = 'Saving…';
+      saveStatus('Saving…', 'saving');
       const result = await request('/assessment', 'PUT', {
         revision: assessment.revision,
         action: complete ? 'complete' : 'draft',
@@ -109,7 +120,7 @@
       assessment = result.assessment;
       dirty = false;
       progress();
-      el('save-status').textContent = 'Saved.';
+      saveStatus('Saved.', 'saved');
       if (complete) {
         setBusy(false);
         window.location.assign('./enhance.html');
@@ -122,7 +133,7 @@
       }
     } catch (error) {
       el('notice').textContent = error.message;
-      el('save-status').textContent = 'Not saved. Your selection is still on this page.';
+      saveStatus('Not saved. Your selection is still on this page.', 'error');
       conflicted = error.status === 409;
       el('retry').hidden = !error.status && !conflicted;
     } finally {
@@ -199,7 +210,7 @@
   });
   el('answer-form').addEventListener('change', () => {
     dirty = true;
-    el('save-status').textContent = 'Unsaved changes…';
+    saveStatus('Unsaved changes…');
     clearTimeout(timer);
     timer = setTimeout(() => save(), 600);
   });
