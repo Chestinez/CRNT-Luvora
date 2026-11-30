@@ -34,9 +34,13 @@
   desktopSettings.className = 'notification-desktop-settings';
   const desktopButton = document.createElement('button');
   desktopButton.type = 'button';
+  const desktopHelp = document.createElement('p');
+  desktopHelp.id = 'notification-desktop-help';
+  desktopHelp.textContent = 'Message previews may appear on your Windows lock screen.';
+  desktopButton.setAttribute('aria-describedby', desktopHelp.id);
   const desktopStatus = document.createElement('p');
   desktopStatus.setAttribute('role', 'status');
-  desktopSettings.append(desktopButton, desktopStatus);
+  desktopSettings.append(desktopButton, desktopHelp, desktopStatus);
   const feedback = document.createElement('p');
   feedback.setAttribute('role', 'status');
   const items = document.createElement('div');
@@ -120,40 +124,45 @@
     updateDesktopButton();
   });
 
-  function showDesktopMessages(fresh) {
-    const messageIds = fresh.filter((row) => row.kind === 'message').map((row) => row.id);
-    if (!desktopSupported || !desktopEnabled || !messageIds.length) return;
-    if (!document.hidden && document.hasFocus()) return;
+  function showDesktopNotifications(fresh) {
+    if (!desktopSupported || !desktopEnabled) return;
 
     const show = () => {
       if (!desktopEnabled || Notification.permission !== 'granted') return;
       if (storedValue(desktopPreference) === 'off') return;
-      if (!document.hidden && document.hasFocus()) return;
       const recent = storedValue(desktopHistory)?.split(',') ?? displayedIds;
-      const pending = messageIds.filter((id) => !recent.includes(id));
-      if (!pending.length) return;
+      const seenOnDesktop = new Set(recent);
+      const shown = [];
 
-      try {
-        // Windows may show alerts on the lock screen, so keep the text generic.
-        const alert = new Notification('You have new messages on Luvora', {
-          body: 'Open Messages to read your chats.',
-          tag: 'luvora-new-messages',
-        });
-        alert.onclick = (event) => {
-          event.preventDefault();
-          window.focus();
-          alert.close();
-          if (location.pathname !== '/chat/' && location.pathname !== '/chat/index.html')
-            window.location.assign('/chat/');
-        };
-        displayedIds = [...pending, ...recent].slice(0, 100);
+      // The inbox is newest first. Show a burst in arrival order on the desktop.
+      for (const row of fresh.slice().reverse()) {
+        if (seenOnDesktop.has(row.id)) continue;
+        try {
+          const alert = new Notification('Luvora', {
+            body: notificationText(row),
+            tag: `luvora-notification-${row.id}`,
+          });
+          alert.onclick = (event) => {
+            event.preventDefault();
+            window.focus();
+            alert.close();
+            const destination = href(row);
+            if (destination !== location.pathname + location.search)
+              window.location.assign(destination);
+          };
+          seenOnDesktop.add(row.id);
+          shown.unshift(row.id);
+        } catch {
+          desktopStatus.textContent = 'This browser could not show a desktop notification.';
+        }
+      }
+      if (shown.length) {
+        displayedIds = [...shown, ...recent].slice(0, 100);
         saveValue(desktopHistory, displayedIds.join(','));
-      } catch {
-        desktopStatus.textContent = 'This browser could not show a desktop notification.';
       }
     };
 
-    // Serialize display across tabs so one message only creates one Windows alert.
+    // Serialize display across tabs so each item creates only one Windows alert.
     if (navigator.locks) void navigator.locks.request(desktopHistory, show).catch(show);
     else show();
   }
@@ -213,7 +222,7 @@
     }
     const fresh = rows.filter((row) => !row.read_at && !seen.has(row.id));
     if (initialized && fresh.length) {
-      showDesktopMessages(fresh);
+      showDesktopNotifications(fresh);
       toast.textContent =
         fresh.length === 1 ? notificationText(fresh[0]) : `${fresh.length} new notifications`;
       toast.hidden = false;

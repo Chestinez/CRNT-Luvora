@@ -5,8 +5,8 @@ function notification(id, kind = 'message') {
     id,
     kind,
     entity_id: 'test-conversation',
-    sender_name: 'Private sender',
-    message_preview: 'Private message',
+    sender_name: 'Maya',
+    message_preview: 'Message text for ' + id,
     created_at: '2026-11-30T00:00:00Z',
     read_at: null,
   };
@@ -14,7 +14,7 @@ function notification(id, kind = 'message') {
 
 async function installFixtures(context, rows) {
   await context.addInitScript(() => {
-    const state = { background: false, permissionRequests: 0, alerts: [], click: null };
+    const state = { background: false, permissionRequests: 0, alerts: [], clicks: {} };
     window.notificationTest = state;
     Object.defineProperty(document, 'hidden', { get: () => state.background });
     document.hasFocus = () => !state.background;
@@ -29,7 +29,7 @@ async function installFixtures(context, rows) {
       }
       constructor(title, options) {
         state.alerts.push({ title, ...options });
-        state.click = () => this.onclick(new Event('click'));
+        state.clicks[options.tag] = () => this.onclick(new Event('click'));
       }
       close() {}
     };
@@ -65,7 +65,7 @@ async function refreshNotifications(page, count) {
   ).toBeVisible();
 }
 
-test('desktop alerts require opt-in and show generic text for fresh background chat messages', async ({
+test('desktop alerts show every new item with its text in the foreground and background', async ({
   page,
   context,
 }) => {
@@ -82,26 +82,44 @@ test('desktop alerts require opt-in and show generic text for fresh background c
 
   rows.unshift(notification('foreground-message'));
   await refreshNotifications(page, 2);
-  expect(await desktopAlerts(page)).toEqual([]);
-
-  await setBackground(page);
-  rows.unshift(notification('connection-request', 'connection_request'));
-  await refreshNotifications(page, 3);
-  expect(await desktopAlerts(page)).toEqual([]);
-
-  rows.unshift(notification('background-message'));
-  await refreshNotifications(page, 4);
   await expect
     .poll(() => desktopAlerts(page))
     .toEqual([
       {
-        title: 'You have new messages on Luvora',
-        body: 'Open Messages to read your chats.',
-        tag: 'luvora-new-messages',
+        title: 'Luvora',
+        body: 'Maya: Message text for foreground-message',
+        tag: 'luvora-notification-foreground-message',
       },
     ]);
-  await page.evaluate(() => window.notificationTest.click());
-  await expect(page).toHaveURL(/\/chat\/$/);
+
+  await setBackground(page);
+  rows.unshift(
+    notification('ended', 'connection_ended'),
+    notification('match', 'matched'),
+    notification('request', 'connection_request'),
+    notification('chat-two'),
+    notification('chat-one'),
+  );
+  await refreshNotifications(page, 7);
+  await expect
+    .poll(async () => (await desktopAlerts(page)).slice(1))
+    .toEqual([
+      {
+        title: 'Luvora',
+        body: 'Maya: Message text for chat-one',
+        tag: 'luvora-notification-chat-one',
+      },
+      {
+        title: 'Luvora',
+        body: 'Maya: Message text for chat-two',
+        tag: 'luvora-notification-chat-two',
+      },
+      { title: 'Luvora', body: 'New connection request', tag: 'luvora-notification-request' },
+      { title: 'Luvora', body: 'You’re connected!', tag: 'luvora-notification-match' },
+      { title: 'Luvora', body: 'Connection ended', tag: 'luvora-notification-ended' },
+    ]);
+  await page.evaluate(() => window.notificationTest.clicks['luvora-notification-chat-two']());
+  await expect(page).toHaveURL(/\/chat\/\?conversation=test-conversation$/);
 });
 
 test('two tabs share the preference and display one desktop alert per message', async ({
