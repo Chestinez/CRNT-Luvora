@@ -12,6 +12,7 @@ const {
 } = require('./session');
 const { assurance } = require('./assurance');
 const createMfaRouter = require('./mfa.routes');
+const withViewer = require('../db/with-viewer');
 
 function publicUser(user) {
   return {
@@ -122,6 +123,28 @@ function createAuthRouter() {
   router.get('/me', identify, (req, res) =>
     res.json({ user: publicUser(req.user), ...req.authState }),
   );
+  router.get('/chat-email', identify, requireMfa, async (req, res) => {
+    const { rows } = await withViewer(req.user.id, (db) =>
+      db.query('SELECT enabled FROM public.chat_email_preferences WHERE user_id = $1', [
+        req.user.id,
+      ]),
+    );
+    res.json({ enabled: rows[0]?.enabled ?? true });
+  });
+  router.post('/chat-email', identify, requireMfa, async (req, res) => {
+    const { enabled } = req.body || {};
+    if (typeof enabled !== 'boolean') {
+      return res.status(400).json({ error: 'Choose whether to receive chat emails.' });
+    }
+    await withViewer(req.user.id, (db) =>
+      db.query(
+        'INSERT INTO public.chat_email_preferences (user_id, enabled) VALUES ($1, $2) ' +
+          'ON CONFLICT (user_id) DO UPDATE SET enabled = EXCLUDED.enabled',
+        [req.user.id, enabled],
+      ),
+    );
+    res.json({ enabled });
+  });
   router.get('/profile', identify, requireMfa, async (req, res) => {
     const rows = await supabase.request(
       `/rest/v1/profiles?user_id=eq.${encodeURIComponent(req.user.id)}&select=display_name`,

@@ -55,6 +55,8 @@ async function api(path = "", options = {}) {
     cache: "no-store",
   });
   const data = await response.json();
+  if (response.status === 401) window.location.replace('/auth/login.html?next=chat');
+  if (data.code === 'MFA_REQUIRED') window.location.replace('/auth/security.html?next=chat');
   if (!response.ok) throw new Error(data.error || "Could not load messages.");
   return data;
 }

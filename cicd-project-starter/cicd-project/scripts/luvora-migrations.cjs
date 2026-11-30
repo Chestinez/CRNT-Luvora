@@ -21,4 +21,10 @@ const discoveryUpgrade = [
   'db_Schema_Change_log/10_discovery_feedback/002_recommendation_views.sql',
 ];
 
-module.exports = { developmentBaseline, discoveryUpgrade };
+const chatUpgrade = [
+  'db_Schema_Change_log/05_chat/001_chat.sql',
+  'db_Schema_Change_log/05_chat/002_chat_photos.sql',
+  'db_Schema_Change_log/05_chat/003_chat_email.sql',
+];
+
+module.exports = { developmentBaseline, discoveryUpgrade, chatUpgrade };

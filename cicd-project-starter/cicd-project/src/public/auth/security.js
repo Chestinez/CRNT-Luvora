@@ -182,8 +182,11 @@ form.addEventListener('submit', (event) => {
       link.className = 'primary-button';
       statusBox.after(link);
     } else {
+      const openChat = new URLSearchParams(location.search).get('next') === 'chat';
       window.location.replace(
-        `/auth/account.html${result.profilePending ? '?profile=pending' : ''}`,
+        openChat
+          ? '/chat/'
+          : `/auth/account.html${result.profilePending ? '?profile=pending' : ''}`,
       );
     }
   });

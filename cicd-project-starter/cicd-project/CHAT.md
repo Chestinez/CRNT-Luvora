@@ -54,3 +54,48 @@ To enable uploaded photos:
 GET /api/chat/:id/photo checks the signed-in viewer and uses a narrowly scoped database function to find only the other member's photo. Current and ended conversations may show photos while can_read_conversation allows access; blocking still denies access. The server proxies the image and sends Cache-Control: no-store; it never sends storage credentials or signed URLs to the browser. A missing photo or inaccessible conversation returns 404. JPEG, PNG and WebP up to 8 MiB are supported.
 
 Photo-access unit tests mock storage; the browser smoke check verified avatars and missing-image fallback. Live storage and the new SQL migration still need testing against the team's development Supabase project.
+
+## Email alerts for new messages
+
+Chat emails use the current confirmed address in Supabase Auth and are enabled by
+default. Members can turn them off in **Settings → Notifications**. Luvora queues
+at most one alert per recipient per 15-minute window. Each email links to Messages
+and Settings and omits the message text and sender identity. Previously saved
+messages are not queued.
+Both WebSocket and HTTP sends use the same database trigger.
+
+### Enable delivery in Supabase
+
+1. On the development project, apply the missing SQL files in the
+   `chatUpgrade` section of `scripts/luvora-migrations.cjs`, in order. A database
+   already running chat and chat photos only needs `05_chat/003_chat_email.sql`.
+   Keep **Confirm email** enabled under Supabase Auth's email provider settings.
+2. Verify the sender domain in Resend and create a sending API key. In the
+   Supabase project's Edge Function Secrets, set `RESEND_API_KEY`,
+   `CHAT_EMAIL_FROM` (for example, `Luvora <messages@your-verified-domain.example>`),
+   `CHAT_EMAIL_APP_ORIGIN` (the public HTTPS origin of your Luvora app),
+   and `CHAT_EMAIL_WORKER_SECRET` (a random secret with at least 32 characters).
+   Supabase supplies `SUPABASE_URL` and the server-side project key automatically.
+3. From the folder containing `package.json`, deploy the Edge Function with
+   `supabase functions deploy chat-email --project-ref YOUR_PROJECT_REF`.
+   The function authenticates requests using the worker secret.
+4. Enable Supabase Cron (`pg_cron`) and `pg_net`. Create two Vault secrets,
+   `chat_email_project_url` (your Supabase project URL) and `chat_email_worker_secret`
+   (the same worker secret as in step 2). Run `supabase/schedule-chat-email.sql`
+   in the SQL Editor to start processing queued alerts each minute.
+5. With two confirmed development test accounts, send a message to the second
+   account and check that its mailbox receives the alert and the link opens Messages
+   after sign-in. Turn off chat emails on the second account and repeat in a new
+   15-minute window to verify the setting. Use the Supabase Edge Function logs
+   for worker errors and the Resend dashboard for delivery status.
+
+Provider failures retry for up to six attempts and jobs expire after six hours.
+The outbox keeps job status for seven days and stores no recipient addresses.
+To pause delivery, run `SELECT cron.unschedule('luvora-chat-email');`.
+Use your project's Edge Function and Vault secret settings to store credentials.
+
+Run `npm run test:sql` on a disposable PostgreSQL instance with pgvector to test
+queueing, opt-out, and database access. Run
+`node --test supabase/functions/chat-email/index.test.ts` on Node 22.18+ to test
+the worker with mocked sending. See [Supabase transactional email](https://supabase.com/docs/guides/functions/examples/send-emails)
+and [scheduled Edge Functions](https://supabase.com/docs/guides/functions/schedule-functions).

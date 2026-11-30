@@ -134,12 +134,18 @@ if (form) {
         showStatus('One more step: confirm your email, then log in.', false, true);
       } else {
         form.reset();
+        const openChat =
+          page === 'login' && new URLSearchParams(location.search).get('next') === 'chat';
         if (data.mfaRequired) {
-          window.location.assign('/auth/security.html');
+          window.location.assign(
+            openChat ? '/auth/security.html?next=chat' : '/auth/security.html',
+          );
           return;
         }
         window.location.assign(
-          `/auth/account.html${data.profilePending ? '?profile=pending' : ''}`,
+          openChat
+            ? '/chat/'
+            : `/auth/account.html${data.profilePending ? '?profile=pending' : ''}`,
         );
       }
     } catch {

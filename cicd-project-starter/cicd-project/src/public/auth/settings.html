@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/auth/settings.css" />
     <script src="/auth/auth.js" defer></script>
     <script src="/auth/settings.js" defer></script>
+    <script src="/auth/chat-email-settings.js" defer></script>
     <script src="/auth/privacy.js" defer></script>
     <script src="/auth/preferences.js" defer></script>
     <script src="/auth/recommendation-settings.js" defer></script>
@@ -55,6 +56,30 @@
             <h2 id="security-heading">Security</h2>
             <p>Manage your authenticator and two-factor authentication.</p>
             <a id="security-state" href="/auth/security.html">Account security</a>
+          </section>
+          <section class="settings-section" aria-labelledby="chat-email-heading">
+            <h2 id="chat-email-heading">Notifications</h2>
+            <form id="chat-email-form">
+              <fieldset id="chat-email-fields" disabled>
+                <legend>Messages</legend>
+                <label>
+                  <input
+                    id="chat-email-enabled"
+                    type="checkbox"
+                    aria-describedby="chat-email-help"
+                  />
+                  Email me about new messages
+                </label>
+                <p id="chat-email-help">
+                  Alerts go to your confirmed account email and contain no chat text.
+                </p>
+                <button class="secondary-button" type="submit">Save notification settings</button>
+              </fieldset>
+            </form>
+            <button class="secondary-button" id="reload-chat-email" type="button" hidden>
+              Reload notification settings
+            </button>
+            <p id="chat-email-status" role="status"></p>
           </section>
           <section class="settings-section" aria-labelledby="appearance-heading">
             <h2 id="appearance-heading">Appearance</h2>
