@@ -30,10 +30,21 @@
   const all = document.createElement('button');
   all.type = 'button';
   all.textContent = 'Mark shown as read';
+  const desktopSettings = document.createElement('div');
+  desktopSettings.className = 'notification-desktop-settings';
+  const desktopButton = document.createElement('button');
+  desktopButton.type = 'button';
+  const desktopHelp = document.createElement('p');
+  desktopHelp.id = 'notification-desktop-help';
+  desktopHelp.textContent = 'Message previews may appear on your Windows lock screen.';
+  desktopButton.setAttribute('aria-describedby', desktopHelp.id);
+  const desktopStatus = document.createElement('p');
+  desktopStatus.setAttribute('role', 'status');
+  desktopSettings.append(desktopButton, desktopHelp, desktopStatus);
   const feedback = document.createElement('p');
   feedback.setAttribute('role', 'status');
   const items = document.createElement('div');
-  panel.append(heading, all, feedback, items);
+  panel.append(heading, all, desktopSettings, feedback, items);
   widget.append(bell, panel);
   const toast = document.createElement('div');
   toast.className = 'notification-toast';
@@ -46,6 +57,116 @@
     loading = false,
     again = false,
     toastTimer;
+
+  const desktopPreference = 'luvora.desktopNotifications';
+  const desktopHistory = 'luvora.desktopNotificationIds';
+  const desktopSupported =
+    window.isSecureContext && typeof window.Notification?.requestPermission === 'function';
+  let desktopEnabled = storedValue(desktopPreference) === 'on';
+  let displayedIds = [];
+
+  function storedValue(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function saveValue(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // The current tab can still show alerts when storage is unavailable.
+    }
+  }
+
+  function updateDesktopButton() {
+    if (!desktopSupported) return;
+    desktopButton.textContent =
+      desktopEnabled && Notification.permission === 'granted'
+        ? 'Disable desktop notifications'
+        : 'Enable desktop notifications';
+  }
+
+  desktopSettings.hidden = !desktopSupported;
+  updateDesktopButton();
+  desktopButton.onclick = async () => {
+    desktopButton.disabled = true;
+    desktopStatus.textContent = '';
+    try {
+      const turningOff = desktopEnabled && Notification.permission === 'granted';
+      const permission =
+        Notification.permission === 'default'
+          ? await Notification.requestPermission()
+          : Notification.permission;
+      if (permission === 'granted') {
+        desktopEnabled = !turningOff;
+        saveValue(desktopPreference, desktopEnabled ? 'on' : 'off');
+      } else if (permission === 'denied') {
+        desktopEnabled = false;
+        saveValue(desktopPreference, 'off');
+        desktopStatus.textContent =
+          'Allow notifications in your browser’s site settings to enable alerts.';
+      }
+    } catch {
+      desktopStatus.textContent = 'This browser could not enable desktop notifications.';
+    } finally {
+      desktopButton.disabled = false;
+      updateDesktopButton();
+    }
+  };
+
+  window.addEventListener('focus', updateDesktopButton);
+  window.addEventListener('storage', (event) => {
+    if (event.key !== desktopPreference) return;
+    desktopEnabled = event.newValue === 'on';
+    updateDesktopButton();
+  });
+
+  function showDesktopNotifications(fresh) {
+    if (!desktopSupported || !desktopEnabled) return;
+
+    const show = () => {
+      if (!desktopEnabled || Notification.permission !== 'granted') return;
+      if (storedValue(desktopPreference) === 'off') return;
+      const recent = storedValue(desktopHistory)?.split(',') ?? displayedIds;
+      const seenOnDesktop = new Set(recent);
+      const shown = [];
+
+      // The inbox is newest first. Show a burst in arrival order on the desktop.
+      for (const row of fresh.slice().reverse()) {
+        if (seenOnDesktop.has(row.id)) continue;
+        try {
+          const alert = new Notification('Luvora', {
+            body: notificationText(row),
+            tag: `luvora-notification-${row.id}`,
+          });
+          alert.onclick = (event) => {
+            event.preventDefault();
+            window.focus();
+            alert.close();
+            const destination = href(row);
+            if (destination !== location.pathname + location.search)
+              window.location.assign(destination);
+          };
+          seenOnDesktop.add(row.id);
+          shown.unshift(row.id);
+        } catch {
+          desktopStatus.textContent = 'This browser could not show a desktop notification.';
+        }
+      }
+      if (shown.length) {
+        displayedIds = [...shown, ...recent].slice(0, 100);
+        saveValue(desktopHistory, displayedIds.join(','));
+      }
+    };
+
+    // Serialize display across tabs so each item creates only one Windows alert.
+    if (navigator.locks) void navigator.locks.request(desktopHistory, show).catch(show);
+    else show();
+  }
+
   async function api(path = '', options = {}) {
     const response = await fetch(`/api/notifications${path}`, {
       cache: 'no-store',
@@ -101,6 +222,7 @@
     }
     const fresh = rows.filter((row) => !row.read_at && !seen.has(row.id));
     if (initialized && fresh.length) {
+      showDesktopNotifications(fresh);
       toast.textContent =
         fresh.length === 1 ? notificationText(fresh[0]) : `${fresh.length} new notifications`;
       toast.hidden = false;
